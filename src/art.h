@@ -1,0 +1,20 @@
+// Modelos 3D procedurais
+#pragma once
+#include "core.h"
+#include "mesh.h"
+#include "gfx.h"
+#include "tex.h"
+
+namespace art {
+    // natureza
+    enum TreeKind { T_AUTUMN, T_GOLD, T_GREEN, T_DARK, T_BIRCH, T_PINE, T_PINESNOW, T_WILLOW, T_DEAD, T_PALM, T_CHAR, T_CRYSTAL, T_GOTHIC, T_CHERRY, T_SHROOM, T_GIANT, T_ROOT };
+    MB tree(TreeKind k, u32 seed); MB rockMesh(u32 seed, float size, Col c, Col top, float topAmt); MB bush(u32 seed, Col lo, Col hi, int berries, Col berry); MB cactus(u32 seed); MB crystalCluster(u32 seed, Col c, float size, int n, float glow = .55f); MB stump(u32 seed); MB fallenLog(u32 seed, bool moss);
+    MB ribs(u32 seed); MB giantSkull(u32 seed); MB stalagmite(u32 seed, Col c); MB roots(u32 seed); MB glowShroom(u32 seed, Col c); MB icicles(u32 seed); MB oreChunk(u32 seed, Col c, Col hi, int kind); MB herb(int kind, u32 seed); MB rootArch(u32 seed); MB coral(u32 seed, Col c); MB beehive(); MB nestEgg(); MB webBig(u32 seed);
+    // construcoes
+    struct HouseStyle { u32 wall = 0xd8c8a4, beam = 0x5a3c28, roof = 0x7e4030, stone = 0x8a8078; int wallTex = MT_PLASTER, roofTex = MT_SHINGLE, kind = 0; float pitch = 1.0f; bool snow = false, timber = true, stilts = false; u32 glow = 0xffc868; };
+    MB house(const HouseStyle& s, int w, int d, bool two, bool frontGable, u32 seed, int sign = 0);
+    MB tower(const HouseStyle& s, float r, float h, u32 seed); MB windmillBody(); MB windmillSails(); MB lighthouse(); MB tentMesh(Col a, Col b, float s); MB ruinWall(u32 seed, Col c, int len); MB church(); MB castleGate(); MB observatory(); MB treeHouse(u32 seed); MB dwarfHall(u32 seed); MB greatForge(int stage); MB shipwreck(); MB giantRibcage();
+    // objetos
+    MB prop(const string& key, u32 seed = 1);
+    int upload(MB& m, bool shadow = true, float ao0 = 0, float ao1 = 0, float k = .7f);
+}

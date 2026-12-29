@@ -1,0 +1,85 @@
+﻿BRASA & BREU 1.1
+Minere. Forje. Funda. Volte para jantar.
+========================================
+
+COMO ABRIR
+  1. Extraia o zip numa pasta (não abra o jogo de dentro do zip).
+  2. Dois cliques em BrasaEBreu.exe. Não precisa instalar nada.
+  3. Se aparecer "O Windows protegeu o computador", clique em
+     "Mais informações" e depois em "Executar assim mesmo". O aviso aparece
+     porque o jogo é novo e não tem assinatura digital.
+
+  Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3.
+
+COMEÇANDO
+  A estrela dourada no mapa mostra o próximo passo da história.
+  Fale com Brunhilda, a ferreira da Vila Brasa. Ela aponta a primeira mina.
+  Dois minérios viram um lingote na fornalha. Os lingotes viram arma, ferramenta,
+  armadura ou joia na bigorna. Todo metal tem um traço próprio, e o segundo
+  metal empresta o traço dele à peça.
+
+CONTROLES
+  W A S D ............ andar
+  Mouse .............. mirar
+  Clique esquerdo .... usar o item da mão (atacar, minerar, construir, plantar)
+  Clique direito ..... habilidade da arma
+  F .................. habilidade herdada numa fusão
+  Espaço ............. rolar
+  E .................. conversar, abrir, colher
+  H .................. beber poção
+  Q e R .............. girar a câmera
+  T .................. girar móvel ao construir
+  1 a 0, roda ........ escolher item da barra
+  Tab / C / M / J .... mochila / criação / mapa / diário
+  Esc ................ pausa e opções
+  F11 / F12 .......... tela cheia / foto
+
+  Controle de videogame também funciona: analógicos andam e miram, gatilho
+  direito ataca, gatilho esquerdo usa a habilidade, A (X no PlayStation)
+  interage, B (círculo) rola, Y (triângulo) bebe poção, setas para os lados
+  giram a câmera, seta para cima abre o mapa.
+
+SALVAMENTO
+  O jogo salva sozinho a cada 4 minutos, e também em Esc > Salvar agora.
+  São três jornadas. Tudo fica em:
+      %APPDATA%\BrasaEBreu
+  (cole esse endereço na barra do Explorador de Arquivos). As fotos do F12
+  também ficam lá. Cada jornada tem uma cópia .bak: se o arquivo principal
+  estragar, o jogo usa a cópia.
+
+SE ALGO NÃO FOR BEM
+  Muito escuro ou claro ..... Opções > Brilho
+  Lento ..................... Opções > Gráficos > Leves
+  Letras pequenas ........... Opções > Tamanho da interface
+  Difícil demais ............ Opções > Dificuldade > Aconchegante
+  Não abre .................. atualize o driver da placa de vídeo e veja o
+                              arquivo log.txt na pasta das jornadas
+
+ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
+  - Fundir duas armas de tipos diferentes dá as duas habilidades à nova.
+  - Certos pares de traços despertam sinergias. O diário anota as que você achou.
+  - Cada região tem um guardião, uma cidade e coisas que não estão no mapa.
+  - Boatos de taverna custam 20 moedas e valem mais do que isso.
+  - Dormir na sua cama passa a noite. Uma casa aconchegante dá bônus.
+  - Barranco alto no caminho? Continue andando contra ele e o herói escala.
+  - Parede rachada em masmorra pede picareta.
+  - Depois do fim, a escada continua descendo.
+
+NOVIDADES DA 1.1  (jornadas da 1.0 continuam valendo)
+  - A água não some mais depois de entrar numa casa ou mudar a janela.
+  - Som mais alto e equilibrado entre passeio e luta.
+  - Escalar barrancos ficou confiável, e o herói não desliza mais sozinho
+    ao encostar numa parede.
+  - Quando algo esconde o herói, o cenário abre sem deixar buracos pretos.
+  - Passagens secretas nas masmorras, com parede rachada para achar.
+  - O jogo avisa se não conseguir salvar, em vez de fechar calado.
+
+CRÉDITOS
+  Mundo, modelos, texturas, sons e música: gerados por código, dentro do jogo.
+  raylib 5.5, Copyright (c) 2013-2024 Ramon Santamaria e colaboradores
+  (licença zlib).
+  Fontes, sob a SIL Open Font License 1.1 (https://scripts.sil.org/OFL):
+    Jersey 10, Jacquard 12 e Jacquard 24, Copyright 2023 The Soft Type Project
+    Authors (https://github.com/scfried)
+    Silkscreen, Copyright 2001 The Silkscreen Project Authors
+    (https://github.com/googlefonts/silkscreen)
