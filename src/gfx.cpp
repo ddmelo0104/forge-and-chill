@@ -102,6 +102,12 @@ void fxQuad(V3 a, V3 b, V3 c, V3 d, V3 ca, V3 cb, V3 cc, V3 cd, float al) { fxTr
 void shadowBlob(V3 p, float r, float k) { blobs.push_back({ p, r, k }); }
 void setPusher(int, V3 p, float r) { if (nPush < 16) { pushP[nPush] = p; pushR[nPush++] = r; } } void clearPushers() { nPush = 0; }
 void setCut(V3 p, float r, float terr) { cutP = p; cutR = r; cutT = terr; }
+float covered(V3 p) { // caixa de cada objeto na tela contra o corpo do heroi (12 x 26 px)
+    float X = 16 * dot(p, R), Y = 12 * (dot(p, F) - p.y), S = dot(p, F) + p.y, best = 0;
+    for (int m : active) { const MeshInfo& I = meshes[m]; if (I.mx.y < .9f) continue; for (auto& i : ibm[m]) { float dx = i.x - p.x, dz = i.z - p.z; if (dx * dx + dz * dz > 144) continue; float top = i.y + I.mx.y * i.sy; if (top < p.y + .8f) continue; float c = std::cos(i.yaw), s = std::sin(i.yaw), hx = (I.mx.x - I.mn.x) * .5f * i.sxz, hz = (I.mx.z - I.mn.z) * .5f * i.sxz, ox = (I.mx.x + I.mn.x) * .5f * i.sxz, oz = (I.mx.z + I.mn.z) * .5f * i.sxz; V3 q(i.x + c * ox + s * oz, i.y, i.z - s * ox + c * oz), ax(c, 0, -s), az(s, 0, c); float eR = std::fabs(dot(ax, R)) * hx + std::fabs(dot(az, R)) * hz, eF = std::fabs(dot(ax, F)) * hx + std::fabs(dot(az, F)) * hz; if (dot(q, F) + eF * .6f + top <= S + 1.1f || dot(q, F) + eF * .5f < dot(p, F)) continue;
+        float x0 = 16 * (dot(q, R) - eR * .86f), x1 = 16 * (dot(q, R) + eR * .86f), y0 = 12 * (dot(q, F) - eF * .7f - top), y1 = 12 * (dot(q, F) + eF - i.y); float ox2 = std::min(x1, X + 6) - std::max(x0, X - 6), oy2 = std::min(y1, Y) - std::max(y0, Y - 26); if (ox2 <= 0 || oy2 <= 0) continue; best = std::max(best, ox2 / 12 * oy2 / 26); } }
+    return best;
+}
 V2 toScreen(V3 p) { float x = 16 * dot(p, R) - ur + W / 2.f, y = 12 * (dot(p, F) - p.y) - vr + H / 2.f; return { (x - blx) * px, (y - bly) * px }; }
 void unproject(float mx, float my, V3& o, V3& d) { float x = mx / px + blx, y = my / px + bly, rr = (x - W / 2.f + ur) / 16, q = (y - H / 2.f + vr) / 12, s = s0c + 40; o = R * rr + F * ((s + q) / 2) + V3(0, (s - q) / 2, 0); d = (F + V3(0, 1, 0)) * -0.5f; }
 V3 snap(V3 p) { float a = 16 * dot(p, R), q = 12 * (dot(p, F) - p.y); return p + R * ((std::round(a) - a) / 16) + F * ((std::round(q) - q) / 12); }
@@ -142,7 +148,7 @@ bool skip = false; void render() { if (skip) return;
     }
     // --- G-buffer
     glBindFramebuffer(GL_FRAMEBUFFER, fboG); glViewport(0, 0, W, H); glEnable(GL_DEPTH_TEST); glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    float ccx = 16 * dot(cutP, R) - ur + W / 2.f, ccy = H - (12 * (dot(cutP, F) - cutP.y - .7f) - vr + H / 2.f), ct = dot(cutP, F) + cutP.y; auto cutU = [&](Prog& p, float k = 1) { glUniform4f(p.u("uCut"), ccx, ccy, cutR * k > 3 ? cutR * k : 0, ct); glUniform1f(p.u("uCutY"), cutP.y); };
+    float ccx = 16 * dot(cutP, R) - ur + W / 2.f, ccy = H - (12 * (dot(cutP, F) - cutP.y - 1.15f) - vr + H / 2.f), ct = dot(cutP, F) + cutP.y; auto cutU = [&](Prog& p, float k = 1) { glUniform4f(p.u("uCut"), ccx, ccy, cutR * k > 3 ? cutR * k : 0, ct); glUniform1f(p.u("uCutY"), cutP.y); };
     common(pTerr, VP, R, UP); terrU(pTerr); cutU(pTerr, cutT); glUniform1fv(pTerr.u("uRank"), 64, ranks); glUniform1f(pTerr.u("uSnow"), env.snow); glUniform1f(pTerr.u("uWet"), env.wet); drawTerr();
     float pu[64]; for (int i = 0; i < nPush; i++) { pu[i * 4] = pushP[i].x; pu[i * 4 + 1] = pushP[i].y; pu[i * 4 + 2] = pushP[i].z; pu[i * 4 + 3] = pushR[i]; }
     common(pGrass, VP, R, UP); windU(pGrass); bind(pGrass, "uCards", 2, GL_TEXTURE_2D, texCard); glUniform1f(pGrass.u("uSnow"), env.snow); glUniform1i(pGrass.u("uNPush"), nPush); if (nPush) glUniform4fv(pGrass.u("uPush"), nPush, pu);

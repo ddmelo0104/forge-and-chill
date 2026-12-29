@@ -50,7 +50,7 @@ void main(){
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
   if(vX.w<.995 && by>vX.w) discard;
-  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.35){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>smoothstep(.45,1.,r)) discard; } }
+  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.35){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>smoothstep(.66,1.,r)) discard; } }
   if(uGhost>0. && by>uGhost) discard;
 #endif
   if((vLF.y&8u)!=0u){ vec4 t=texture(uCards,vUV); if(t.a<.5) discard; c.rgb*=t.r*1.9+.05; }
@@ -89,7 +89,7 @@ int typeAt(ivec2 tx, float lvl, int own){ if(uRank[own]>=40.) return own; vec2 t
 void main(){
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
-  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.45){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; if(by>smoothstep(.45,1.,length(d))) discard; } }
+  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.45){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; if(by>smoothstep(.66,1.,length(d))) discard; } }
   vec3 n=normalize(vN); vec4 c; float e=0.; float mc=0.; ivec2 tx=ivec2(floor(vW.xz*vec2(16.,12.)+.001));
   if(vK==0u){
     float lvl=vW.y; int own=int(vM.x); int t=typeAt(tx,lvl,own); c=tile(t,tx);

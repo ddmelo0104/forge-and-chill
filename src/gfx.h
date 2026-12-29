@@ -56,6 +56,7 @@ namespace gfx {
     void shadowBlob(V3 p, float r, float k = .5f);
     void setPusher(int i, V3 p, float r); void clearPushers();
     void setCut(V3 p, float radiusPx, float terr = 1); // terr: quanto do recorte vale para o terreno (0 = nada)
+    float covered(V3 p);                               // 0..1: quanto os objetos ja desenhados neste quadro escondem quem esta em p
     extern bool skip; void finish(); void render(); // desenha tudo na janela (framebuffer 0)
 
     V2 toScreen(V3 p); void unproject(float mx, float my, V3& origin, V3& dir); V3 snap(V3 p); // dir aponta p/ longe da camera

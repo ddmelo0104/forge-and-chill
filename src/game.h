@@ -41,6 +41,7 @@ enum Screen { SC_NONE = 0, SC_INV, SC_CRAFT, SC_CHEST, SC_FURNACE, SC_ANVIL, SC_
 enum Weather { WX_CLEAR = 0, WX_CLOUDY, WX_RAIN, WX_STORM, WX_SNOW, WX_BLIZZARD, WX_FOG, WX_ASH, WX_SAND, WX_PETALS, WX_STARS, WX_COUNT };
 enum Event { EV_NONE = 0, EV_BLOOD, EV_METEOR, EV_FOG, EV_FEST, EV_RAID };
 struct Settings { int diff = 1; float music = .55f, sfx = .8f, amb = .6f; int zoom = 0, quality = 2; bool full = false, shake = true, vsync = true, numbers = true, hints = true; int uiScale = 0; float bright = .5f; };
+int camBase(), camMin(), camMax(); // pixel da cena no zoom normal e limites do deslocamento de zoom
 struct NpcSave { int id = 0, love = 0, talked = -1, gifted = -1, met = 0, perk = 0; };
 struct Game {
     int state = GS_TITLE; u32 seed = 1; double play = 0; float t = 0, dt = 0; int day = 1; float hour = 8; WorldInfo W; std::unordered_map<int, std::unique_ptr<Layer>> layers; Layer* cur = nullptr; int slot = 0;
