@@ -9,6 +9,7 @@
 #else
 #include <unistd.h>
 #include <signal.h>
+#include <dirent.h>
 #endif
 
 Rng grng(20261229);
@@ -71,15 +72,17 @@ static string roaming() {
     auto conv = [](const wchar_t* s, string& o) { char b[4096]; BOOL bad = FALSE; bool u8 = GetACP() == CP_UTF8; if (WideCharToMultiByte(CP_ACP, u8 ? 0 : WC_NO_BEST_FIT_CHARS, s, -1, b, sizeof b, nullptr, u8 ? nullptr : &bad) <= 0 || bad) return false; o = b; return true; };
     string o; if (conv(w, o)) return o; n = GetShortPathNameW(w, c, 1000); if (n && n < 1000 && conv(c, o)) return o; return "";
 }
+#else
+static string homeDir() { const char* h = getenv("FORGE_DIR"); if (!h) h = getenv("HOME"); return h ? h : "."; }
 #endif
 string dataDir() {
     static string dir;
     if (!dir.empty()) return dir;
 #ifdef _WIN32
     string ap = roaming(); auto works = [](const string& d) { _mkdir(d.c_str()); FILE* t = fopen((d + "\\log.txt").c_str(), "a"); if (t) fclose(t); return t != nullptr; };
-    dir = ap + "\\BrasaEBreu"; if (ap.empty() || !works(dir)) { dir = "BrasaEBreu"; works(dir); } dir += "\\"; // sem acesso ao AppData: guarda ao lado do jogo
+    dir = ap + "\\ForgeAndChill"; if (ap.empty() || !works(dir)) { dir = "ForgeAndChill"; works(dir); } dir += "\\"; // sem acesso ao AppData: guarda ao lado do jogo
 #else
-    const char* hm = getenv("BRASA_DIR"); if (!hm) hm = getenv("HOME"); dir = string(hm ? hm : ".") + "/.brasa-e-breu"; mkdir(dir.c_str(), 0755); dir += "/";
+    dir = homeDir() + "/.forge-and-chill"; mkdir(dir.c_str(), 0755); dir += "/";
 #endif
     return dir;
 }
@@ -107,6 +110,26 @@ bool readFile(const string& path, vector<u8>& out) {
     size_t r = n > 0 ? fread(out.data(), 1, n, f) : 0; fclose(f); return (long)r == n;
 }
 bool fileExists(const string& path) { struct stat st; return stat(path.c_str(), &st) == 0; }
+// ate a 1.1 o jogo se chamava Brasa & Breu: na primeira abertura copia jornadas, opcoes e fotos da pasta antiga, que fica como estava.
+// Nunca passa por cima de nada; o arquivo-marca so nasce quando tudo foi copiado, para jornada apagada depois nao voltar
+void importOld() {
+    string to = dataDir(), mark = to + "veio-do-brasa-e-breu.txt"; if (fileExists(mark)) return; vector<string> from; int n = 0; bool ok = true;
+#ifdef _WIN32
+    string ap = roaming(); if (!ap.empty()) from.push_back(ap + "\\BrasaEBreu\\"); from.push_back("BrasaEBreu\\");
+    auto photos = [](const string& d) { vector<string> v; WIN32_FIND_DATAA e; HANDLE h = FindFirstFileA((d + "foto_*.png").c_str(), &e); if (h != INVALID_HANDLE_VALUE) { do v.push_back(e.cFileName); while (FindNextFileA(h, &e)); FindClose(h); } return v; };
+#else
+    from.push_back(homeDir() + "/.brasa-e-breu/");
+    auto photos = [](const string& d) { vector<string> v; if (DIR* h = opendir(d.c_str())) { while (dirent* e = readdir(h)) { string s = e->d_name; if (s.size() > 9 && s.compare(0, 5, "foto_") == 0 && s.compare(s.size() - 4, 4, ".png") == 0) v.push_back(s); } closedir(h); } return v; };
+#endif
+    for (auto& f : from) {
+        auto copy = [&](const string& s) { if (!fileExists(f + s)) return; vector<u8> b; if (readFile(f + s, b) && writeFile(to + s, b.data(), b.size())) n++; else { ok = false; logf("nao consegui copiar %s da pasta antiga", s.c_str()); } };
+        for (int s = 1; s <= 3; s++) { string j = fmt("jornada%d.brs", s); if (fileExists(to + j) || fileExists(to + j + ".bak")) continue; copy(j + ".bak"); copy(j); }
+        for (auto& s : photos(f)) if (!fileExists(to + s)) copy(s);
+        if (!fileExists(to + "opcoes.txt")) copy("opcoes.txt");
+    }
+    if (n) logf("%d arquivos trazidos da pasta do Brasa & Breu%s", n, ok ? "" : ", faltaram alguns");
+    if (n && ok) { string t = "As jornadas, opções e fotos desta pasta vieram da pasta BrasaEBreu, de quando\r\no jogo se chamava Brasa & Breu. A pasta antiga continua como estava. Se tudo\r\nestiver certo no Forge & Chill, ela pode ser apagada.\r\n\r\nNão apague este arquivo: sem ele, o jogo copiaria tudo de novo.\r\n"; writeFile(mark, t.data(), t.size()); }
+}
 void removeFile(const string& path) { remove(path.c_str()); }
 double nowSec() { using namespace std::chrono; static auto t0 = steady_clock::now(); return duration<double>(steady_clock::now() - t0).count(); }
 string romanNum(int n) { static const int v[] = { 1000,900,500,400,100,90,50,40,10,9,5,4,1 }; static const char* s[] = { "M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I" }; string r; for (int i = 0; i < 13; i++) while (n >= v[i]) { r += s[i]; n -= v[i]; } return r; }
@@ -117,7 +140,7 @@ static LONG WINAPI crashFilter(EXCEPTION_POINTERS* e) {
     HMODULE base = GetModuleHandleA(NULL);
     logf("ERRO FATAL: codigo 0x%08lx em +0x%llx", (unsigned long)e->ExceptionRecord->ExceptionCode, (unsigned long long)((char*)e->ExceptionRecord->ExceptionAddress - (char*)base));
     string m = "O jogo encontrou um erro e precisou fechar.\nSeu ultimo salvamento automatico esta seguro.\n\nDetalhes em:\n" + dataDir() + "log.txt";
-    MessageBoxA(NULL, m.c_str(), "Brasa & Breu", MB_OK | MB_ICONERROR);
+    MessageBoxA(NULL, m.c_str(), JOGO, MB_OK | MB_ICONERROR);
     return EXCEPTION_EXECUTE_HANDLER;
 }
 void installCrashHandler() { SetUnhandledExceptionFilter(crashFilter); }

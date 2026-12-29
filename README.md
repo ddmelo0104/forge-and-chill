@@ -1,4 +1,4 @@
-# Brasa & Breu
+# Forge & Chill
 
 *Minere. Forje. Funda. Volte para jantar.*
 
@@ -8,8 +8,8 @@ Jogo de mineração, forja e batalha para PC, num mundo 3D visto de cima com aca
 
 ## Jogar
 
-1. Baixe o [BrasaEBreu-windows.zip](https://github.com/ddmelo0104/forge-and-chill/raw/main/dist/BrasaEBreu-windows.zip) e extraia numa pasta.
-2. Abra o `BrasaEBreu.exe`. Não precisa instalar nada.
+1. Baixe o [ForgeAndChill-windows.zip](https://github.com/ddmelo0104/forge-and-chill/raw/main/dist/ForgeAndChill-windows.zip) e extraia numa pasta.
+2. Abra o `ForgeAndChill.exe`. Não precisa instalar nada.
 3. Se aparecer "O Windows protegeu o computador", clique em "Mais informações" e em "Executar assim mesmo". O aviso vem porque o jogo não tem assinatura digital.
 
 Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas e a pasta das jornadas salvas estão no [LEIA-ME](dist/LEIA-ME.txt).
@@ -44,13 +44,13 @@ tools/build_raylib.sh
 ./build.sh win -O2
 ```
 
-O jogo para Windows sai em `build/BrasaEBreu.exe`. Com `./build.sh linux` sai a versão para Linux, em `build/brasa`.
+O jogo para Windows sai em `build/ForgeAndChill.exe`. Com `./build.sh linux` sai a versão para Linux, em `build/forge-and-chill`.
 
 As [notas do projeto](NOTAS.md) explicam a arquitetura e os testes. Elas contam segredos do jogo.
 
 ## Estado
 
-Versão 1.1, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
+Versão 1.2, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
 
 ## Créditos
 

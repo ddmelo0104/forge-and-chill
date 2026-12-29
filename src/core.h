@@ -1,4 +1,4 @@
-// Brasa & Breu - nucleo: tipos, matematica, aleatorio, ruido, arquivos
+// Forge & Chill - nucleo: tipos, matematica, aleatorio, ruido, arquivos
 #pragma once
 #include <cstdint>
 #include <cmath>
@@ -13,6 +13,9 @@
 #include <functional>
 #include <algorithm>
 #include <memory>
+
+#define JOGO "Forge & Chill"
+#define VERSAO "1.2"
 
 typedef uint8_t u8; typedef int8_t i8; typedef uint16_t u16; typedef int16_t i16;
 typedef uint32_t u32; typedef int32_t i32; typedef uint64_t u64; typedef int64_t i64;
@@ -120,6 +123,7 @@ float worley(float x, float y, u32 seed, float* second = nullptr, u32* id = null
 string fmt(const char* f, ...);
 void logf(const char* f, ...);
 string dataDir();                       // pasta gravavel do jogo
+void importOld();                       // traz as jornadas de quando o jogo se chamava Brasa & Breu
 bool writeFile(const string& path, const void* data, size_t n);
 bool readFile(const string& path, vector<u8>& out);
 bool fileExists(const string& path);

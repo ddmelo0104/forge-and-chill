@@ -3,8 +3,8 @@
 GLFW_ICON ICON "res/icone.ico"
 1 RT_MANIFEST "res/app.manifest"
 1 VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -12,12 +12,12 @@ BEGIN
   BEGIN
     BLOCK "041604B0"
     BEGIN
-      VALUE "ProductName", "Brasa & Breu"
-      VALUE "FileDescription", "Brasa & Breu"
-      VALUE "InternalName", "BrasaEBreu"
-      VALUE "OriginalFilename", "BrasaEBreu.exe"
-      VALUE "FileVersion", "1.1.0"
-      VALUE "ProductVersion", "1.1.0"
+      VALUE "ProductName", "Forge & Chill"
+      VALUE "FileDescription", "Forge & Chill"
+      VALUE "InternalName", "ForgeAndChill"
+      VALUE "OriginalFilename", "ForgeAndChill.exe"
+      VALUE "FileVersion", "1.2.0"
+      VALUE "ProductVersion", "1.2.0"
       VALUE "Comments", "Mineracao, forja e batalha em um mundo sombrio e aconchegante"
     END
   END

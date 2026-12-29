@@ -1,4 +1,4 @@
-// Brasa & Breu: janela, laco principal, menu com cena viva, carga em segundo plano
+// Forge & Chill: janela, laco principal, menu com cena viva, carga em segundo plano
 #include "raylib.h"
 #include "rlgl.h"
 #include "game.h"
@@ -55,8 +55,8 @@ int main(int argc, char** argv) {
 #ifndef SEM_TESTE
     for (int i = 1; i < argc; i++) { string a = argv[i]; if (a == "--dev") return devMain(argc, argv); if (a == "--som" && i + 1 < argc) { snd::testRender(argv[++i]); return 0; } if (a == "--roteiro" && i + 1 < argc) { script = argv[++i]; test = true; } if (a == "--w" && i + 1 < argc) W = atoi(argv[++i]); if (a == "--h" && i + 1 < argc) H = atoi(argv[++i]); }
 #endif
-    grng = Rng((u32)(nowSec() * 1000) ^ 0x51ED27); if (test) grng = Rng(7); loadSettings(); SetTraceLogLevel(LOG_WARNING); SetConfigFlags(FLAG_WINDOW_RESIZABLE | (test ? 0 : FLAG_VSYNC_HINT)); InitWindow(W ? W : 1280, H ? H : 720, "Brasa & Breu"); if (!IsWindowReady()) { showFatal("Brasa & Breu", "Não foi possível abrir a janela. Atualize o driver de vídeo (é preciso OpenGL 3.3)."); return 1; } SetExitKey(KEY_NULL); SetWindowMinSize(800, 450); if (!W && !test) { int m = GetCurrentMonitor(), mw = GetMonitorWidth(m), mh = GetMonitorHeight(m); if (mw >= 1900 && mh >= 1000) { SetWindowSize(1600, 900); SetWindowPosition((mw - 1600) / 2, (mh - 900) / 2); } else if (mw > 0 && mh > 0 && (mh < 820 || mw < 1320)) { int hh = clampT(mh - 110, 450, 720), ww = std::min(hh * 16 / 9, mw - 24); SetWindowSize(ww, hh); SetWindowPosition((mw - ww) / 2, std::max(32, (mh - hh) / 2 - 12)); } } HideCursor();
-    double t0 = nowSec(); if (!gfx::init()) { showFatal("Brasa & Breu", "A placa de vídeo não aceitou o jogo. É preciso OpenGL 3.3 ou mais novo."); return 1; } gfx::setWindow(GetScreenWidth(), GetScreenHeight(), 3); buildTextures(); initData(); ui::init(); snd::init(); logf("pronto em %.2fs", nowSec() - t0); 
+    grng = Rng((u32)(nowSec() * 1000) ^ 0x51ED27); if (test) grng = Rng(7); importOld(); loadSettings(); SetTraceLogLevel(LOG_WARNING); SetConfigFlags(FLAG_WINDOW_RESIZABLE | (test ? 0 : FLAG_VSYNC_HINT)); InitWindow(W ? W : 1280, H ? H : 720, JOGO); if (!IsWindowReady()) { showFatal(JOGO, "Não foi possível abrir a janela. Atualize o driver de vídeo (é preciso OpenGL 3.3)."); return 1; } SetExitKey(KEY_NULL); SetWindowMinSize(800, 450); if (!W && !test) { int m = GetCurrentMonitor(), mw = GetMonitorWidth(m), mh = GetMonitorHeight(m); if (mw >= 1900 && mh >= 1000) { SetWindowSize(1600, 900); SetWindowPosition((mw - 1600) / 2, (mh - 900) / 2); } else if (mw > 0 && mh > 0 && (mh < 820 || mw < 1320)) { int hh = clampT(mh - 110, 450, 720), ww = std::min(hh * 16 / 9, mw - 24); SetWindowSize(ww, hh); SetWindowPosition((mw - ww) / 2, std::max(32, (mh - hh) / 2 - 12)); } } HideCursor();
+    double t0 = nowSec(); if (!gfx::init()) { showFatal(JOGO, "A placa de vídeo não aceitou o jogo. É preciso OpenGL 3.3 ou mais novo."); return 1; } gfx::setWindow(GetScreenWidth(), GetScreenHeight(), 3); buildTextures(); initData(); ui::init(); snd::init(); logf("pronto em %.2fs", nowSec() - t0); 
 #ifndef _WIN32
     { Image ic = { 0 }; vector<u8> px; Item it = makeEquip(W_MARTELO, metalId("ferro"), metalId("ouro"), 0, 2, 3); float sc = 1; int m = itemMeshId(it, sc); gfx::bakeIcon(m, M4::RX(.35f) * M4::RZ(-.7f) * M4::RY(-.5f) * M4::S(1.0f), 64, px); if (px.size() == 64 * 64 * 4) { ic.data = px.data(); ic.width = ic.height = 64; ic.mipmaps = 1; ic.format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8; SetWindowIcon(ic); } }
 #endif
@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
 #ifndef SEM_TESTE
         if (test) devShot();
 #endif
-        if (IsKeyPressed(KEY_F12)) { string f = dataDir() + fmt("foto_%d.png", (int)(nowSec() * 10)); if (gfx::shot(f) && G.state == GS_PLAY) toast("Foto salva junto das suas jornadas"); } if (test) gfx::finish(); EndDrawing();
+        if (IsKeyPressed(KEY_F12)) { int fn = 1; while (fileExists(dataDir() + fmt("foto_%03d.png", fn))) fn++; string f = dataDir() + fmt("foto_%03d.png", fn); if (gfx::shot(f) && G.state == GS_PLAY) toast("Foto salva junto das suas jornadas"); } if (test) gfx::finish(); EndDrawing();
 #ifndef SEM_TESTE
         if (test && devReal && nowSec() - fT0 < 1 / 60.) WaitTime(1 / 60. - (nowSec() - fT0)); // ritmo real, para gravar o som
 #endif

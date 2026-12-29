@@ -1,4 +1,4 @@
-# Brasa & Breu — notas do projeto
+# Forge & Chill — notas do projeto
 
 > **Contém segredos do jogo** (chefes, cidade e salas escondidas). Se você ainda vai jogar, pare por aqui.
 
@@ -7,10 +7,10 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 
 ## Como compilar
 - Numa cópia nova, rode `tools/build_raylib.sh` uma vez antes de tudo.
-- `./build.sh linux` gera `build/brasa`; `./build.sh win -O2` gera `build/BrasaEBreu.exe` (precisa de `x86_64-w64-mingw32-g++-posix`).
+- `./build.sh linux` gera `build/forge-and-chill`; `./build.sh win -O2` gera `build/ForgeAndChill.exe` (precisa de `x86_64-w64-mingw32-g++-posix`).
 - `third_party/raylib` = raylib 5.5 (baixar do GitHub se faltar) e `tools/build_raylib.sh` cria `build/libraylib-{linux,win}.a`.
 - `src/gen_fonts.h` é gerado por `tools/mkfonts.py` a partir de Jersey 10, Silkscreen, Jacquard 12 e Jacquard 24 (Google Fonts).
-- Teste sem monitor: `xvfb-run -a -s "-screen 0 1920x1080x24" build/brasa ...` com `BRASA_DIR` apontando para a pasta de dados.
+- Teste sem monitor: `xvfb-run -a -s "-screen 0 1920x1080x24" build/forge-and-chill ...` com `FORGE_DIR` apontando para a pasta de dados.
 
 ## Arquitetura (src/)
 - `core` matemática, cor, aleatório, ruído, arquivos. `mesh` construtor de malhas (MB, encadeável). `tex` texturas por código.
@@ -31,10 +31,10 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Aconchego: dia/noite de 20 min, clima, bichos, pesca, horta, cozinha, alquimia, mascotes, casa com nota de aconchego, eventos.
 - Controles: WASD, mouse mira, E interage, Espaço rola, botão direito = habilidade, Q/R gira câmera, Tab inventário, M mapa, J diário.
 
-## Estado (29/12/2026, versao 1.1)
+## Estado (29/12/2026, versao 1.2)
 - Tudo compila e roda: título, criação de personagem, mundo, combate, chefes, lojas, forja, fusão, mapa, diário, salvar/carregar.
-- `audio.cpp`: efeitos sintetizados, 24 climas de música generativa e ambiente. `build/brasa --som pasta/` grava amostras em .wav.
-- Testes automáticos: `build/brasa --roteiro arquivo.txt --w 1280 --h 720` (comandos em `dev.cpp`); `--dev` = bancada antiga da engine.
+- `audio.cpp`: efeitos sintetizados, 24 climas de música generativa e ambiente. `build/forge-and-chill --som pasta/` grava amostras em .wav.
+- Testes automáticos: `build/forge-and-chill --roteiro arquivo.txt --w 1280 --h 720` (comandos em `dev.cpp`); `--dev` = bancada antiga da engine.
 - O código, o jogo pronto (`dist/`) e os prints moram em https://github.com/ddmelo0104/forge-and-chill.
 
 ## Testado (29/12/2026)
@@ -54,7 +54,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - `win` = entrega (macro SEM_TESTE, sem roteiros); `wint` = Windows com roteiros, para o Wine; `asan` = verificacao de memoria.
 - `res/` tem icone, versao e manifesto; `tools/mkicon.py` refaz o icone (precisa das imagens do comando `icone` do roteiro).
 - `tools/build_raylib.sh` desliga a captura de tela e o gravador de GIF da raylib (o jogo tem o F12 proprio).
-- Pacote (`tools/pacote.sh`): `dist/BrasaEBreu-windows.zip` = pasta "Brasa e Breu" com o .exe e o LEIA-ME.txt (UTF-8 com BOM, CRLF).
+- Pacote (`tools/pacote.sh`): `dist/ForgeAndChill-windows.zip` = pasta "Forge and Chill" com o .exe e o LEIA-ME.txt (UTF-8 com BOM, CRLF).
 
 ## Regras que nao podem quebrar
 - `ui::open`, `ui::openDialog` e `ui::close` chamam `flushPending`: item na mao, na bigorna ou na fusao volta para a mochila.
@@ -64,5 +64,6 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - `moveBody` encosta de vez na parede e so desvia de quina a menos de .3; o jogador sobe 2 degraus depois de insistir .28 s (`pushT`/`upT`). Sem isso, crateras viram armadilha.
 - O recorte que mostra o heroi so abre no terreno quando ele esta mesmo escondido (`setCut(..., terr)`), com piso por baixo (`slab`).
 - Parede de masmorra nao se cava, menos a marcada com `CF_CRACK` (passagem para a sala secreta); bombas abrem qualquer uma.
+- Ate a 1.1 o jogo se chamava Brasa & Breu. `importOld` (core.cpp) copia jornadas, opcoes e fotos da pasta antiga uma vez so e deixa o arquivo-marca `veio-do-brasa-e-breu.txt`. Nome e versao ficam em `JOGO` e `VERSAO` (core.h), `res/` e `build.sh`.
 - Se `saveGame` falhar, `saveNow` avisa e nao deixa sair. Formato de salvamento: VER=1 e o que os jogadores tem; mudou, sobe VER e continua lendo o antigo.
 - `build.sh` para com "FALHOU" quando algum arquivo nao compila. `tools/pacote.sh` monta o zip de entrega.

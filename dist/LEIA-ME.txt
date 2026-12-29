@@ -1,10 +1,10 @@
-﻿BRASA & BREU 1.1
+﻿FORGE & CHILL 1.2
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
 COMO ABRIR
   1. Extraia o zip numa pasta (não abra o jogo de dentro do zip).
-  2. Dois cliques em BrasaEBreu.exe. Não precisa instalar nada.
+  2. Dois cliques em ForgeAndChill.exe. Não precisa instalar nada.
   3. Se aparecer "O Windows protegeu o computador", clique em
      "Mais informações" e depois em "Executar assim mesmo". O aviso aparece
      porque o jogo é novo e não tem assinatura digital.
@@ -42,10 +42,13 @@ CONTROLES
 SALVAMENTO
   O jogo salva sozinho a cada 4 minutos, e também em Esc > Salvar agora.
   São três jornadas. Tudo fica em:
-      %APPDATA%\BrasaEBreu
+      %APPDATA%\ForgeAndChill
   (cole esse endereço na barra do Explorador de Arquivos). As fotos do F12
   também ficam lá. Cada jornada tem uma cópia .bak: se o arquivo principal
   estragar, o jogo usa a cópia.
+
+  Já jogava quando o nome era Brasa & Breu? Na primeira vez que o Forge & Chill
+  abre, ele copia sozinho as jornadas, opções e fotos da pasta antiga.
 
 SE ALGO NÃO FOR BEM
   Muito escuro ou claro ..... Opções > Brilho
