@@ -33,7 +33,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 
 ## Estado (29/12/2026, versao 1.2)
 - Tudo compila e roda: título, criação de personagem, mundo, combate, chefes, lojas, forja, fusão, mapa, diário, salvar/carregar.
-- `rosto.cpp`: retrato 2D (112x112) mostrado só na conversa, pintado por código a partir do mesmo `Look` do modelo 3D. Cada pixel guarda material e tom; a cor sai no fim de rampas curtas e escuras. `jeitoDe` (npc.cpp) diz idade, expressão e cenário; `ui::cara` (uidraw.cpp) pinta os quatro quadros (três bocas e o piscar) fora da thread do jogo. Para ver todos os moradores: comando `rostos arquivo colunas` do roteiro.
+- `rosto.cpp`: retrato 2D (112x112) mostrado só na conversa, pintado por código a partir do mesmo `Look` do modelo 3D. Cada pixel guarda material e tom; a cor sai no fim de rampas curtas e escuras. Olhos e nariz sao moldes desenhados pixel a pixel (`OLHO_CA`, `OLHO_LA`, `NARIZ`: cada letra e um tom); a pele e quase lisa, com poucas sombras em `tomPele`. `jeitoDe` (npc.cpp) diz idade, expressão e cenário; `ui::cara` (uidraw.cpp) pinta os quatro quadros (três bocas e o piscar) fora da thread do jogo. Para ver todos os moradores: comando `rostos arquivo colunas` do roteiro.
 - `audio.cpp`: efeitos sintetizados, 24 climas de música generativa e ambiente. `build/forge-and-chill --som pasta/` grava amostras em .wav.
 - Testes automáticos: `build/forge-and-chill --roteiro arquivo.txt --w 1280 --h 720` (comandos em `dev.cpp`); `--dev` = bancada antiga da engine.
 - O código, o jogo pronto (`dist/`) e os prints moram em https://github.com/ddmelo0104/forge-and-chill.
