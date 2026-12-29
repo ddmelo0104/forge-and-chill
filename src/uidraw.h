@@ -1,6 +1,7 @@
 // Desenho 2D da interface em pixels virtuais (tela / ui::S)
 #pragma once
 #include "game.h"
+#include "rosto.h"
 namespace ui {
     enum FontId { F_BODY = 0, F_SMALL, F_HEAD, F_TITLE };
     enum Style { P_IRON = 0, P_PARCH, P_INSET, P_TIP, P_BTN, P_BTNH, P_BTND, P_SLOT, P_SLOTH, P_SLOTS, P_PLATE, P_COUNT };
@@ -12,6 +13,7 @@ namespace ui {
     void rect(float x, float y, float w, float h, Col c); void frameRect(float x, float y, float w, float h, Col c); void gradV(float x, float y, float w, float h, Col a, Col b); void gradH(float x, float y, float w, float h, Col a, Col b); void line(float x0, float y0, float x1, float y1, Col c, float th = 1); void clip(float x, float y, float w, float h); void unclip();
     void panel(float x, float y, float w, float h, int style = 0, Col tint = Col()); void sprite(int id, float x, float y, Col c = Col(), float k = 1); void sweep(float cx, float cy, float r, float k, Col c); // k 0..1
     void icon(const Item& it, float x, float y, float s, float alpha = 1); void iconId(int item, float x, float y, float s, float alpha = 1); void iconBig(const Item& it, float x, float y, int size, float alpha = 1); void bar(float x, float y, float w, float h, float k, Col a, Col b, Col bg = Col(20, 14, 18));
+    void cara(const Look& l, const rosto::Jeito& j, float x, float y, int quadro); void caraPede(const Look& l, const rosto::Jeito& j); // retrato 2D da conversa: quadro 0 a 2 boca, 3 piscando
     void portrait(const Look& l, const HRig& r, float x, float y, int size, bool bust = true); void figure(const Look& l, const HRig& r, const Item* weapon, float x, float y, int size, float yaw, float t); void creature(int def, float x, float y, int size, bool dark = false);
     struct Tex { u32 id = 0; int w = 0, h = 0; }; void texUpload(Tex& t, int w, int h, const vector<u8>& rgba); void texDraw(const Tex& t, float sx, float sy, float sw, float sh, float x, float y, float w, float h, Col c = Col(), bool lin = false);
     void initDraw(); void beginFrame(); void endFrame(); int typed(); bool backspace(); bool enter(); string keyName(int k);
