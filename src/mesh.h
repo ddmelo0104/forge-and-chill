@@ -21,7 +21,7 @@ struct MB {
     MB& col(Col k, float emissive = 0) { c = k; em = emissive; return *this; }
     MB& col(u32 h, float emissive = 0) { return col(hex(h), emissive); }
     MB& tex(int layer) { lay = (u8)layer; return *this; }
-    MB& mat(MatCode m) { mc = m; return *this; }
+    MB& mat(MatCode m) { mc = m; if (lay >= 200 && m != MC_METAL && m != MC_CRYSTAL) lay = 0; return *this; } // a pele animada so vale para o metal
     MB& sway(int s) { sw = (u8)clampT(s, 0, 15); return *this; }
     MB& vary(float a) { var = a; return *this; }
     MB& push() { stack.push_back(M); return *this; }

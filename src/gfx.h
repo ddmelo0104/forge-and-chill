@@ -13,7 +13,7 @@ struct FVtx { float x, y, z, r, g, b, a; };
 #pragma pack(pop)
 
 enum TKind : u8 { TK_TOP = 0, TK_SIDE = 1, TK_WTOP = 2, TK_WSIDE = 3 };
-enum PType : u8 { PT_SQ = 0, PT_GLOW = 1, PT_RING = 2, PT_LEAF = 3, PT_STAR = 4, PT_PUFF = 5, PT_STREAK = 6, PT_CARD = 7 };
+enum PType : u8 { PT_SQ = 0, PT_GLOW = 1, PT_RING = 2, PT_LEAF = 3, PT_STAR = 4, PT_PUFF = 5, PT_STREAK = 6, PT_CARD = 7, PT_HEART = 8, PT_PETAL = 9, PT_FLAKE = 10, PT_RUNE = 11, PT_FEATHER = 12, PT_BUBBLE = 13, PT_FOLHA = 14, PT_BEE = 15 }; // PT_RUNE | n << 4 = runa n (0..15)
 
 struct ChunkMesh {
     u32 vaoT = 0, vboT = 0, vaoG = 0, vboG = 0, vaoW = 0, vboW = 0; int nT = 0, nG = 0, nW = 0; bool ready = false;

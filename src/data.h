@@ -5,15 +5,21 @@
 #include "item.h"
 enum Trait : u8 { T_NONE = 0, T_COND, T_LEVE, T_ROBUSTO, T_AMBAR, T_ESPORO, T_SAGRADO, T_FORTUNA, T_VENENO, T_MARE, T_PERFURA, T_RAIO, T_GELO, T_PRECISO, T_FOGO, T_ESTILHACO, T_SOLAR, T_LUNAR, T_SANGUE, T_SOMBRA, T_ECO, T_ESTRELA, T_GRAV, T_RUNA, T_COLOSSO, T_VENTO, T_DRACO, T_TEMPO, T_CAOS, T_HARMONIA, T_ABISSAL, T_PRIMORDIAL,
     T_FURIA, T_FLUXO, T_VIGOR, T_AGIL, T_MALDICAO, T_IMPECAVEL, T_CARRASCO, T_PRISMA,
-    T_APARAR, T_VARRER, T_COSTAS, T_HEMORRAGIA, T_ATORDOAR, T_ALCANCE, T_CEIFAR, T_SAQUE, T_ESMAGAR, T_MULTI, T_EXPLOSIVO, T_ARCANO, T_INVOCAR, T_RICOCHETE, T_COMBO, T_PUXAO, T_COUNT };
+    T_APARAR, T_VARRER, T_COSTAS, T_HEMORRAGIA, T_ATORDOAR, T_ALCANCE, T_CEIFAR, T_SAQUE, T_ESMAGAR, T_MULTI, T_EXPLOSIVO, T_ARCANO, T_INVOCAR, T_RICOCHETE, T_COMBO, T_PUXAO,
+    T_FAISCA, T_RAIZ, T_SABER, T_IMA, T_MERCURIO, T_AFETO, T_MIRAGEM, T_CRISTAL, T_FURTO, T_SERENO, T_FLORA, T_BOLHA, T_NEON, T_EGIDE, T_FATUO, T_ENXAME, T_AURORA, T_METEORO, T_TROVAO, T_MAGMA, T_RADIO, T_FEIXE, T_FENDA, T_NOVA, T_JUIZO, T_FENIX, T_GAIA, T_SINGULAR, T_ETERNO, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
 enum Elem : u8 { EL_NONE = 0, EL_FIRE, EL_ICE, EL_BOLT, EL_POISON, EL_HOLY, EL_SHADOW, EL_ASTRAL, EL_WATER, EL_WIND, EL_EARTH, EL_BLOOD, EL_COUNT };
 struct TraitDef { const char* name; u32 col; u8 elem; const char* w; float w0, w1; const char* a; float a0, a1; const char* p; float p0, p1; }; // arma, armadura, ferramenta: texto com %d + valor base e por nivel
 extern const TraitDef traitDefs[T_COUNT];
 inline float tvW(int t, int lv) { return lv > 0 ? traitDefs[t].w0 + traitDefs[t].w1 * (lv - 1) : 0.f; }
 inline float tvA(int t, int lv) { return lv > 0 ? traitDefs[t].a0 + traitDefs[t].a1 * (lv - 1) : 0.f; }
 inline float tvP(int t, int lv) { return lv > 0 && traitDefs[t].p ? traitDefs[t].p0 + traitDefs[t].p1 * (lv - 1) : 0.f; }
-struct Metal { const char* key, * name; int tier; u32 c, h; u8 trait; bool cryst; u32 glow; float dmg, spd, def; const char* lore; };
-constexpr int METALS = 31; extern const Metal metals[METALS]; int metalId(const string& key);
+// efeito que o metal solta (veio, arma na mao, armadura), pele animada no shader e forma do veio
+enum FxKind : u8 { FX_NADA = 0, FX_FAISCA, FX_CHAMA, FX_NEVE, FX_BOLHA, FX_PETALA, FX_ESTRELA, FX_RAIO, FX_FUMACA, FX_GOTA, FX_ARCO, FX_SOM, FX_OURO, FX_ORBITA, FX_IMPLODE, FX_AURORA, FX_FOLHA, FX_FATUO, FX_ABELHA, FX_CORACAO, FX_RUNA, FX_LUZ, FX_ESPORO, FX_RADIO, FX_VENTO, FX_TEMPO, FX_KINDS };
+enum Pele : u8 { PL_NADA = 0, PL_ARCO, PL_NEBULA, PL_MAGMA, PL_AURORA, PL_PULSO, PL_VAZIO, PL_PEROLA, PL_VEIOS, PL_LUZ, PL_BANDAS, PL_SEIVA, PL_CIRCUITO, PL_FANTASMA, PL_MERCURIO, PL_RUNAS, PL_KINDS }; constexpr int LAY_PELE = 200; // camada de textura >= 200 = pele animada
+enum Forma : u8 { FM_COMUM = 0, FM_CUBOS, FM_DEGRAUS, FM_AGULHAS, FM_BOLHAS, FM_PETALAS, FM_METEORO, FM_FAVO, FM_ESTRELA, FM_ANEIS, FM_CHAMAS, FM_LAMINAS, FM_GALHOS, FM_KINDS };
+struct Metal { const char* key, * name; int tier; u32 c, h; u8 trait; bool cryst; u32 glow; float dmg, spd, def; const char* lore; u8 t2 = 0, fx = 0, pele = 0, forma = 0; };
+constexpr int METALS = 64, M_PRIMORDIAL = 30; extern const Metal metals[METALS]; int metalId(const string& key); const vector<int>& metalOrder(); // o indice vai para a gravacao: metais novos so no fim; metalOrder = por nivel, para as listas
+inline int peleLay(const Metal& m) { return m.pele ? LAY_PELE + m.pele : 0; }
 struct Gem { const char* key, * name; u32 c; u8 trait; const char* lore; }; constexpr int GEMS = 8; extern const Gem gems[GEMS];
 // tipos de equipamento: 0..15 armas, 20..25 ferramentas, 30..35 armaduras e acessorios
 enum EqType { E_ELMO = 30, E_PEITO, E_BOTAS, E_ANEL, E_AMULETO, E_LANTERNA, E_COUNT };
@@ -21,7 +27,7 @@ struct WeaponDef { const char* name; bool fem; float dmg, rate, range, arc; u8 a
 const WeaponDef& wdef(int type); inline bool isWeaponT(int t) { return t >= 0 && t < W_COUNT; } inline bool isToolT(int t) { return t >= 20 && t < 26; } inline bool isArmorT(int t) { return t >= 30 && t < E_COUNT; }
 struct Prefix { const char* m, * f; float dmg, spd, crit, critd, abil, def; int hp; float luck, move; int w; }; constexpr int PREFIXES = 20; extern const Prefix prefixes[PREFIXES]; // [0] = nenhum
 extern const char* qualityName[6]; extern const float qualityMul[6]; extern const u32 qualityCol[6];
-struct Synergy { u8 a, b; const char* name, * desc; }; constexpr int SYNS = 20; extern const Synergy syns[SYNS];
+struct Synergy { u8 a, b; const char* name, * desc; }; constexpr int SYNS = 32; extern const Synergy syns[SYNS];
 
 enum IKind : u8 { IK_NONE = 0, IK_MAT, IK_ORE, IK_INGOT, IK_GEM, IK_FOOD, IK_POTION, IK_SEED, IK_OBJ, IK_BLOCK, IK_FLOOR, IK_EQUIP, IK_FISH, IK_BOMB, IK_SUMMON, IK_KEY, IK_EMBER };
 enum IconK : u8 { IC_NONE = 0, IC_INGOT, IC_ORE, IC_GEM, IC_RAWGEM, IC_LOG, IC_BOTTLE, IC_APPLE, IC_BERRY, IC_BREAD, IC_BOWL, IC_MEAT, IC_FISH, IC_SHROOM, IC_EGG, IC_CHEESE, IC_PIE, IC_BONE, IC_FEATHER, IC_CLOTH, IC_GEL, IC_COIN, IC_BOOK, IC_SCROLL, IC_KEY, IC_SEED, IC_BOMB, IC_ORB, IC_EMBER, IC_STONE, IC_FIBER, IC_SHELL, IC_PEARL, IC_HEART, IC_FANG, IC_EYE, IC_ROPE, IC_DUST, IC_SKULL, IC_CARROT, IC_CAKE, IC_SKEWER, IC_JAR, IC_ACORN, IC_COCONUT, IC_WHEAT, IC_CORAL, IC_CRAB, IC_THORN, IC_PUMPKIN, IC_ICE, IC_SCALE, IC_OBJ, IC_BLOCK, IC_FLOOR, IC_EQUIP, IC_BELL, IC_CROWN, IC_SPARK };
