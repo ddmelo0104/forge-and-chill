@@ -15,7 +15,7 @@ bool solidAt(const Layer& l, float x, float z, float y, float r, bool fly, bool 
     if (!fly) for (int Z = ifloor(z - r - .6f); Z <= ifloor(z + r + .6f); Z++) for (int X = ifloor(x - r - .6f); X <= ifloor(x + r + .6f); X++) if (l.in(X, Z) && l.obj[l.idx(X, Z)] && objHit(l, X, Z, x, z, r)) return true; return false;
 }
 bool moveBody(Layer& l, V3& p, float r, float dx, float dz, float climb, bool fly, bool ghost, bool swim) {
-    g_climb = climb; g_swim = swim; float L = std::sqrt(dx * dx + dz * dz); if (L < 1e-6f) return true; int n = std::max(1, (int)std::ceil(L / .12f)); dx /= n; dz /= n; bool full = true; bool stuck = solidAt(l, p.x, p.z, p.y, r, fly, ghost);
+    if (livre::on.fantasma && &p == &P.p) fly = ghost = true; g_climb = climb; g_swim = swim; float L = std::sqrt(dx * dx + dz * dz); if (L < 1e-6f) return true; int n = std::max(1, (int)std::ceil(L / .12f)); dx /= n; dz /= n; bool full = true; bool stuck = solidAt(l, p.x, p.z, p.y, r, fly, ghost);
     for (int i = 0; i < n; i++) { float y = fly ? p.y : l.L(ifloor(p.x), ifloor(p.z)); if (stuck) { // solta quem ficou preso
             p.x += dx; p.z += dz; stuck = solidAt(l, p.x, p.z, y, r, fly, ghost); if (stuck && l.b(ifloor(p.x), ifloor(p.z))) { p.x -= dx; p.z -= dz; full = false; } continue; }
         auto S = [&](float X, float Z) { return solidAt(l, X, Z, y, r, fly, ghost); };

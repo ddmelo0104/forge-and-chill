@@ -59,7 +59,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 ## Regras que nao podem quebrar
 - Salvamento por secoes: campo novo entra sempre no FIM da secao. Sao guardados por indice e so crescem no fim: `uniques`, `feitos()`, montarias, sinergias, blocos e chaos. Objeto, item e criatura sao casados pela chave.
 - `chefesTab()` nunca muda de tamanho nem de ordem: a posicao e o bit em `G.bosses`. A Rainha usa o bit 20, por fora.
-- `G.conta`: 0 esquivas, 1 encomendas, 2 arena, 3 batismos, 4 passos, 5 caravanas, 6 duelos, 7 tesouros, 8 enxames.
+- `G.conta`: 0 esquivas, 1 encomendas, 2 arena, 3 batismos, 4 passos, 5 caravanas, 6 duelos, 7 tesouros, 8 enxames, 9 menu livre ja aberto.
 - Recorte do heroi: `q.pad` (altura do objeto) vira a profundidade do objeto inteiro em relacao ao heroi no sombreador. Usar valor absoluto quebra, porque o mundo tem 2304 de lado.
 - Gente da estrada usa cidade -3 e ids 9002 a 9007; as celulas das cenas levam `CEL_ESTRADA`.
 - `ui::open`, `ui::openDialog` e `ui::close` chamam `flushPending`: item na mao, na bigorna ou na fusao volta para a mochila.
@@ -72,3 +72,5 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Ate a 1.1 o jogo se chamava Brasa & Breu. `importOld` (core.cpp) copia jornadas, opcoes e fotos da pasta antiga uma vez so e deixa o arquivo-marca `veio-do-brasa-e-breu.txt`. Nome e versao ficam em `JOGO` e `VERSAO` (core.h), `res/` e `build.sh`.
 - Se `saveGame` falhar, `saveNow` avisa e nao deixa sair. Formato de salvamento: VER=1 e o que os jogadores tem; mudou, sobe VER e continua lendo o antigo.
 - `build.sh` para com "FALHOU" quando algum arquivo nao compila. `tools/pacote.sh` monta o zip de entrega.
+- Menu livre: poderes e viagens em `livre.cpp`, telas em `ui_livre.cpp`, ganchos por `livre::on` no resto do codigo. Os poderes nunca vao para o disco. A copia da jornada e `jornadaN_guardada.brs` (save.cpp); apagar a jornada ou comecar outra no lugar apaga a copia.
+- `P.pet` vai de 0 a 4; ate a 1.2 guardava o numero da criatura, e `setupAfterLoad` converte.

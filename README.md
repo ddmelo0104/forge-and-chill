@@ -22,6 +22,7 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 - **Combate:** 16 tipos de arma com habilidade própria, esquiva perfeita, 130 criaturas, 16 chefes, alguns bem escondidos, e uma arena de rodadas sem fim.
 - **Estrada:** 14 montarias e corridas em volta das cidades, caravanas para salvar, duelistas, menestrel, ferreira ambulante, dados e mapas do tesouro.
 - **Vida:** casa para construir, plantação, pesca, cozinha, moradores com rotina, romance e casamento, clima, festivais e noites de vaga-lumes.
+- **Menu livre:** F1 abre um menu com tudo liberado, de itens e viagens a clima e chefes, e guarda antes uma cópia da jornada.
 
 | | |
 |---|---|
@@ -52,7 +53,7 @@ As [notas do projeto](NOTAS.md) explicam a arquitetura e os testes. Elas contam 
 
 ## Estado
 
-Versão 1.2, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
+Versão 1.3, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
 
 ## Créditos
 

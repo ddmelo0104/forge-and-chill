@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.2
+﻿FORGE & CHILL 1.3
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -35,12 +35,35 @@ CONTROLES
   + e - .............. zoom (ou Ctrl + roda)
   Tab / C / M / J .... mochila / criação / mapa / diário
   Esc ................ pausa e opções
+  F1 ................. menu livre
   F11 / F12 .......... tela cheia / foto
 
   Controle de videogame também funciona: analógicos andam e miram, gatilho
   direito ataca, gatilho esquerdo usa a habilidade, A (X no PlayStation)
   interage, B (círculo) rola, Y (triângulo) bebe poção, setas para os lados
   giram a câmera, seta para cima abre o mapa.
+
+MENU LIVRE (TUDO LIBERADO PARA TESTAR)
+  F1 abre e fecha, ou Esc > Menu livre. São onze abas:
+    Poderes ...... invencível, golpe fatal, atravessar tudo, velocidade,
+                   tudo de graça, obra livre, relógio e clima parados...
+    Herói ........ moedas, vida, mochila, ofícios e efeitos
+    Itens ........ qualquer item ou lendário, com busca
+    Forjar ....... qualquer peça, metal, gema, qualidade e traço
+    Viajar ....... cidades, regiões, covis, segredos, Abismo e arena
+    Mundo ........ hora, clima, acontecimentos e encontros de estrada
+    Criaturas .... traz qualquer criatura ou chefe, ou some com todas
+    Montarias, Pessoas, Progresso e Jornada
+
+  Atalhos, depois de abrir o menu uma vez na jornada:
+    F2 invencível          F3 atravessar tudo     F4 velocidade
+    F5 golpe fatal         F6 eliminar hostis de perto
+    F7 voltar ao lugar anterior                   F8 tela limpa para fotos
+  No mapa (M), o botão direito leva você ao ponto clicado.
+
+  Os poderes desligam quando você sai da jornada. Itens, viagens e progresso
+  ficam. Por isso o jogo guarda uma cópia da jornada na primeira vez que o
+  menu abre: a aba Jornada volta para ela quando você quiser.
 
 SALVAMENTO
   O jogo salva sozinho a cada 4 minutos, e também em Esc > Salvar agora.
@@ -87,6 +110,10 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
   - Estatuetas: cada chefe deixa a dele na primeira vitória, para a sua casa.
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
+
+NOVIDADES DA 1.3  (todas as jornadas continuam valendo)
+  - Menu livre (F1), com tudo liberado para testar.
+  - Cada ovo agora choca o companheiro certo. Antes, saía sempre a mariposa.
 
 NOVIDADES DA 1.2
   IMPORTANTE: jornadas antigas continuam valendo, mas com o mapa antigo. Para
