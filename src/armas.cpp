@@ -67,12 +67,12 @@ bool armaHabil(int t, const Item& it, V3 o, V3 a, int el, float W0, Col c) { // 
 }
 
 // ---------- o que cada acerto, abate e ferida provoca ----------
-float armaMul(const Mob& m, const Hit&) { float k = chefeMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k; }
+float armaMul(const Mob& m, const Hit&) { float k = chefeMul(m) * mesaMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k; }
 float armaCrit(const Mob& m) { return P.tw[T_ESGRIMA] && E.alvo == m.id ? Wt(T_ESGRIMA) * std::min(8, E.seg) : 0.f; }
 float armaRitmo() { return (E.compasso > 0 ? 1.25f : 1.f) * chefeRitmo(); }
 static int petisco(const Mob& m) { vector<int> v; for (auto& q : m.D().drops) { const int id = itemId(q.item); if (id && ingrediente(id)) v.push_back(id); } if (v.empty()) return 0; return grng.pick(v); }
 void armaAcerto(Mob& m, const Hit& h, float d, bool crit, float pc) {
-    chefeAcerto(m, h, d, crit, pc);
+    chefeAcerto(m, h, d, crit, pc); mesaAcerto(m, h, d, crit, pc);
     const u32 id = m.id; const float W = weaponDmg(); const V3 c = meio(m); V3 dir = m.p - P.p; dir.y = 0; dir = norm(dir); if (E.alvo == id) E.seg = std::min(8, E.seg + 1); else { E.alvo = id; E.seg = 1; } E.segT = 3; (void)crit;
     if (P.tw[T_GEMEO] && grng.chance(Wt(T_GEMEO) * pc)) { const int el = h.elem; later(.09f, [=] { if (Mob* q = mobById(id)) { fx::slash(q->p - dir * .8f, std::atan2(dir.x, dir.z), 1.6f, .3f, 1.3f, hex(0xffd8a8), .14f, -1, .7f, .5f); bate(id, d * .9f, el, P.p, .3f); } }); }
     if (P.tw[T_BALUARTE]) { const float mx = P.st.mhp * .35f; if (P.shield < mx) { P.shield = std::min(mx, P.shield + std::min(P.st.mhp * .06f, d * Wt(T_BALUARTE) * pc)); if (grng.chance(.3f)) fx::burst(P.p + V3(0, .8f, 0), 3, hex(0xfff0c0), hex(0xc09040), 1.6f, 3, .35f, PT_SQ, true); } }
@@ -83,7 +83,7 @@ void armaAcerto(Mob& m, const Hit& h, float d, bool crit, float pc) {
     if (P.tw[T_COMANDO]) { bool ja = false; for (auto& q : marcas) if (q.id == id) { q.t = 5; q.k = Wt(T_COMANDO); ja = true; } if (!ja && marcas.size() < 12) { marcas.push_back({ id, 5, Wt(T_COMANDO) }); fx::text(c + V3(0, .6f, 0), "Marcado", hex(0xffd878), .8f); } }
 }
 void armaAbate(Mob& m) {
-    chefeAbate(m);
+    chefeAbate(m); mesaAbate(m);
     const Item& it = held(); const bool cut = it.ok() && (it.type == W_CUTELO + 1 || (it.type2 == W_CUTELO + 1 && E.picadinho > 0)); if (P.tw[T_GULA]) healPlayer(P.st.mhp * Wt(T_GULA)); const float k = (cut ? .35f : 0.f) + (P.tw[T_GULA] ? .25f + .05f * P.tw[T_GULA] : 0.f) + (E.picadinho > 0 && cut ? 1.f : 0.f); if (k <= 0 || m.noDrop) return;
     int n = (int)k + grng.chance(k - (int)k); for (int i = 0; i < n; i++) if (const int id = petisco(m)) dropItem(m.p + V3(0, .3f, 0), mk(id)); if (n && cut) fx::burst(m.p + V3(0, .5f, 0), 6, hex(0xffe0b0), hex(0xb05040), 2.4f, 3, .4f);
 }
@@ -96,14 +96,14 @@ float armaAmortece(float d, V3 from, Mob* src) {
     V3 v = from - P.p; v.y = 0; const bool frente = len(v) > .05f && std::fabs(wrapAngle(std::atan2(v.x, v.z) - P.yaw)) < 1.15f; const Item& it = held(); if (frente && it.ok() && it.type == W_ESCUDO + 1 && !disco.on) { d *= .55f; fx::burst(P.p + V3(0, .8f, 0) + norm(v) * .5f, 8, hex(0xffffff), hex(0xffe080), 3, 3.4f, .22f, PT_STAR, true); snd::play("clang", P.p, .8f, .8f); if (src && !src->boss) src->push += norm(v) * 3.f; }
     if (frente && P.ta[T_BALUARTE]) d *= 1 - std::min(.6f, At(T_BALUARTE)); if (src && band.on && distXZ(src->p, band.p) < band.r) d *= .75f; return d;
 }
-void armaFerido(V3 from, Mob* src) { if (!src || src->dead >= 0 || !P.ta[T_COICE]) return; const u32 id = src->id; V3 v = src->p - P.p; v.y = 0; if (!src->boss) src->push += norm(v) * 9.f; const float W = weaponDmg() * At(T_COICE); later(.01f, [=] { bate(id, W, 0, P.p, .5f); }); (void)from; }
+void armaFerido(V3 from, Mob* src) { mesaFerido(src); if (!src || src->dead >= 0 || !P.ta[T_COICE]) return; const u32 id = src->id; V3 v = src->p - P.p; v.y = 0; if (!src->boss) src->push += norm(v) * 9.f; const float W = weaponDmg() * At(T_COICE); later(.01f, [=] { bate(id, W, 0, P.p, .5f); }); (void)from; }
 void armaStats(Stats& s) { s.aspd *= 1 + At(T_GEMEO); s.crit += At(T_ESGRIMA); if (P.ta[T_SENTINELA] && E.firme) s.def += tvA(T_SENTINELA, P.ta[T_SENTINELA]); s.swim += At(T_NAUFRAGIO); s.move += At(T_CICLONE); if (P.tp[T_CICLONE]) s.magnet += tvP(T_CICLONE, P.tp[T_CICLONE]); }
 float armaFome() { return 1 + At(T_GULA); } float armaAliado() { return 1 + At(T_COMANDO); } float armaAlcance() { return 1 + Pt(T_SENTINELA); }
 float armaBatida() { return P.tp[T_GEMEO] && grng.chance(Pt(T_GEMEO)) ? 2.f : 1.f; } float armaRitmoF() { return 1 + Pt(T_REFRAO); }
 
 // ---------- por quadro ----------
 void armaTick(float dt) {
-    chefeTick(dt);
+    chefeTick(dt); mesaTick(dt);
     auto dec = [&](float& t) { t = std::max(0.f, t - dt); }; dec(E.compasso); dec(E.picadinho); dec(E.segT); if (E.segT <= 0) { E.alvo = 0; E.seg = 0; } const float mv = distXZ(P.p, E.pp); E.pp = P.p; if (mv > 6) { band.on = false; disco.on = false; tufoes.clear(); ondas.clear(); }
     E.parado = mv > dt * .25f ? 0 : E.parado + dt; const bool fi = P.ta[T_SENTINELA] && E.parado > .5f; if (fi != E.firme) { E.firme = fi; recalcStats(); if (fi) fx::ring(P.p, .8f, hex(0x9ab0c8), .35f, .08f); }
     if (P.ta[T_REFRAO] && P.dead < 0) { E.regen += dt; if (E.regen >= 5) { E.regen = 0; if (P.hp < P.st.mhp) healPlayer(tvA(T_REFRAO, P.ta[T_REFRAO])); } }
@@ -119,7 +119,7 @@ void armaTick(float dt) {
     for (auto& p : G.projs) if (p.kind == PJ_STONE && p.mine && p.st == 5) { for (int i = 0; i < 2; i++) { auto& q = fx::add(p.p + grng.inSphere() * .2f, p.v * -.05f, .4f, 7, hex(0xffe090), hex(0xc02808), PT_SQ, true); q.drag = 1; } if (grng.chance(dt * 30)) fx::smoke(p.p, 1, .7f); }
 }
 void armaDesenha() {
-    chefeDesenha();
+    chefeDesenha(); mesaDesenha();
     const V3 z; const float t = G.t; for (auto& q : tufoes) { const float k = std::min(1.f, q.t * 4) * std::min(1.f, (q.dur - q.t) * 2); const V3 cc = toV3(q.c); if (q.agua) { for (int j = 0; j < 4; j++) { const float R0 = q.r * (.25f + j * .22f) * k; V3 pa, pb; for (int i = 0; i <= 16; i++) { const float x = i / 16.f, a = -t * (7.f - j * 1.2f) + j * 1.7f + x * 4.6f; const V3 d(std::cos(a), 0, std::sin(a)); const V3 u = q.p + V3(0, .07f + .02f * j, 0) + d * R0, w = u + d * (.13f + .05f * j); if (i) { const V3 e = lerp(cc, V3(.9f, 1.f, 1.f), .35f) * (x * k * .8f); gfx::fxQuad(pa, pb, w, u, e, e * .5f, e * .5f, e, .45f * x * k); } pa = u; pb = w; } } gfx::part(q.p + V3(0, .1f, 0), 16 * k, Col(10, 30, 60, 160), PT_GLOW, false); gfx::light(q.p + V3(0, .4f, 0), cc * (.5f * k), q.r * 1.4f, false); continue; }
         const int nj = 9; const float H = 2.9f * (.55f + .15f * q.r); for (int j = 0; j < nj; j++) { const float y = (j + .5f) / nj, R = (.16f + y * y * .55f) * q.r * .62f * k; const V3 cx = q.p + V3(std::sin(t * 4 + y * 3) * .22f * y, .08f + y * H * k, std::cos(t * 3.3f + y * 3) * .22f * y); V3 pr; for (int i = 0; i <= 12; i++) { const float x = i / 12.f, a = -t * (13.f - y * 4) + j * 1.35f + x * 5.0f; const V3 e = cx + V3(std::cos(a) * R, 0, std::sin(a) * R); if (i) { const V3 s(0, H / nj * .42f, 0); const V3 c0 = lerp(cc, V3(1, 1, 1), .25f) * (.85f * k * x), c1 = c0 * .6f; gfx::fxQuad(pr - s, pr + s, e + s, e - s, c1, c0, c0, c1, .55f * k * x); } pr = e; } } gfx::light(q.p + V3(0, 1, 0), cc * (.5f * k), q.r * 1.5f, false); gfx::shadowBlob(q.p, q.r * .4f, .4f * k); }
     for (auto& q : ondas) { const float k = std::min(1.f, q.t * 9) * std::min(1.f, (q.dur - q.t) * 5); const V3 f = fwd(q.yaw), s(f.z, 0, -f.x); const V3 cc = toV3(q.c), w = lerp(cc, V3(1, 1, 1), .72f); const int n = 12; for (int i = 0; i < n; i++) { auto P0 = [&](int j, V3& b, V3& m, V3& tp, V3& pt) { const float x = j / (float)n * 2 - 1, e = std::sqrt(std::max(0.f, 1 - x * x)), h = (.95f * e + .12f * std::sin(j * 1.9f + t * 11)) * k; b = q.p + s * (x * q.larg) - f * (.45f + .5f * (1 - e)); m = b + f * .45f + V3(0, h * .62f, 0); tp = b + f * .78f + V3(0, h, 0); pt = tp + f * .30f - V3(0, h * .22f, 0); b.y = q.p.y + .03f; }; V3 b0, m0, t0, p0, b1, m1, t1, p1; P0(i, b0, m0, t0, p0); P0(i + 1, b1, m1, t1, p1); const V3 lo = cc * .42f, md = cc * .8f; gfx::fxQuad(b0, m0, m1, b1, lo, md, md, lo, .62f * k); gfx::fxQuad(m0, t0, t1, m1, md, w, w, md, .72f * k); gfx::fxQuad(t0, p0, p1, t1, w, w * .8f, w * .8f, w, .8f * k); } gfx::light(q.p + V3(0, .6f, 0), cc * (.7f * k), 3.4f, false); }
