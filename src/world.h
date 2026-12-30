@@ -5,7 +5,7 @@
 #include "tex.h"
 #include "item.h"
 
-enum Region : u8 { R_VALE = 0, R_BOSQUE, R_BREJO, R_COSTA, R_ERMOS, R_GELO, R_CINZAS, R_CRISTAL, R_REINO, R_MAR, R_BREU, R_ABISMO, R_ANAO, R_COUNT };
+enum Region : u8 { R_VALE = 0, R_BOSQUE, R_BREJO, R_COSTA, R_ERMOS, R_GELO, R_CINZAS, R_CRISTAL, R_REINO, R_MAR, R_BREU, R_ABISMO, R_ANAO, R_MATA, R_COUNT }; // vai em 4 bits da celula (no maximo 16)
 enum LayerKind : u8 { LK_SURFACE = 0, LK_CAVE, LK_INTERIOR, LK_DUNGEON, LK_ABYSS };
 enum CellFlag : u8 { CF_SEEN = 1, CF_SAFE = 2, CF_ROAD = 4, CF_ROOF = 8, CF_MINE = 8, CF_CRACK = 4 }; // CF_CRACK: em parede de masmorra, rachada (passagem secreta) // 4 bits altos = regiao
 

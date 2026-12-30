@@ -7,23 +7,33 @@ static const int N = WORLD; static const float MG = 90, CS = (N - 2 * MG) / 3;
 static const u8 RMAP[3][3] = { { R_CRISTAL,R_GELO,R_REINO },{ R_BOSQUE,R_VALE,R_ERMOS },{ R_BREJO,R_COSTA,R_CINZAS } };
 struct RP { float base, amp, terr, mnt; }; // altura, amplitude, terracos, limiar de montanha
 static const RP rp[9] = { { 3.6f,3.6f,.35f,.735f },{ 4.2f,4.6f,.30f,.755f },{ 2.6f,1.3f,0,.83f },{ 2.9f,2.8f,.25f,.80f },{ 4.4f,5.5f,1.f,.74f },{ 6.2f,7.5f,.7f,.655f },{ 4.8f,5.2f,.6f,.70f },{ 5.6f,6.2f,.9f,.72f },{ 4.6f,4.0f,.5f,.745f } };
-int rockOf(int r) { static const u8 k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
-int floorOf(int r) { static const u8 k[] = { GC_STONE, GC_MOSS, GC_MUD, GC_TIDE, GC_SAND, GC_ICE, GC_ASH, GC_CRYSTAL, GC_CRYPT, GC_TIDE, GC_DEEP, GC_DEEP, GC_STONE }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
-static int grassOf(int r) { static const u8 k[] = { G_GRASS, G_GRASS_DARK, G_GRASS_SWAMP, G_GRASS, G_GRASS_DRY, G_SNOW, G_ASH, G_GRASS_ASTRAL, G_GRASS_DEAD, G_SAND, GC_DEEP, GC_DEEP, GC_STONE }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
-const char* styleKey(int r) { static const char* k[] = { "vale","bosque","brejo","costa","ermos","gelo","cinza","cristal","oco","costa","oco","oco","oco" }; return k[clampT(r, 0, 12)]; }
-int regionLevel(int r, int d) { static const int b[] = { 1,4,7,7,10,13,16,19,22,8,24,25,17 }; int v = b[clampT(r, 0, 12)]; return r >= R_BREU ? v : v + d * 3; }
-int regionTier(int r, int d) { static const int b[] = { 1,2,3,3,4,5,6,7,8,3,8,9,7 }; return std::min(11, b[clampT(r, 0, 12)] + d); }
+int rockOf(int r) { static const u8 k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF, B_MOSS }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
+int floorOf(int r) { static const u8 k[] = { GC_STONE, GC_MOSS, GC_MUD, GC_TIDE, GC_SAND, GC_ICE, GC_ASH, GC_CRYSTAL, GC_CRYPT, GC_TIDE, GC_DEEP, GC_DEEP, GC_STONE, GC_MOSS }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
+static int grassOf(int r) { static const u8 k[] = { G_GRASS, G_GRASS_DARK, G_GRASS_SWAMP, G_GRASS, G_GRASS_DRY, G_SNOW, G_ASH, G_GRASS_ASTRAL, G_GRASS_DEAD, G_SAND, GC_DEEP, GC_DEEP, GC_STONE, G_GRASS_DARK }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
+const char* styleKey(int r) { static const char* k[] = { "vale","bosque","brejo","costa","ermos","gelo","cinza","cristal","oco","costa","oco","oco","oco","bosque" }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
+int regionLevel(int r, int d) { static const int b[] = { 1,4,7,7,10,13,16,19,22,8,24,25,17,5 }; int v = b[clampT(r, 0, (int)R_COUNT - 1)]; return r >= R_BREU && r != R_MATA ? v : v + d * 3; }
+int regionTier(int r, int d) { static const int b[] = { 1,2,3,3,4,5,6,7,8,3,8,9,7,3 }; return std::min(11, b[clampT(r, 0, (int)R_COUNT - 1)] + d); }
 // indices: 0 cobre 1 estanho 2 ferro 3 ambar 4 fungita 5 prata 6 ouro 7 toxinita 8 coralina 9 ossalita 10 fulgurita 11 gelidita 12 mitril 13 ignita 14 obsidiana 15 solarita 16 lunarita 17 hemalita 18 umbrita 19 ecoita 20 astralita 21 gravitita 22 runita 23 adamantina 24 aetherita 25 draconio 26 cronita 27 caosita 28 oricalco 29 abissalita 30 primordial
 const vector<OreW>& oreTable(int r, int d) {
-    static vector<OreW> T[13][4]; static bool ok = false; if (!ok) { ok = true;
-        auto S = [&](int r, int d, vector<OreW> v) { T[r][d] = v; };
+    static vector<OreW> T[R_COUNT][4]; static bool ok = false; if (!ok) { ok = true;
+        auto S = [&](int r, int d, vector<OreW> v) { T[r][d] = v; }; auto M = [&](int r, int d, vector<OreW> v) { T[r][d].insert(T[r][d].end(), v.begin(), v.end()); };
         S(0, 0, { {0,5},{1,4},{2,2} }); S(0, 1, { {0,4},{1,3},{2,5},{5,1} }); S(0, 2, { {2,5},{5,3},{6,2},{3,1},{17,.6f} }); S(1, 0, { {0,3},{2,3},{3,3} }); S(1, 1, { {2,4},{3,4},{4,4},{5,1} }); S(1, 2, { {4,4},{5,3},{6,2},{18,.8f},{7,1} });
         S(2, 0, { {2,4},{7,2} }); S(2, 1, { {2,3},{7,5},{5,2},{17,.7f} }); S(2, 2, { {7,4},{17,2.5f},{6,2},{18,1} }); S(3, 0, { {2,3},{8,3} }); S(3, 1, { {8,5},{5,4},{2,3} }); S(3, 2, { {8,3},{5,3},{6,3},{12,1},{10,1} });
         S(4, 0, { {9,3},{2,3},{6,1.5f} }); S(4, 1, { {9,5},{6,3},{10,3} }); S(4, 2, { {10,4},{9,3},{6,3},{15,1.2f},{17,1.5f} }); S(5, 0, { {11,3},{2,3},{5,2} }); S(5, 1, { {11,5},{12,3},{5,3} }); S(5, 2, { {12,5},{11,3},{16,1.5f},{19,.8f} });
         S(6, 0, { {13,3},{14,2},{2,2} }); S(6, 1, { {13,5},{14,4},{15,1} }); S(6, 2, { {13,3},{14,3},{15,3},{25,.7f},{17,1.5f} }); S(7, 0, { {20,3},{16,2},{12,1} }); S(7, 1, { {20,4},{16,4},{21,2},{19,1} }); S(7, 2, { {20,3},{21,4},{16,2},{22,1.5f},{24,.5f} });
         S(8, 0, { {18,3},{12,2},{22,1} }); S(8, 1, { {18,4},{22,3},{19,3},{23,1} }); S(8, 2, { {23,3},{22,3},{19,3},{18,2},{26,.4f} }); for (int r = 0; r < 9; r++) S(r, 3, { {23,3},{25,2.4f},{24,2},{26,1.6f},{27,1.2f},{28,.8f},{29,.9f},{22,2},{21,2} });
-        S(9, 0, { {8,3},{5,2} }); for (int d = 1; d < 3; d++) S(9, d, { {8,4},{5,3},{12,1} }); S(9, 3, T[0][3]); for (int d = 0; d < 4; d++) { S(10, d, T[0][3]); S(11, d, { {29,3},{24,3},{25,3},{26,2.5f},{27,2.5f},{28,1.6f},{23,3},{30,.12f} }); S(12, d, { {23,2},{22,3},{6,3},{12,3},{28,.5f} }); } }
-    return T[clampT(r, 0, 12)][clampT(d, 0, 3)];
+        S(9, 0, { {8,3},{5,2} }); for (int d = 1; d < 3; d++) S(9, d, { {8,4},{5,3},{12,1} }); for (int d = 0; d < 4; d++) { S(10, d, T[0][3]); S(11, d, { {29,3},{24,3},{25,3},{26,2.5f},{27,2.5f},{28,1.6f},{23,3},{30,.12f} }); S(12, d, { {23,2},{22,3},{6,3},{12,3},{28,.5f} }); }
+        S(13, 0, { {3,3},{2,2.5f},{4,1.5f} }); S(13, 1, { {3,3},{4,3},{5,2},{2,2} }); S(13, 2, { {3,3},{5,2},{6,2},{18,1},{12,.8f} }); S(13, 3, T[0][3]);
+        // os 33 novos. 31 pirita 32 malaquita 33 grafita 34 niquel 35 magnetita 36 cinabrio 37 enxofre 38 rodocrosita 39 turquesa 40 lapis 41 bismuto 42 cobalto 43 jade 44 cerejita 45 nacarita 46 fluorita 47 titanio 48 fatuita 49 nectarita 50 auroralita 51 espectrita 52 meteorita 53 tempestita 54 magmatita 55 radiolita 56 prismalita 57 vorpalita 58 nebulita 59 celestium 60 infernita 61 gaiana 62 singularita 63 eternium
+        M(0, 0, { {31,2.5f},{32,2.5f},{33,2},{34,2} }); M(0, 1, { {31,2},{34,2},{35,2},{38,1.5f} }); M(0, 2, { {35,2},{38,2},{40,1.5f} }); M(1, 0, { {32,3},{33,1.5f} }); M(1, 1, { {32,1.5f},{38,1.5f},{43,1} }); M(1, 2, { {43,2.5f},{49,1} });
+        M(2, 0, { {37,3},{36,1.5f} }); M(2, 1, { {37,2},{36,3},{48,.8f} }); M(2, 2, { {48,2},{55,.6f} }); M(3, 0, { {39,3} }); M(3, 1, { {39,3},{45,2} }); M(3, 2, { {45,3},{53,.7f} });
+        M(4, 0, { {39,2.5f},{36,2} }); M(4, 1, { {46,1.5f},{52,.8f} }); M(4, 2, { {46,2},{52,1.8f},{51,1.2f} }); M(5, 0, { {42,3} }); M(5, 1, { {42,2.5f},{47,2.5f} }); M(5, 2, { {47,2.5f},{50,2.5f},{59,.35f} });
+        M(6, 0, { {37,2.5f} }); M(6, 1, { {52,2},{54,1} }); M(6, 2, { {54,2.5f},{60,.4f} }); M(7, 0, { {41,3},{46,2} }); M(7, 1, { {41,1.5f},{46,2},{56,.8f} }); M(7, 2, { {56,2},{58,.5f} });
+        M(8, 0, { {51,2.5f},{40,1} }); M(8, 1, { {51,2.5f},{57,1} }); M(8, 2, { {57,2.2f},{55,1},{63,.25f} });
+        const vector<OreW> breu = { {53,1.2f},{54,1.2f},{55,1},{56,1.4f},{57,1.4f},{58,.9f},{59,.7f},{60,.8f},{61,.7f},{62,.3f} }; for (int r = 0; r < 9; r++) M(r, 3, breu); M(9, 3, T[0][3]); M(13, 3, breu);
+        for (int d = 0; d < 4; d++) { if (d < 3) M(9, d, { {39,2},{45,1} }); M(10, d, breu); M(11, d, { {56,1.5f},{57,1.5f},{58,2.5f},{59,2},{60,2.2f},{61,2},{62,1.2f},{63,.9f} }); M(12, d, { {47,3},{42,2},{63,.2f} }); }
+        M(13, 0, { {32,3},{44,2} }); M(13, 1, { {44,3},{49,1.5f} }); M(13, 2, { {44,2},{49,2.5f},{61,.3f} }); }
+    return T[clampT(r, 0, (int)R_COUNT - 1)][clampT(d, 0, 3)];
 }
 static int pickOre(int r, int d, Rng& g) { const auto& t = oreTable(r, d); float s = 0; for (auto& o : t) s += o.w; float k = g.f() * s; for (auto& o : t) { k -= o.w; if (k <= 0) return o.metal; } return t[0].metal; }
 template<class F> static void par(int n, F f) { int k = clampT((int)std::thread::hardware_concurrency(), 1, 8); vector<std::thread> th; for (int t = 0; t < k; t++) th.emplace_back([=, &f]() { for (int i = n * t / k; i < n * (t + 1) / k; i++) f(i); }); for (auto& t : th) t.join(); }

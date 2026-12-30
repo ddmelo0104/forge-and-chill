@@ -33,7 +33,7 @@ enum IKind : u8 { IK_NONE = 0, IK_MAT, IK_ORE, IK_INGOT, IK_GEM, IK_FOOD, IK_POT
 enum IconK : u8 { IC_NONE = 0, IC_INGOT, IC_ORE, IC_GEM, IC_RAWGEM, IC_LOG, IC_BOTTLE, IC_APPLE, IC_BERRY, IC_BREAD, IC_BOWL, IC_MEAT, IC_FISH, IC_SHROOM, IC_EGG, IC_CHEESE, IC_PIE, IC_BONE, IC_FEATHER, IC_CLOTH, IC_GEL, IC_COIN, IC_BOOK, IC_SCROLL, IC_KEY, IC_SEED, IC_BOMB, IC_ORB, IC_EMBER, IC_STONE, IC_FIBER, IC_SHELL, IC_PEARL, IC_HEART, IC_FANG, IC_EYE, IC_ROPE, IC_DUST, IC_SKULL, IC_CARROT, IC_CAKE, IC_SKEWER, IC_JAR, IC_ACORN, IC_COCONUT, IC_WHEAT, IC_CORAL, IC_CRAB, IC_THORN, IC_PUMPKIN, IC_ICE, IC_SCALE, IC_OBJ, IC_BLOCK, IC_FLOOR, IC_EQUIP, IC_BELL, IC_CROWN, IC_SPARK };
 enum Buff : u8 { BF_NONE = 0, BF_FORCA, BF_PRESSA, BF_PEDRA, BF_REGEN, BF_SORTE, BF_MINERA, BF_LUZ, BF_ARCANO, BF_FARTO, BF_CALOR, BF_NADADOR, BF_FURIA, BF_ACONCHEGO, BF_BENCAO, BF_VENENO, BF_FOGO, BF_GELO, BF_LENTO, BF_COUNT };
 extern const char* buffName[BF_COUNT]; extern const u32 buffCol[BF_COUNT]; extern const char* buffDesc[BF_COUNT];
-struct ItemDef { string key, name, desc; u8 kind = 0, icon = 0; int stack = 999, value = 1, tier = 1; Col c, c2; int ref = 0; int heal = 0; u8 buff = 0; float dur = 0; int buffLv = 1; int mesh = 0; };
+struct ItemDef { string key, name, desc; u8 kind = 0, icon = 0; int stack = 999, value = 1, tier = 1; Col c, c2; int ref = 0; int heal = 0; u8 buff = 0; float dur = 0; int buffLv = 1; int mesh = 0; u8 pele = 0; float luz = 0; };
 extern vector<ItemDef> items; int itemId(const string& key); const ItemDef& itemDef(int id); void initItems(); MB itemMesh(const ItemDef& d);
 inline Item mk(int id, int n = 1) { Item i; i.id = (u16)id; i.n = n; return i; } inline Item mk(const string& k, int n = 1) { return mk(itemId(k), n); }
 // equipamento modular

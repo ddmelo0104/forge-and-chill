@@ -8,6 +8,7 @@ enum BodyS { BD_CLOTH, BD_LEATHER, BD_PLATE, BD_ROBE, BD_FUR, BD_APRON, BD_BONES
 struct Look {
     Col skin = hex(0xe8b48c), hair = hex(0x6a3e24), shirt = hex(0x8a4a3a), pants = hex(0x4a4a5a), boots = hex(0x4a3224), metal = hex(0x9aa2b0), trim = hex(0xe0b050), eye = hex(0x241a1c), cape = hex(0x7a2430);
     int hs = HR_SHORT, hat = HT_NONE, body = BD_CLOTH, beard = 0, helm = 0; bool hasCape = false, pack = false, pads = false, tusks = false, horns = false, ears = false; float eyeGlow = 0, bulk = 1, headS = 1; int mask = 0; u32 seed = 1;
+    u8 pele = 0, peleE = 0, peleB = 0; Col metE{ 0,0,0,0 }, metB{ 0,0,0,0 }; float luz = 0, luzE = 0, luzB = 0; // so no heroi, fora da gravacao: pele animada, cor e brilho do peito, do elmo e das botas
 };
 // proporcoes por raca/porte
 struct HRig { float hip = .42f, leg = .21f, torso = .42f, shW = .25f, arm = .19f, fore = .18f, head = .295f, s = 1; };

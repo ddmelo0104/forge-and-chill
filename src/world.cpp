@@ -8,14 +8,14 @@ float columnY(const Layer& l, int x, int z) { if (!l.in(x, z)) return 0; u32 i =
 float waterY(const Layer& l, int x, int z) { return l.L(x, z) - .2f; }
 void Layer::touch(int x, int z, int r) { cellsDirty = true; mark(x, z); mark(x - r, z - r); mark(x + r, z + r); mark(x - r, z + r); mark(x + r, z - r); for (int cz = std::max(0, (z - r) / CH); cz <= std::min(chh - 1, (z + r) / CH); cz++) for (int cx = std::max(0, (x - r) / CH); cx <= std::min(cw - 1, (x + r) / CH); cx++) dirty[cz * cw + cx] = 1; }
 void Layer::freeMeshes() { for (auto& m : mesh) gfx::freeChunk(m); std::fill(dirty.begin(), dirty.end(), 1); }
-const char* regionName(int r) { static const char* n[] = { "Vale das Brasas", "Bosque Murmurante", "Brejo dos Enforcados", "Costa Cinzenta", "Ermos de Osso", "Serra Gélida", "Terras de Cinza", "Véu de Cristal", "Reino Oco", "Mar sem Nome", "O Breu", "O Abismo", "Karak Fundo" }; return r >= 0 && r < R_COUNT ? n[r] : "???"; }
+const char* regionName(int r) { static const char* n[] = { "Vale das Brasas", "Bosque Murmurante", "Brejo dos Enforcados", "Costa Cinzenta", "Ermos de Osso", "Serra Gélida", "Terras de Cinza", "Véu de Cristal", "Reino Oco", "Mar sem Nome", "O Breu", "O Abismo", "Karak Fundo", "Mata dos Gigantes" }; return r >= 0 && r < R_COUNT ? n[r] : "???"; }
 
 static const int DX[4] = { 0, 1, 0, -1 }, DZ[4] = { -1, 0, 1, 0 };
 static V2 jit(const Layer& l, int cx, int cz) {
     for (int j = -1; j <= 0; j++) for (int i = -1; i <= 0; i++) { if (!l.in(cx + i, cz + j)) return { 0, 0 }; u32 k = l.idx(cx + i, cz + j); if (l.blk[k] >= B_NATURAL_END || l.gnd[k] >= G_WOOD) return { 0, 0 }; }
     u32 h = hash2(cx, cz, 71); return { ((h & 255) / 255.f - .5f) * .30f, ((h >> 8 & 255) / 255.f - .5f) * .30f };
 }
-static int regionRock(int r) { static const int k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
+static int regionRock(int r) { static const int k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF, B_MOSS }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
 namespace {
 struct Pt { float x, z; int side; };
 struct Builder {
