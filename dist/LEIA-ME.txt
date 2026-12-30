@@ -30,6 +30,7 @@ CONTROLES
   Q e R .............. girar a câmera
   T .................. girar móvel ao construir
   1 a 0, roda ........ escolher item da barra
+  + e - .............. zoom (ou Ctrl + roda)
   Tab / C / M / J .... mochila / criação / mapa / diário
   Esc ................ pausa e opções
   F11 / F12 .......... tela cheia / foto
@@ -67,6 +68,19 @@ ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
   - Barranco alto no caminho? Continue andando contra ele e o herói escala.
   - Parede rachada em masmorra pede picareta.
   - Depois do fim, a escada continua descendo.
+
+NOVIDADES DA 1.2
+  IMPORTANTE: jornadas antigas continuam valendo, mas com o mapa antigo. Para
+  ver o mapa maior, as cidades novas e os minérios novos, comece uma jornada
+  nova.
+  - Mapa com mais que o dobro da área, mais árvores e a Mata dos Gigantes.
+  - Cidades com o dobro do tamanho e uma capital no centro, Lumieira.
+  - 33 minérios novos (64 ao todo), cada um com cor, brilho e poder próprio.
+  - Romance: 2 mulheres e 2 homens em cada cidade. Converse, dê presentes,
+    passeie, namore (Ramalhete) e case (Aliança). Veja Diário > Corações.
+  - Conversas com rostos em pixel art e ferramentas refeitas.
+  - Câmera mais longe. Zoom: + e -, ou Ctrl + roda do mouse.
+  - O mapa afasta até mostrar o mundo todo.
 
 NOVIDADES DA 1.1  (jornadas da 1.0 continuam valendo)
   - A água não some mais depois de entrar numa casa ou mudar a janela.
