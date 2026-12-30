@@ -88,5 +88,5 @@ int main(int argc, char** argv) {
 #endif
         if (!test && nowSec() - fT0 < .0033) WaitTime(.0033 - (nowSec() - fT0)); { static int fn = 0; double e = nowSec(); fn++; if (test && G.state == GS_PLAY && (e - fT0 > .25 || fn % 200 == 0)) logf("  quadro %d: jogo %.0f ui %.0f troca %.0f ms", fn, (fT1 - fT0) * 1000, (fT2 - fT1) * 1000, (e - fT2) * 1000); }
     }
-    if (worker.joinable()) worker.join(); while (saving()) WaitTime(.02); saveSettings(); snd::close(); CloseWindow(); return 0;
+    if (worker.joinable()) worker.join(); while (saving()) WaitTime(.02); saveSettings(); ui::paraPintura(); snd::close(); CloseWindow(); return 0;
 }

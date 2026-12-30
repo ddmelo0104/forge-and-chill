@@ -105,6 +105,7 @@ void caraPede(const Look& l, const rosto::Jeito& j) { if (pintando.size() > 24) 
 void cara(const Look& l, const rosto::Jeito& j, float x, float y, int q) { u64 k = caraKey(l, j, q); Texture2D* t = bigGet(k); if (!t) { caraPede(l, j); auto i = pintando.find(k); if (q && i->second.wait_for(std::chrono::seconds(0)) != std::future_status::ready) { cara(l, j, x, y, 0); return; } vector<u8> px = i->second.get(); pintando.erase(i); rlDrawRenderBatchActive(); t = bigPut(k, rosto::LADO, px); } drawBig(t, x, y, rosto::LADO); }
 // pares romanticos: retrato maior, pintado do mesmo jeito; enquanto um quadro nao fica pronto, vale o ultimo que apareceu
 static u64 parKey(int p, int q, int cora, int humor) { return 0x7A5E000000000000ull | (u64)p << 16 | (u64)humor << 8 | (u64)cora << 4 | (u64)q; }
+void paraPintura() { pintando.clear(); /* o futuro de std::async espera a pintura acabar */ }
 static bool prontos(std::future<vector<u8>>& f) { return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }
 static void parPinta(int p, int q, int cora, int humor) { u64 k = parKey(p, q, cora, humor); if (bigGet(k) || pintando.count(k)) return; rosto::Clima c; c.boca = q == 3 ? 0 : q; c.olho = q == 3; c.humor = humor; c.cora = cora / 3.f; pintando[k] = std::async(std::launch::async, [p, c] { vector<u8> px; rosto::pintaPar(pares()[p].g, c, px); return px; }); }
 void parPede(int p, int cora, int humor) { static int voo = 0; voo = 0; for (auto& f : pintando) voo += !prontos(f.second); if (voo > 3) return; for (int q : { 0, 3, 1, 2 }) parPinta(p, q, cora, humor); }
