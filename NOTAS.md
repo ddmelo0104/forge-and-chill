@@ -85,7 +85,9 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 
 ## Personagens e criacao (1.5)
 - `corpo.cpp` monta o corpo do `Look`: pecas chanfradas (`casca`, `mecha`, `fio`), cabelo em mechas por cima de uma base (`touca`), chapeus em `chapeu`. Eixos: +z frente, +y cima, +x ESQUERDA do personagem; o heroi e destro.
-- `pose.cpp` da a pose de cada quadro: descanso, guarda e costas por tipo de arma, passo e corrida, golpes por familia, rolamento. `gestos.cpp` cuida de comer, beber, arremessar, plantar, colocar, abrir e do item que aparece na mao.
+- `pose.cpp` da a pose de cada quadro: descanso, guarda e costas por tipo de arma, passo e corrida, golpes por familia, rolamento. `gestos.cpp` cuida de comer, beber, arremessar, plantar, colocar, abrir e do item que aparece na mao. `gestoOlha` vira o heroi para o que ele acabou de usar.
+- Roupa comprida: por baixo da barra, a coxa e o joelho tem a cor do tecido, para o passo largo nao mostrar a calca atraves do pano (`corpo.cpp`, laco das pernas).
+- `gfx::covered` abre a parede que tampa o heroi. `MeshInfo::quadrado` marca as malhas de quatro cantos cheios (casas), que tambem abrem pela lateral.
 - `criacao.cpp` e o palco e o painel. O mesmo codigo serve a jornada nova (`novo`) e o espelho do menu de pausa (`edita`). A malha do heroi usa `gfx::dynMesh` e so e refeita quando `chaveDe(Look)` muda. `Env::passo` corrige a espessura do contorno na escala do palco.
 - Campos novos do `Look` (forma, olho, sobr, marca, corM, alt) sao gravados por `ioRosto`, no fim das secoes de resumo e do jogador; jornadas antigas abrem com os valores de antes.
 - Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.

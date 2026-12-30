@@ -30,6 +30,7 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 
 | | |
 |---|---|
+| ![Criação de personagem na oficina](prints/14-criacao-de-personagem.webp) | ![Andar, golpear com o espadão e rolar](prints/15-movimentos.webp) |
 | ![Ninhal, a cidade nas árvores, à noite](prints/2-ninhal-a-noite.webp) | ![Caravana cercada na estrada](prints/3-caravana-na-estrada.webp) |
 | ![Ignaroth, guardião das Terras de Cinza](prints/4-chefe-ignaroth.webp) | ![Arena da guilda](prints/5-arena-da-guilda.webp) |
 | ![Fusão de duas armas](prints/6-fusao-de-armas.webp) | ![Casamento na praça da Vila Brasa](prints/7-casamento-na-vila-brasa.webp) |

@@ -30,7 +30,7 @@ struct Env {
 };
 
 namespace gfx {
-    struct MeshInfo { u32 first = 0, count = 0; V3 mn, mx; bool shadow = true; };
+    struct MeshInfo { u32 first = 0, count = 0; V3 mn, mx; bool shadow = true, quadrado = false; /* quadrado: enche os cantos da caixa (casa, muro), ao contrario de copa de arvore */ };
     struct Stats { int draws, tris, insts, lights, parts; double cpuMs; };
     extern Env env; extern Stats stats;
     extern int W, H, px, winW, winH; extern float bright; extern int quality; // 0 baixo, 1 medio, 2 alto

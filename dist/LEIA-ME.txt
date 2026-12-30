@@ -124,9 +124,10 @@ NOVIDADES DA 1.5  (todas as jornadas continuam valendo)
     moradores ganharam altura e silhueta próprias.
   - Cada tipo de arma tem seu jeito de segurar, parado e andando: no ombro, em
     pé ao lado do corpo, com as duas mãos ou guardada nas costas.
-  - Movimentos novos de andar, correr, golpear, minerar, plantar, pescar, comer,
-    beber e arremessar.
+  - Movimentos novos de andar, correr, golpear, minerar, cavar, plantar, pescar,
+    comer, beber, arremessar e abrir baús. O herói vira para o que está usando.
   - Rolamento novo: o herói mergulha, dá a volta no ombro e levanta correndo.
+  - A abertura que mostra o herói agora também funciona na lateral das casas.
 
 NOVIDADES DA 1.4
   - Masmorras que se montam na sua frente enquanto você anda. Nunca são iguais,
