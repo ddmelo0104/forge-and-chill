@@ -38,7 +38,7 @@ struct AnimIn { float t = 0, walk = 0, spd = 0, atk = -1, hurt = 0, roll = -1, c
     float bainha = 0, usa = -1, usaL = 0, capF = 0, capL = 0; int usaT = 0, carga = 0, rolaL = 0; }; // bainha: 0 na mao, 1 guardada nas costas; usa = gesto de usar (0 a 1) do tipo usaT; carga: 1 coisa pequena na mao, 2 carrega com os dois bracos; capF/capL = balanco da capa; rolaL = lado do ombro que rola // vf/vl = para onde anda em relacao ao rosto; lean/acc = inclinacao na curva e na arrancada; sq = mola do corpo; prep = encolhe antes do salto; vy = subindo 1, caindo -1; guarda = postura de luta; monta = sentado na sela, larga = quanto as pernas abrem
 HPose humanoidPose(const AnimIn& a); // pose completa a partir do estado
 M4 coldre(int t, const M4* b, bool par = false); bool guardaT(int t); // lugar da peca guardada (costas ou cintura); quais se guardam
-enum Usa { US_BEBE = 1, US_COME, US_JOGA, US_PEGA, US_ERGUE, US_ABRE, US_PLANTA }; // gestos de usar
+enum Usa { US_BEBE = 1, US_COME, US_JOGA, US_PEGA, US_ERGUE, US_ABRE, US_PLANTA, US_POE }; // gestos de usar
 enum Jeito { J_NORMAL, J_MORTO, J_OSSO, J_PEDRA, J_GOBLIN, J_MANTO, J_PLACA, J_COGU, J_VELHO, J_CRIANCA }; // jeito de andar de cada corpo
 void pisada(float u, float d, float& z, float& y); void dobra(float L, float h, float z, float y, float s, float& a, float& b); HPose misturaPose(const HPose& a, const HPose& b, float t); float passadaHum(float spd); float ritmoHum(int jeito, float spd); inline int lado(int combo) { return combo & 1 ? 1 : -1; } // golpe de lado: 1 sai da direita para a esquerda (o primeiro de cada sequencia) // radianos do ciclo por casa andada
 

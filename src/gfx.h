@@ -26,7 +26,7 @@ struct Env {
     float shadow = 1, cloud = 0.5f; V3 fogCol{ .5f, .55f, .6f }; float fog = 0, fogH = 1.0f;
     float windX = 1, windZ = 0.35f, windAmp = 1; float night = 0, wet = 0, snow = 0, rain = 0;
     V3 sky{ .55f, .7f, .85f }, waterDeep{ .08f, .2f, .28f }; V3 tintLow{ .96f, .97f, 1.06f }, tintHigh{ 1.04f, 1.0f, .94f };
-    float sat = 1, contrast = 1.05f, exposure = 1, vignette = .35f, bloom = .8f; float warp = 0, hurt = 0, flash = 0; V3 flashCol{ 1,1,1 }; float fade = 0; float cave = 0; float desat = 0;
+    float sat = 1, contrast = 1.05f, exposure = 1, vignette = .35f, bloom = .8f; float warp = 0, hurt = 0, flash = 0; V3 flashCol{ 1,1,1 }; float fade = 0; float cave = 0; float desat = 0; float passo = 1; // passo: quanto a profundidade precisa saltar para virar contorno (cenas ampliadas usam mais)
 };
 
 namespace gfx {
@@ -37,7 +37,7 @@ namespace gfx {
     extern float time; extern V3 R, F, UP; extern float yaw; extern V3 camTarget; extern float dofAmount;
 
     bool init(); void setWindow(int w, int h, int pixel);
-    int addMesh(const vector<Vtx>& v, bool shadow = true); const MeshInfo& info(int id); int meshCount();
+    int addMesh(const vector<Vtx>& v, bool shadow = true); const MeshInfo& info(int id); int meshCount(); int dynMesh(int id, const vector<Vtx>& v, int cap); // modelo que muda de forma sem crescer a memoria: id -1 reserva cap vertices
     void setMaterialTex(int size, int layers, const vector<u8>& rgba);   // detalhes p/ props
     void setTileTex(int w, int h, int layers, const vector<u8>& rgba);   // chao/paredes
     void setCardTex(int size, const vector<u8>& rgba);                   // folhas/gramas

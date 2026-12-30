@@ -214,7 +214,7 @@ out vec4 o; uniform sampler2D uG1,uDepth; uniform vec4 uBl; uniform float uBk;
 void main(){ ivec2 px=ivec2(gl_FragCoord.xy); float d=texelFetch(uDepth,px,0).r; if(d>=1.) discard; vec3 P=worldPos(gl_FragCoord.xy,d); vec3 n=texelFetch(uG1,px,0).xyz*2.-1.; if(n.y<.6||P.y>uBl.y+.12||P.y<uBl.y-1.2) discard; float r=length(P.xz-uBl.xz)/uBl.w; if(r>1.) discard; float k=(1.-smoothstep(.55,1.,r))*uBk; o=vec4(vec3(1.-k),1.); }
 )GLSL";
 static const char* FS_RESOLVE = R"GLSL(
-in vec2 vUV; out vec4 o; uniform sampler2D uG0,uG1,uDepth,uLight; uniform vec3 uFogC; uniform float uFog,uFogH; uniform vec2 uWindV; uniform vec3 uSunCol,uAmbS; uniform float uCave; uniform float uWet;
+in vec2 vUV; out vec4 o; uniform sampler2D uG0,uG1,uDepth,uLight; uniform vec3 uFogC; uniform float uFog,uFogH; uniform vec2 uWindV; uniform vec3 uSunCol,uAmbS; uniform float uCave; uniform float uWet; uniform float uPasso;
 float S(ivec2 p){ return sOf(texelFetch(uDepth,clamp(p,ivec2(0),ivec2(uCam.zw)-1),0).r); }
 void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); float d=texelFetch(uDepth,px,0).r; if(d>=1.){ o=vec4(.012,.010,.018,1.); return; }
@@ -224,13 +224,13 @@ void main(){
   // contornos
   float s0=S(px); float dm=0.; float near=0.; ivec2 D[4]=ivec2[4](ivec2(0,1),ivec2(1,0),ivec2(0,-1),ivec2(-1,0)); float hi=0.; float e[4];
   for(int i=0;i<4;i++){ ivec2 k=px+D[i]; float s=S(k); float df=s0-s; vec4 k1=texelFetch(uG1,clamp(k,ivec2(0),ivec2(uCam.zw)-1),0); float mk=floor(k1.a*8.); 
-    float th=m==1.&&mk==1.?1.3:(m==6.?99.:.24); if(m!=6.&&mk==6.&&m==0.) th=max(th,.6); e[i]=smoothstep(th,th*1.5,df);
-    if(abs(df)<.24 && m!=1. && m!=6.){ vec3 nn=k1.xyz*2.-1.; float up=n.y-nn.y; if(i==2||i==0) hi=max(hi,smoothstep(.25,.6,up)); else hi=max(hi,.6*smoothstep(.25,.6,abs(n.x-nn.x))*step(.0,n.y-nn.y+.01)); } }
+    float th=m==1.&&mk==1.?1.3:(m==6.?99.:.24); if(m!=6.&&mk==6.&&m==0.) th=max(th,.6); th*=uPasso; e[i]=smoothstep(th,th*1.5,df);
+    if(abs(df)<.24*uPasso && m!=1. && m!=6.){ vec3 nn=k1.xyz*2.-1.; float up=n.y-nn.y; if(i==2||i==0) hi=max(hi,smoothstep(.25,.6,up)); else hi=max(hi,.6*smoothstep(.25,.6,abs(n.x-nn.x))*step(.0,n.y-nn.y+.01)); } }
   dm=max(max(e[0],e[1]),max(e[2],e[3]));
   if((m==0.||m==2.||m==5.)&&dm>.5){ // peca fina (cabo, lamina, galho): o lado da luz fica aceso, so o outro escurece
     float r2=s0-S(px+ivec2(2,0)), l2=s0-S(px-ivec2(2,0)), d2=s0-S(px-ivec2(0,2)); float hx=max(e[1],e[3]), hy=max(e[0],e[2]);
-    if(e[1]>.5&&e[3]>.5) hx=.40; else if(e[3]>.5&&r2>.24) hx=.0;
-    if(e[0]>.5&&e[2]>.5) hy=.40; else if(e[0]>.5&&d2>.24) hy=.0;
+    if(e[1]>.5&&e[3]>.5) hx=.40; else if(e[3]>.5&&r2>.24*uPasso) hx=.0;
+    if(e[0]>.5&&e[2]>.5) hy=.40; else if(e[0]>.5&&d2>.24*uPasso) hy=.0;
     dm=max(hx,hy); }
   float ek=m==1.?.62:(m==3.?.36:.44); c=mix(c,c*ek*vec3(.94,.9,1.08),dm); c*=1.+hi*.32*(1.-dm);
   c+=LL.a*vec3(1.,.95,.85)*(m==5.?1.0:.62)*(.35+g0.rgb*.65);
