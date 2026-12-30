@@ -15,21 +15,26 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 ## Arquitetura (src/)
 - `core` matemática, cor, aleatório, ruído, arquivos. `mesh` construtor de malhas (MB, encadeável). `tex` texturas por código.
 - `gfx` + `shaders.h`: G-buffer em baixa resolução, luz adiada, sombras do sol e de luzes, água com reflexo, contornos, bloom, partículas.
-- `world` camadas de células (chão, nível, bloco, dados, objeto) e malha por pedaço 16x16. `objs` registro de objetos (362).
+- `world` camadas de células (chão, nível, bloco, dados, objeto) e malha por pedaço 16x16. `objs` registro de objetos (540).
 - `art_*` modelos: natureza, construções, props, personagens (17 ossos), armas, criaturas (15 rigs).
 - Convenções: x = leste, z = sul, y = altura; 1 célula = 1 unidade = 16 px; altura 12 px por unidade.
 
+## Arquivos da 1.2
+- `poder` brilho, pele e efeito de cada metal; `art_cidade` casas e enfeites das cidades; `rosto`/`rosto_amor.inl` retratos 2D das conversas; `pares*`/`amor.inl` romance.
+- `passos` passada de cada bicho; `montaria` as 14 montarias; `arena`; `feitos` metas, renome e trofeus; `estrada` encontros de estrada; `tesouro` mapas do tesouro; `vagalume` a Noite dos Vaga-lumes; `boss` golpes dos chefes.
+
 ## Desenho do jogo
-- Mundo: superfície 1536x1536 com 9 regiões 3x3 e 3 camadas de caverna do mesmo tamanho, interiores, masmorras e Abismo infinito.
-- Regiões: NO Véu de Cristal, N Serra Gélida, NE Reino Oco, O Bosque Murmurante, C Vale das Brasas (início), L Ermos de Osso,
-  SO Brejo dos Enforcados, S Costa Cinzenta, SE Terras de Cinza. Dificuldade: C1 O2 S3 SO3 L4 N5 SE6 NO7 NE8.
-- Cidades: Vila Brasa, Raizfunda, Lodoçal, Porto Naufrágio, Caravançará, Pico Alvo, Cinzaforte, Observatório do Véu, Vigília, Karak Fundo (secreta).
-- Objetivo: 8 Brasas Primordiais (chefes de região) reacendem a Grande Forja -> O Rei Oco -> Abismo sem fim.
-- 31 metais, 8 gemas, 16 tipos de arma com habilidade própria, 54 traços, reforja, +n, fusão com sinergias (códice), 36 lendários.
+- Mundo: superficie 2304x2304 com 10 regioes e 3 camadas de caverna do mesmo tamanho, interiores, masmorras e Abismo infinito. Jornadas da 1.0/1.1 guardam o mapa delas (1536).
+- Cidades: Vila Brasa, Raizfunda, Lodoçal, Porto Naufrágio, Caravançará, Pico Alvo, Cinzaforte, Observatório do Véu, Vigília, Lumieira (capital, no centro), Ninhal (Mata dos Gigantes) e Karak Fundo (secreta, camada 2).
+- Objetivo: 8 Brasas Primordiais (chefes de regiao) reacendem a Grande Forja -> O Rei Oco -> Abismo sem fim.
+- 64 metais, 8 gemas, 16 tipos de arma com habilidade propria, reforja, +n, fusao com 32 sinergias (codice), 53 lendarios, 130 criaturas.
 - Chefes: Velho Carvalho, Mãe-Sapo, Capitão Maré-Morta, Leviatã de Ossos, Jarl Gélido, Ignaroth, Vesper, Rei Oco; opcional Rei Geleia;
-  secretos: Coelho Sanguinário, Dama do Lago, O Sineiro, Primeiro Ferreiro, Vyrkhan, Devorador de Estrelas.
-- Aconchego: dia/noite de 20 min, clima, bichos, pesca, horta, cozinha, alquimia, mascotes, casa com nota de aconchego, eventos.
-- Controles: WASD, mouse mira, E interage, Espaço rola, botão direito = habilidade, Q/R gira câmera, Tab inventário, M mapa, J diário.
+  secretos: Coelho Sanguinário, Dama do Lago, O Sineiro, Primeiro Ferreiro, Vyrkhan, Devorador de Estrelas e Melífera, a Rainha do Âmbar (Favo Real na clareira da Mata).
+- Romance: 2 mulheres e 2 homens adultos por cidade (`people` com id `7000 + cidade*8 + k`): conversa, presente, passeio, namoro, casamento.
+- Estrada: cerco, viagem, roda quebrada, duelo (4 duelistas com tecnica propria), ferreira, menestrel, dados e pedagio. Uma cena por vez, a primeira depois de 4 min de jogo; pedagio e duelo so com `story >= 4`. Os dados devolvem cerca de 5% a quem joga bem.
+- Arena da guilda (Lumieira): 4 ligas, rodada a cada chamada, chefe a cada 10; nada de la vai para o disco alem do recorde.
+- Eventos da noite: Lua de Sangue, Chuva de Estrelas, neblina, festival (dia multiplo de 7), vaga-lumes (certo no dia 2); invasao goblin de dia.
+- Controles: WASD, mouse mira, E interage, Espaço rola, botão direito = habilidade, G monta, Q/R gira câmera, Tab inventário, M mapa, J diário.
 
 ## Estado (29/12/2026, versao 1.2)
 - Tudo compila e roda: título, criação de personagem, mundo, combate, chefes, lojas, forja, fusão, mapa, diário, salvar/carregar.
@@ -38,17 +43,11 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Testes automáticos: `build/forge-and-chill --roteiro arquivo.txt --w 1280 --h 720` (comandos em `dev.cpp`); `--dev` = bancada antiga da engine.
 - O código, o jogo pronto (`dist/`) e os prints moram em https://github.com/ddmelo0104/forge-and-chill.
 
-## Testado (29/12/2026)
-- Historia 0 a 99, duelos com os 15 chefes, eventos, 9 cidades, 9 covis, Abismo, segredos.
-- Construir, plantar, dormir, fornalha, bigorna, reforja, joalheria, fusao, criacao, cozinha, alquimia, pesca, loja, contratos,
-  pedra de viagem, obras da vila, morte; salvar e carregar bate byte a byte (`confere`).
-- Comeco do jogo com um robo novato em 4 sementes: Brunhilda, Mina-Escola, 12 minerios, fornalha, bigorna, primeira arma.
-- Jogo aleatorio (`fuzz`) com verificacao de memoria (`./build.sh asan`): zero erros.
-- O .exe final jogado pelo Wine com mouse e teclado: criar, andar, F11, F12, salvar e fechar, reabrir e continuar.
-- Som pelo caminho de verdade (placa virtual PulseAudio, Linux e Wine): sem cortes nem estouros; passeio perto de -22 LUFS, luta perto de -15.
-- Alcance (`alcance`, `presos`, 6 sementes): todo ponto, cidade, casa, bau e altar alcancavel; masmorras com solucao; 30 andares do Abismo; nenhum buraco sem saida pela conta dos degraus (com o heroi subindo de verdade, so uma cratera foi testada).
-- Fontes (`receitas`, `nasce`): todo item tem de onde sair e toda criatura nasce em alguma tabela.
-- Pasta de dados com acento no nome do usuario; disco cheio (avisa e nao fecha); jornada da 1.0 aberta na 1.1.
+## Testado (30/12/2026)
+- Historia, duelos com os 16 chefes, duelistas, arena, eventos, 12 cidades, covis, Abismo, segredos, romance, montarias, feitos, encomendas, tesouro e vaga-lumes por roteiro (`dev.cpp`).
+- Comeco do jogo com um robo novato em 4 sementes; alcance de pontos, cidades, casas, baus e altares.
+- Jogo aleatorio (`fuzz`) com verificacao de memoria (`./build.sh asan`), inclusive dentro da arena e nas cenas de estrada: zero erros; salvar e carregar bate byte a byte (`confere`).
+- Jornada da 1.1 e da 1.2 de teste abertas com o codigo atual.
 - NAO testado: Windows de verdade com placa de video real, controle de videogame fisico; som medido, nunca ouvido.
 
 ## Alvos de build
@@ -58,6 +57,11 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Pacote (`tools/pacote.sh`): `dist/ForgeAndChill-windows.zip` = pasta "Forge and Chill" com o .exe e o LEIA-ME.txt (UTF-8 com BOM, CRLF).
 
 ## Regras que nao podem quebrar
+- Salvamento por secoes: campo novo entra sempre no FIM da secao. Sao guardados por indice e so crescem no fim: `uniques`, `feitos()`, montarias, sinergias, blocos e chaos. Objeto, item e criatura sao casados pela chave.
+- `chefesTab()` nunca muda de tamanho nem de ordem: a posicao e o bit em `G.bosses`. A Rainha usa o bit 20, por fora.
+- `G.conta`: 0 esquivas, 1 encomendas, 2 arena, 3 batismos, 4 passos, 5 caravanas, 6 duelos, 7 tesouros, 8 enxames.
+- Recorte do heroi: `q.pad` (altura do objeto) vira a profundidade do objeto inteiro em relacao ao heroi no sombreador. Usar valor absoluto quebra, porque o mundo tem 2304 de lado.
+- Gente da estrada usa cidade -3 e ids 9002 a 9007; as celulas das cenas levam `CEL_ESTRADA`.
 - `ui::open`, `ui::openDialog` e `ui::close` chamam `flushPending`: item na mao, na bigorna ou na fusao volta para a mochila.
 - Achados no chao vao no salvamento; lendarios e Brasas nunca somem do chao; ao trocar de lugar o que nao coube segue o jogador.
 - `breakCell` limita o nivel do chao cavado a +-1 do jogador, para todo tunel poder ser subido.

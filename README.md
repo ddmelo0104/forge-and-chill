@@ -4,7 +4,7 @@
 
 Jogo de mineração, forja e batalha para PC, num mundo 3D visto de cima com acabamento de pixel art. É fantasia sombria, mas com casa, horta e taverna esperando no fim do dia.
 
-![A Vila Brasa à noite, com as janelas acesas](prints/2-vila-brasa-a-noite.webp)
+![Lumieira, a capital, ao anoitecer](prints/1-lumieira-ao-anoitecer.webp)
 
 ## Jogar
 
@@ -16,17 +16,19 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 
 ## O que tem no jogo
 
-- **Mundo:** 9 regiões, cada uma com cidade, guardião e coisas só dela, três camadas de cavernas e um Abismo sem fim.
-- **Forja:** 31 metais, cada um com seu traço, dois por peça. Há reforja, joias e 36 lendários.
+- **Mundo:** 10 regiões, da Vila Brasa à Mata dos Gigantes, 11 cidades com uma capital no centro, três camadas de cavernas e um Abismo sem fim.
+- **Forja:** 64 metais, cada um com cor, brilho e traço próprios, dois por peça. Há reforja, joias, encomendas dos moradores e 53 lendários.
 - **Fusão:** duas peças viram uma, que junta os traços e as habilidades delas.
-- **Combate:** 16 tipos de arma com habilidade própria, mais de 100 criaturas e 15 chefes, alguns bem escondidos.
-- **Vida na superfície:** casa para construir, plantação, pesca, cozinha, moradores com rotina, clima e eventos.
+- **Combate:** 16 tipos de arma com habilidade própria, esquiva perfeita, 130 criaturas, 16 chefes, alguns bem escondidos, e uma arena de rodadas sem fim.
+- **Estrada:** 14 montarias, caravanas para salvar, duelistas, menestrel, ferreira ambulante, dados e mapas do tesouro.
+- **Vida:** casa para construir, plantação, pesca, cozinha, moradores com rotina, romance e casamento, clima, festivais e noites de vaga-lumes.
 
 | | |
 |---|---|
-| ![Casa construída ao entardecer](prints/1-casa-construida-ao-entardecer.webp) | ![Luta no Véu de Cristal](prints/3-luta-no-veu-de-cristal.webp) |
-| ![Ignaroth, guardião das Terras de Cinza](prints/4-chefe-ignaroth.webp) | ![Fusão de duas armas](prints/6-fusao-de-armas.webp) |
-| ![A Mina-Escola](prints/5-mina-escola.webp) | ![Cratera Estelar à noite](prints/7-cratera-estelar.webp) |
+| ![Ninhal, a cidade nas árvores, à noite](prints/2-ninhal-a-noite.webp) | ![Caravana cercada na estrada](prints/3-caravana-na-estrada.webp) |
+| ![Ignaroth, guardião das Terras de Cinza](prints/4-chefe-ignaroth.webp) | ![Arena da guilda](prints/5-arena-da-guilda.webp) |
+| ![Fusão de duas armas](prints/6-fusao-de-armas.webp) | ![Casamento na praça da Vila Brasa](prints/7-casamento-na-vila-brasa.webp) |
+| ![Noite dos Vaga-lumes](prints/8-noite-dos-vaga-lumes.webp) | ![Casa construída ao entardecer](prints/9-casa-construida-ao-entardecer.webp) |
 
 ## Compilar
 

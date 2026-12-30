@@ -24,8 +24,10 @@ CONTROLES
   Clique esquerdo .... usar o item da mão (atacar, minerar, construir, plantar)
   Clique direito ..... habilidade da arma
   F .................. habilidade herdada numa fusão
-  Espaço ............. rolar
-  E .................. conversar, abrir, colher
+  Espaço ............. rolar (no último instante antes do golpe, vira esquiva
+                       perfeita: tempo lento e próximo golpe crítico)
+  E .................. conversar, abrir, colher, cavar tesouro
+  G .................. montar e desmontar (Shift+G troca de montaria)
   H .................. beber poção
   Q e R .............. girar a câmera
   T .................. girar móvel ao construir
@@ -69,6 +71,21 @@ ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
   - Parede rachada em masmorra pede picareta.
   - Depois do fim, a escada continua descendo.
 
+COISAS PARA FAZER ENTRE UMA MINA E OUTRA
+  - Montarias: 14 bichos, à venda pelas cidades. Um nada, um pisa na lava, um
+    voa e os de pelo aguentam a nevasca. Veja Diário > Montarias.
+  - Arena da guilda, em Lumieira: rodadas sem fim, quatro ligas, revanches.
+  - Encomendas de forja no mural: pedem arma com metal, traço e qualidade.
+  - Gente da estrada: caravanas para salvar, ferreira ambulante, menestrel,
+    duelistas com técnica própria, dados e um pedágio duvidoso.
+  - Mapas do tesouro: use o mapa, siga o X e cave com E.
+  - Noite dos Vaga-lumes: siga o enxame por sete pousos.
+  - Lua de Sangue, chuva de estrelas, festival e invasão na vila.
+  - Feitos e renome: Diário > Feitos. Os prêmios se recebem ali mesmo.
+  - Estatuetas: cada chefe deixa a dele na primeira vitória, para a sua casa.
+    A guilda vende outra, se você perder.
+  - Batizar uma arma: na bigorna de reforja.
+
 NOVIDADES DA 1.2
   IMPORTANTE: jornadas antigas continuam valendo, mas com o mapa antigo. Para
   ver o mapa maior, as cidades novas e os minérios novos, comece uma jornada
@@ -79,7 +96,15 @@ NOVIDADES DA 1.2
   - Romance: 2 mulheres e 2 homens em cada cidade. Converse, dê presentes,
     passeie, namore (Ramalhete) e case (Aliança). Veja Diário > Corações.
   - Conversas com rostos em pixel art e ferramentas refeitas.
+  - Rolamento e golpes refeitos, com esquiva perfeita. Os monstros andam,
+    saltam, cercam e recuam cada um do seu jeito.
+  - Montarias, encomendas de forja, arena, encontros de estrada, mapas do
+    tesouro, Noite dos Vaga-lumes, feitos com renome e estatuetas.
+  - Um chefe secreto novo na Mata dos Gigantes. Ele gosta de mel.
+  - A mochila cresce até 100 espaços, e a arma pode ganhar um nome.
+  - A Serra Gélida agora gela: comida quente, fogo ou bicho de pelo ajudam.
   - Câmera mais longe. Zoom: + e -, ou Ctrl + roda do mouse.
+  - A abertura em volta do herói, quando algo o esconde, ficou maior.
   - O mapa afasta até mostrar o mundo todo.
 
 NOVIDADES DA 1.1  (jornadas da 1.0 continuam valendo)
