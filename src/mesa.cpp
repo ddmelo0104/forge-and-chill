@@ -31,7 +31,7 @@ void mesaStats(Stats& s) {
 float mesaMul(const Mob& m) { return algum && E[EF_SAGRADO] > 0 && (m.D().fl & (MF_UNDEAD | MF_SHADOW)) ? 1 + pc_(EF_SAGRADO) : 1.f; }
 float mesaOuro() { return 1 + mesaV(EF_OURO); } float mesaSaber() { return 1 + mesaV(EF_SABER); } float mesaRola() { return 1 - std::min(.6f, mesaV(EF_ROLA)); } float mesaPesca() { return 1 + mesaV(EF_PESCA); } bool mesaDobra() { return mesaTem(EF_COLHE) && grng.chance(pc_(EF_COLHE)); } bool mesaRecarga() { return mesaCombo(CB_DEJAVU) && grng.chance(.3f); }
 float mesaPercebe() { return !algum ? 1.f : (1 - std::min(.7f, pc_(EF_SOMBRA))) * (1 + R[RU_CHEIRO] / 100); } bool mesaFrio() { return mesaTem(EF_GELO) || (P.mesa[0].t > 0 && P.mesa[0].it.prato == PR_SOPA + 1); }
-float tamanhoHeroi() { return M.tam; }
+float tamanhoHeroi() { return M.tam * P.look.alt; }
 
 // ---------- em combate ----------
 void mesaAcerto(Mob& m, const Hit&, float d, bool crit, float pr) {

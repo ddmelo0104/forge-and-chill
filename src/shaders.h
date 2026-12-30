@@ -232,7 +232,7 @@ void main(){
     if(e[1]>.5&&e[3]>.5) hx=.40; else if(e[3]>.5&&r2>.24*uPasso) hx=.0;
     if(e[0]>.5&&e[2]>.5) hy=.40; else if(e[0]>.5&&d2>.24*uPasso) hy=.0;
     dm=max(hx,hy); }
-  float ek=m==1.?.62:(m==3.?.36:.44); c=mix(c,c*ek*vec3(.94,.9,1.08),dm); c*=1.+hi*.32*(1.-dm);
+  float ek=m==1.?.62:(m==3.?.36:.44); c=mix(c,c*ek*vec3(.94,.9,1.08),dm); c*=1.+hi*(uPasso>1.5?.15:.32)*(1.-dm);
   c+=LL.a*vec3(1.,.95,.85)*(m==5.?1.0:.62)*(.35+g0.rgb*.65);
   c+=g0.rgb*g0.a*g0.a*1.35; 
   if(uFog>0.){ vec3 P=worldPos(gl_FragCoord.xy,d); float base=cellTop(ivec2(floor(P.xz)))-0.; vec4 ck=cellAt(ivec2(floor(P.xz))); if(ck.b*255.>=128.) base=P.y; float hy=max(P.y-min(base,P.y),0.); vec2 w=floor(P.xz*8.)/8.; float f=fb(w*.16+uWindV*uTime*.10)*.65+fb(w*.42-uWindV*uTime*.17+4.)*.35; f=smoothstep(.30,.78,f)*exp(-hy/uFogH)*uFog; f=floor(f*10.+bayer(gl_FragCoord.xy)*.9)/10.; vec3 fl=uFogC*(uAmbS*1.1+uSunCol*.45+LL.rgb*.55); c=mix(c,fl,clamp(f,0.,.86)); }
