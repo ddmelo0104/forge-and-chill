@@ -7,7 +7,8 @@ enum Trait : u8 { T_NONE = 0, T_COND, T_LEVE, T_ROBUSTO, T_AMBAR, T_ESPORO, T_SA
     T_FURIA, T_FLUXO, T_VIGOR, T_AGIL, T_MALDICAO, T_IMPECAVEL, T_CARRASCO, T_PRISMA,
     T_APARAR, T_VARRER, T_COSTAS, T_HEMORRAGIA, T_ATORDOAR, T_ALCANCE, T_CEIFAR, T_SAQUE, T_ESMAGAR, T_MULTI, T_EXPLOSIVO, T_ARCANO, T_INVOCAR, T_RICOCHETE, T_COMBO, T_PUXAO,
     T_FAISCA, T_RAIZ, T_SABER, T_IMA, T_MERCURIO, T_AFETO, T_MIRAGEM, T_CRISTAL, T_FURTO, T_SERENO, T_FLORA, T_BOLHA, T_NEON, T_EGIDE, T_FATUO, T_ENXAME, T_AURORA, T_METEORO, T_TROVAO, T_MAGMA, T_RADIO, T_FEIXE, T_FENDA, T_NOVA, T_JUIZO, T_FENIX, T_GAIA, T_SINGULAR, T_ETERNO,
-    T_GEMEO, T_SENTINELA, T_ESGRIMA, T_BALUARTE, T_COICE, T_REFRAO, T_NAUFRAGIO, T_CICLONE, T_GULA, T_COMANDO, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
+    T_GEMEO, T_SENTINELA, T_ESGRIMA, T_BALUARTE, T_COICE, T_REFRAO, T_NAUFRAGIO, T_CICLONE, T_GULA, T_COMANDO,
+    T_CH_GELEIA, T_CH_CARVALHO, T_CH_SAPO, T_CH_CAPITAO, T_CH_LEVIATA, T_CH_JARL, T_CH_IGNAROTH, T_CH_VESPER, T_CH_REI, T_CH_COELHO, T_CH_DAMA, T_CH_SINEIRO, T_CH_FERREIRO, T_CH_VYRKHAN, T_CH_DEVORADOR, T_CH_RAINHA, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
 enum Elem : u8 { EL_NONE = 0, EL_FIRE, EL_ICE, EL_BOLT, EL_POISON, EL_HOLY, EL_SHADOW, EL_ASTRAL, EL_WATER, EL_WIND, EL_EARTH, EL_BLOOD, EL_COUNT };
 struct TraitDef { const char* name; u32 col; u8 elem; const char* w; float w0, w1; const char* a; float a0, a1; const char* p; float p0, p1; }; // arma, armadura, ferramenta: texto com %d + valor base e por nivel
 extern const TraitDef traitDefs[T_COUNT];
@@ -40,10 +41,12 @@ inline Item mk(int id, int n = 1) { Item i; i.id = (u16)id; i.n = n; return i; }
 // equipamento modular
 Item makeEquip(int type, int m1, int m2, int gem, int quality, u32 seed); void computeEquip(Item& it); string equipName(const Item& it); string itemName(const Item& it); Col itemCol(const Item& it); int itemRarity(const Item& it); int itemValue(const Item& it); int equipTier(const Item& it);
 bool ingrediente(int id); bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item it, int slots); int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
-struct FuseResult { Item it; vector<int> newSyn; int cost = 0; int ess = 0; }; FuseResult fuseItems(const Item& base, const Item& cat); bool canFuse(const Item& a, const Item& b, string* why = nullptr);
+struct FuseResult { Item it; vector<int> newSyn; int cost = 0; int ess = 0; }; FuseResult fuseItems(const Item& base, const Item& cat); bool canFuse(const Item& a, const Item& b, string* why = nullptr); vector<string> nomesDaPeca(const Item& it, u32 seed, int n); // nomes.cpp: nomes de RPG pelo tipo e pelo metal da base
 int traitLv(const Item& it, int t); void addTrait(Item& it, int t, int lv); vector<int> itemSyns(const Item& it); string traitText(int t, int lv, int slot); // slot 0 arma 1 armadura 2 ferramenta
 WLook equipLook(const Item& it); int equipMesh(const Item& it); // malha em cache
-struct Unique { const char* key, * name; u8 type; u8 m1, m2, gem; vector<TraitLv> tr; float pow; const char* lore; int tier; }; extern vector<Unique> uniques; Item makeUnique(int i, float scale = 1);
+struct Unique { const char* key, * name; u8 type; u8 m1, m2, gem; vector<TraitLv> tr; float pow; const char* lore; int tier; int tema = 0; }; extern vector<Unique> uniques; Item makeUnique(int i, float scale = 1);
+struct Chefao { const char* mon, * mat, * nome; u8 icon; u32 c, c2; int val; const char* desc; }; const vector<Chefao>& chefoes(); // quem solta o que; a posicao + 1 e o tema das armas
+int temaDe(const Item& it); int temaDoMat(int id); int temaDoMonstro(int def); vector<int> armasDoTema(int tema); Item forjaChefe(int u, int m1, int m2, int gem, int quality, u32 seed);
 struct Recipe { string out; int n; vector<std::pair<string, int>> in; u8 st; int tier; const char* cat; }; extern vector<Recipe> recipes; void initRecipes();
 float tierPow(float t);
 // monstros

@@ -22,6 +22,7 @@ inline bool maoEsqT(int t) { return t == W_ARCO || t == W_BESTA || t == W_BACAMA
 bool duasMaos(int t); // a pose segura o cabo com as duas maos
 struct WLook { int type = 0; Col m1 = hex(0xb8c0d0), h1 = hex(0xf0f4ff), m2 = hex(0xd0a048), gem = hex(0xff5040); bool hasGem = false; float glow = 0; Col glowC; int fancy = 0; int k1 = 0; int p1 = 0, p2 = 0; int tema = 0; }; // fancy 0..4; k1 1 = cristalino; p1/p2 = pele animada (camada) da lamina e das guarnicoes; tema = enfeite das armas de chefe
 MB weaponMesh(const WLook& w); // punho na origem, lamina para +y
+void temaCores(WLook& w); void temaEnfeita(MB& m, const WLook& w); // armas de chefe (art_chefe.cpp)
 struct AnimIn { float t = 0, walk = 0, spd = 0, atk = -1, hurt = 0, roll = -1, cast = 0, swim = 0, air = 0, sit = 0, dead = 0, block = 0, aimPitch = 0, phase = 0; int akind = 0, combo = 0, wtype = -1; bool rideLantern = false; float work = -1; int emote = 0; float spawn = 1; bool two = false;
     float vf = 1, vl = 0, lean = 0, acc = 0, sq = 0, prep = 0, vy = 0, guarda = 0, monta = 0, larga = .4f; int jeito = 0; float chao = 0, estica = 0, olha = 0; }; // vf/vl = para onde anda em relacao ao rosto; lean/acc = inclinacao na curva e na arrancada; sq = mola do corpo; prep = encolhe antes do salto; vy = subindo 1, caindo -1; guarda = postura de luta; monta = sentado na sela, larga = quanto as pernas abrem
 HPose humanoidPose(const AnimIn& a); // pose completa a partir do estado
