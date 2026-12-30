@@ -21,7 +21,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 
 ## Arquivos da 1.2
 - `poder` brilho, pele e efeito de cada metal; `art_cidade` casas e enfeites das cidades; `rosto`/`rosto_amor.inl` retratos 2D das conversas; `pares*`/`amor.inl` romance.
-- `passos` passada de cada bicho; `montaria` as 14 montarias; `arena`; `feitos` metas, renome e trofeus; `estrada` encontros de estrada; `tesouro` mapas do tesouro; `vagalume` a Noite dos Vaga-lumes; `boss` golpes dos chefes.
+- `passos` passada de cada bicho; `montaria` as 14 montarias; `arena`; `feitos` metas, renome e trofeus; `estrada` encontros de estrada; `tesouro` mapas do tesouro; `vagalume` a Noite dos Vaga-lumes; `corrida` a volta das cidades (pista sai da semente do mundo + cidade; `G.corrida` = decimos*4 + medalha); `boss` golpes dos chefes.
 
 ## Desenho do jogo
 - Mundo: superficie 2304x2304 com 10 regioes e 3 camadas de caverna do mesmo tamanho, interiores, masmorras e Abismo infinito. Jornadas da 1.0/1.1 guardam o mapa delas (1536).

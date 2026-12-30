@@ -20,7 +20,7 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 - **Forja:** 64 metais, cada um com cor, brilho e traço próprios, dois por peça. Há reforja, joias, encomendas dos moradores e 53 lendários.
 - **Fusão:** duas peças viram uma, que junta os traços e as habilidades delas.
 - **Combate:** 16 tipos de arma com habilidade própria, esquiva perfeita, 130 criaturas, 16 chefes, alguns bem escondidos, e uma arena de rodadas sem fim.
-- **Estrada:** 14 montarias, caravanas para salvar, duelistas, menestrel, ferreira ambulante, dados e mapas do tesouro.
+- **Estrada:** 14 montarias e corridas em volta das cidades, caravanas para salvar, duelistas, menestrel, ferreira ambulante, dados e mapas do tesouro.
 - **Vida:** casa para construir, plantação, pesca, cozinha, moradores com rotina, romance e casamento, clima, festivais e noites de vaga-lumes.
 
 | | |

@@ -74,6 +74,8 @@ ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
 COISAS PARA FAZER ENTRE UMA MINA E OUTRA
   - Montarias: 14 bichos, à venda pelas cidades. Um nada, um pisa na lava, um
     voa e os de pelo aguentam a nevasca. Veja Diário > Montarias.
+  - Corrida da cidade: quem vende a montaria organiza a volta por bandeiras.
+    Bronze dá para tentar a pé.
   - Arena da guilda, em Lumieira: rodadas sem fim, quatro ligas, revanches.
   - Encomendas de forja no mural: pedem arma com metal, traço e qualidade.
   - Gente da estrada: caravanas para salvar, ferreira ambulante, menestrel,
@@ -98,7 +100,7 @@ NOVIDADES DA 1.2
   - Conversas com rostos em pixel art e ferramentas refeitas.
   - Rolamento e golpes refeitos, com esquiva perfeita. Os monstros andam,
     saltam, cercam e recuam cada um do seu jeito.
-  - Montarias, encomendas de forja, arena, encontros de estrada, mapas do
+  - Montarias, corridas, encomendas de forja, arena, encontros de estrada, mapas do
     tesouro, Noite dos Vaga-lumes, feitos com renome e estatuetas.
   - Um chefe secreto novo na Mata dos Gigantes. Ele gosta de mel.
   - A mochila cresce até 100 espaços, e a arma pode ganhar um nome.

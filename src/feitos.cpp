@@ -60,6 +60,7 @@ const vector<Feito>& feitos() {
         { 1, "Nada pessoal", "Vencer %d duelos de estrada", "Vencer um duelo na estrada", { 1,6,20 }, ct<6>, "couro", { "pocao_forca","fragmento","coracao" }, { 3,8,2 } },
         { 2, "X marca o lugar", "Desenterrar %d tesouros", "Desenterrar um tesouro com um mapa", { 1,10,40 }, ct<7>, "mapa_tesouro", { "mapa_tesouro","gema_bruta","estrela" }, { 2,6,5 } },
         { 2, "Boa companhia", "Seguir %d enxames de vaga-lumes até o fim", "Seguir um enxame de vaga-lumes até o fim", { 1,4,12 }, ct<8>, "po_astral", { "po_astral","essencia","estrela" }, { 4,10,2 } },
+        { 2, "Volta olímpica", "Ganhar ouro na corrida de %d cidades", "Ganhar ouro na corrida de uma cidade", { 1,5,11 }, [] { return corridaOuros(); }, "monta_cavalo", { "pocao_pressa","essencia","estrela" }, { 4,10,3 } },
     };
     return F;
 }
