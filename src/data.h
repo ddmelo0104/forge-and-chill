@@ -42,7 +42,7 @@ float tierPow(float t);
 // monstros
 enum AI : u8 { AI_HOP = 0, AI_WALK, AI_FLY, AI_RANGED, AI_CHARGE, AI_BURROW, AI_TURRET, AI_BOMB, AI_CASTER, AI_MIMIC, AI_GHOST, AI_CRITTER, AI_BOSS };
 enum MFlag : u32 { MF_UNDEAD = 1, MF_SHADOW = 2, MF_NIGHT = 4, MF_CAVE = 8, MF_SURF = 16, MF_WATER = 32, MF_PASSIVE = 64, MF_ARMOR = 128, MF_SPLIT = 256, MF_BIG = 512, MF_BOSS = 1024, MF_PHASE = 2048, MF_LIVESTOCK = 4096, MF_ELITEONLY = 8192, MF_COWARD = 16384 };
-struct MonDef { string key, name; CLook look; u8 ai = 0; float hp = 10, dmg = 5, spd = 2, size = 1, r = .35f; int lvl = 1; u32 fl = 0; u8 elem = 0, proj = 0; vector<u8> regs; vector<Drop> drops; int gold = 2; int mesh = 0, wmesh = 0; float atkT = .7f, range = 1.2f; const char* snd = "slime"; const char* lore = ""; float w = 1; };
+struct MonDef { string key, name; CLook look; u8 ai = 0; float hp = 10, dmg = 5, spd = 2, size = 1, r = .35f; int lvl = 1; u32 fl = 0; u8 elem = 0, proj = 0; vector<u8> regs; vector<Drop> drops; int gold = 2; int mesh = 0, wmesh = 0; float atkT = .7f, range = 1.2f; const char* snd = "slime"; const char* lore = ""; float w = 1; float vis = 1; /* so o desenho: bichos miudos saem maiores, com mais pixels */ };
 extern vector<MonDef> mons; int monId(const string& key); void initMons(); void initData();
 struct Fish { const char* key; int reg; float rare; bool night, cave; }; extern const vector<Fish> fishes;
 struct Crop { const char* seed, * out; const char* obj; float days; int n0, n1; }; extern const vector<Crop> crops;
