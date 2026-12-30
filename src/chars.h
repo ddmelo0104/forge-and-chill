@@ -14,9 +14,9 @@ struct HRig { float hip = .42f, leg = .21f, torso = .42f, shW = .25f, arm = .19f
 M4 actorBase(V3 pos); // inclinacao de camera: rosto visivel de cima
 MB humanoidMesh(const Look& l, const HRig& r = HRig());
 struct HPose { // angulos por articulacao (rad)
-    V3 root; float yaw = 0, pitch = 0, roll = 0; V3 torso, head, armL, armR, legL, legR; float foreL = -.25f, foreR = -.25f, shinL = 0, shinR = 0, cape = .1f, cape2 = .05f, jaw = 0; V3 handR, handL; float squash = 1, th = -9, thL = -9; }; // th = inclinacao desejada da arma (0 = p/ cima, pi/2 = p/ frente)
+    V3 root; float yaw = 0, pitch = 0, roll = 0; V3 torso, head, armL, armR, legL, legR; float foreL = -.25f, foreR = -.25f, shinL = 0, shinR = 0, cape = .1f, cape2 = .05f, jaw = 0; V3 handR, handL; float squash = 1, th = -9, thL = -9, giro = 0; }; // th = inclinacao desejada da arma (0 = p/ cima, pi/2 = p/ frente); giro = volta da peca em torno do cabo (-pi/2 = fio para a frente)
 void humanoidBones(const HRig& r, const HPose& p, V3 pos, float yaw, float scale, M4* out);
-enum WType : u8 { W_ESPADA = 0, W_ESPADAO, W_ADAGA, W_MACHADO, W_MARTELO, W_LANCA, W_FOICE, W_KATANA, W_MANGUAL, W_ARCO, W_BESTA, W_CAJADO, W_GRIMORIO, W_CHAKRAM, W_MANOPLA, W_CHICOTE, W_COUNT, W_PICARETA = 20, W_MACHADINHA, W_VARA, W_ENXADA, W_MARRETA, W_TOCHA };
+enum WType : u8 { W_ESPADA = 0, W_ESPADAO, W_ADAGA, W_MACHADO, W_MARTELO, W_LANCA, W_FOICE, W_KATANA, W_MANGUAL, W_ARCO, W_BESTA, W_CAJADO, W_GRIMORIO, W_CHAKRAM, W_MANOPLA, W_CHICOTE, W_COUNT, W_PICARETA = 20, W_MACHADINHA, W_VARA, W_ENXADA, W_MARRETA, W_TOCHA, W_PA = 40, W_VASSOURA, W_LAMPIAO, W_CANECA, W_BORDAO, W_ALAUDE }; /* de 40 em diante: so para a mao dos moradores, nunca viram item (30 a 35 sao armaduras) */
 struct WLook { int type = 0; Col m1 = hex(0xb8c0d0), h1 = hex(0xf0f4ff), m2 = hex(0xd0a048), gem = hex(0xff5040); bool hasGem = false; float glow = 0; Col glowC; int fancy = 0; int k1 = 0; }; // fancy 0..4; k1 1 = cristalino
 MB weaponMesh(const WLook& w); // punho na origem, lamina para +y
 struct AnimIn { float t = 0, walk = 0, spd = 0, atk = -1, hurt = 0, roll = -1, cast = 0, swim = 0, air = 0, sit = 0, dead = 0, block = 0, aimPitch = 0, phase = 0; int akind = 0, combo = 0, wtype = -1; bool rideLantern = false; float work = -1; int emote = 0; float spawn = 1; bool two = false; };
