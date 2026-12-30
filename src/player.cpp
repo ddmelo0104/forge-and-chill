@@ -97,6 +97,9 @@ static bool leaveCells(Layer& l) { int x = ifloor(P.p.x), z = ifloor(P.p.z); aut
 static float frioDaSerra(float dt) { // nevasca e noite na serra gelam quem nao se agasalha: comida quente, fogo, traco de fogo ou bicho de pelo resolvem
     static float frio = 0, olho = 0, aviso = -99; static bool fogo = false; Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); const bool quente = P.bt[BF_CALOR] > 0 || montariaQuente(); if (quente) for (int k : { S_FREEZE, S_SLOW }) if (P.s.t[k] > 0) P.s.t[k] -= dt * 1.5f; const bool aqui = l.kind == LK_SURFACE && l.reg(x, z) == R_GELO && !(l.flag[l.idx(x, z)] & CF_SAFE) && (isNight() || G.weather == WX_BLIZZARD);
     if (aqui && (olho -= dt) <= 0) { olho = .6f; fogo = held().ok() && itemDef(held().id).key == "obj:tocha"; for (int j = -4; j <= 4 && !fogo; j++) for (int i = -4; i <= 4 && !fogo; i++) { int o = l.o(x + i, z + j); if (o && o != O_REF && objDef(o).flame && objDef(o).lr > 0) fogo = true; } } frio = clampf(frio + (aqui && !quente && !fogo && !P.ta[T_FOGO] ? dt / 16 : -dt / 2.5f)); if (frio >= 1) { P.regenT = std::min(P.regenT, 3.f); if (G.t - aviso > 120) { aviso = G.t; toast("O frio da serra aperta. Coma algo quente, leve uma tocha ou fique perto do fogo"); } } if (frio > .6f && grng.chance(dt * 2.2f)) fx::smoke(P.p + V3(0, 1.25f + P.air, 0) + fwd(P.yaw) * .25f, 1, .5f); return frio; }
+#ifndef SEM_TESTE
+int testeGesto = 0; /* teste: comeca um gesto agora */
+#endif
 void updatePlayer(float dt) {
     Layer& l = *G.cur; auto dec = [&](float& t) { t = std::max(0.f, t - dt); }; for (int i = 0; i < 2; i++) dec(P.abCd[i]); dec(P.iframe); dec(P.rollCd); dec(P.drinkCd); dec(P.timeCd); dec(P.flash); P.flash = std::max(0.f, P.flash - dt * 5); if (P.fury > 0) { P.fury -= dt; if (P.fury <= 0) { P.furyN = 0; } } P.seqT -= dt; if (P.seqT <= 0) P.seqHits = 0; P.comboT -= dt; if (P.shield > 0) P.shield = std::max(0.f, P.shield - dt * (2 + P.shield * .05f)); bool ch = false; for (int b = 1; b < BF_COUNT; b++) if (P.bt[b] > 0) { P.bt[b] -= dt; if (P.bt[b] <= 0) { P.bt[b] = 0; P.bl[b] = 0; ch = true; } } static float rs = 0; rs += dt; static int lh = -1; static u32 lsd = 0; u32 hsd = held().ok() ? held().seed + held().id * 77 + held().type * 991 + held().plus * 5 : 0; if (ch || rs > .5f || lh != P.hot || hsd != lsd) { rs = 0; lh = P.hot; lsd = hsd; recalcStats(); }
     for (size_t i = 0; i < ghosts.size();) { ghosts[i].t += dt; if (ghosts[i].t > ghosts[i].dur) ghosts.erase(ghosts.begin() + i); else i++; } P.an.t += dt; P.an.hurt = std::max(0.f, P.an.hurt - dt * 4);
@@ -145,7 +148,19 @@ void updatePlayer(float dt) {
     if (P.atkT >= 0 && P.spinT <= 0) { P.atkT += dt / std::max(.05f, P.atkDur); int ak = P.an.akind; float hm = ak == 3 ? .52f : ak == 4 ? .38f : ak == 6 ? .30f : .30f; if (!P.hitDone && P.atkT >= hm) { P.hitDone = true; playerSwing(); } if (P.atkT >= 1) P.atkT = -1; }
     if (wantAtk && P.atkT < 0 && P.spinT <= 0) { P.act = 0; P.rollT = -1; P.yaw = aimYaw(); const WeaponDef& w = t >= 0 ? wdef(t) : wdef(W_MANOPLA); P.an.akind = t >= 0 ? w.akind : 5; float r = t >= 0 ? it.spd * P.st.aspd * poderRitmo(isToolT(t)) : 2.2f; P.atkDur = 1 / std::max(.35f, r); P.atkT = 0; P.hitDone = false; P.combo++; P.comboT = .9f; if (t >= 0 && !w.ranged && !isToolT(t) && want > .1f) P.push += fwd(P.yaw) * 1.8f; if (w.akind == 3) snd::play("draw", P.p, .4f); }
     if (!busy && !frozen && P.act != 9 && !montado()) { const bool pode = P.rollT < 0 || P.rollT >= .70f; if (bufA > 0 && pode && t >= 0 && isWeaponT(t)) { bufA = 0; P.rollT = -1; useAbility(0); } if (bufB > 0 && pode && it.type2) { bufB = 0; P.rollT = -1; useAbility(1); } } if (P.actT > 0) { P.actT -= dt; if (P.actT <= 0 && P.act != 9) P.act = 0; }
-    P.an.atk = P.atkT; P.an.combo = P.combo; P.an.roll = P.rollT; P.an.work = P.act == 3 ? .5f : -1; P.an.cast = P.act == 1 || P.act == 2 ? .7f : 0; P.an.wtype = t >= 0 && t < 26 ? t : -1; P.an.emote = P.fish >= 2 ? 0 : 0; if (P.fish == 4) { P.yaw = std::atan2(P.bob.x - P.p.x, P.bob.z - P.p.z); }
+    P.an.atk = P.atkT; P.an.combo = P.combo; P.an.roll = P.rollT; P.an.work = P.act == 3 ? .5f : -1; P.an.cast = P.act == 1 || P.act == 2 ? .7f : 0; P.an.wtype = t >= 0 && t < 26 ? t : -1; P.an.emote = 0;
+    { /* parado ha algum tempo: olha em volta, se espreguica e senta se houver fogueira por perto */
+        static float q = 0, prox = 7, gT = 0; static int g = 0; const bool quer = busy || frozen || want > .05f || In.use || P.atkT >= 0 || P.rollT >= 0 || P.spinT > 0 || (P.act && P.act != 9) || P.fish || P.dead >= 0 || montado() || P.regenT < 5 || G.bossMob || G.cena || P.an.swim > 0 || P.an.air > 0;
+        if (quer) q = 0, g = 0, prox = 7; else q += dt;
+#ifndef SEM_TESTE
+        if (testeGesto) { g = testeGesto; gT = 0; q = 1; prox = 9; testeGesto = 0; }
+#endif
+        if (P.act != 9) { P.an.chao = 0; if (q > 9 && std::fmod(q, 1.f) < dt) for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) if (P.act != 9 && l.in(cx + i, cz + j) && l.o(cx + i, cz + j) > 0 && l.o(cx + i, cz + j) != O_REF && objDef(l.o(cx + i, cz + j)).key == "fogueira") interact(cx + i, cz + j); }
+        if (!g && q > prox) { g = P.act != 9 && grng.chance(.4f) ? 2 : 1; gT = 0; }
+        if (g) { gT += dt; const float u = gT / (g == 1 ? 3.4f : 2.3f); if (u >= 1) { g = 0; prox = q + grng.f(6, 13); } else if (g == 1) P.an.olha = std::sin(u * TAU) * std::min(1.f, std::min(u, 1 - u) * 7); else P.an.estica = std::sqrt(std::sin(u * PIF)); }
+        if (g != 1) P.an.olha = damp(P.an.olha, 0, 12, dt); if (g != 2) P.an.estica = damp(P.an.estica, 0, 14, dt);
+    }
+     if (P.fish == 4) { P.yaw = std::atan2(P.bob.x - P.p.x, P.bob.z - P.p.z); }
     updateFocus(); if (!busy && In.use && P.dead < 0 && (!montado() || (G.focusNpc < 0 && !G.focusMob && G.focusX < 0) || desmonta(false))) { if (tesouroPerto() >= 0) tesouroCava(); else if (G.focusNpc >= 0) talkTo(G.focusNpc); else if (G.focusMob) { if (Mob* m = mobById(G.focusMob)) mobInteract(*m); } else if (G.focusX >= 0) interact(G.focusX, G.focusZ); } if (l.kind == LK_CAVE || l.kind == LK_SURFACE) gfx::setPusher(0, P.p, P.rollT >= 0 ? .80f : .55f);
 }
 // ---------- aparencia ----------
