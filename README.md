@@ -32,6 +32,8 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 | ![Ninhal, a cidade nas árvores, à noite](prints/2-ninhal-a-noite.webp) | ![Caravana cercada na estrada](prints/3-caravana-na-estrada.webp) |
 | ![Ignaroth, guardião das Terras de Cinza](prints/4-chefe-ignaroth.webp) | ![Arena da guilda](prints/5-arena-da-guilda.webp) |
 | ![Fusão de duas armas](prints/6-fusao-de-armas.webp) | ![Casamento na praça da Vila Brasa](prints/7-casamento-na-vila-brasa.webp) |
+| ![Entrada de masmorra se montando, pedra por pedra](prints/10-entrada-de-masmorra.webp) | ![Guardião no fundo da masmorra](prints/11-guardiao-de-masmorra.webp) |
+| ![Ruínas e masmorras fixas em quatro regiões](prints/12-ruinas-pelo-mapa.webp) | ![Algumas das armas de chefe](prints/13-armas-de-chefe.webp) |
 | ![Noite dos Vaga-lumes](prints/8-noite-dos-vaga-lumes.webp) | ![Casa construída ao entardecer](prints/9-casa-construida-ao-entardecer.webp) |
 
 ## Compilar
