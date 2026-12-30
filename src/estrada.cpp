@@ -235,7 +235,7 @@ void estradaConversa(int i, bool primeira) {
 }
 // ---------- desenho ----------
 static void figura(Npc& n, int def, float brilho) { // quem usa corpo de criatura: duelista e a turma do pedagio
-    static M4 b[64]; const MonDef& d = mons[def]; AnimIn a = n.an; a.wtype = d.look.wtype; a.akind = d.look.wtype >= 0 ? wdef(d.look.wtype).akind : 0; a.two = d.look.wtype >= 0 && wdef(d.look.wtype).two && d.look.wtype != W_ARCO && d.look.wtype != W_BESTA && d.look.wtype != W_CAJADO && d.look.wtype != W_KATANA; const int k = creatureBones(d.look, a, n.p, n.yaw, d.size * d.vis, b); gfx::model(d.mesh, b, k, Col(), brilho); if (d.wmesh >= 0) { const M4 h = b[d.look.wtype == W_ARCO || d.look.wtype == W_BESTA ? HB_HANDL : HB_HANDR]; gfx::model(d.wmesh, &h, 1, Col(), brilho); } gfx::shadowBlob(n.p + V3(0, n.an.sit > 0 ? .18f : .02f, 0), .34f, .5f);
+    static M4 b[64]; const MonDef& d = mons[def]; AnimIn a = n.an; a.wtype = d.look.wtype; a.akind = d.look.wtype >= 0 ? wdef(d.look.wtype).akind : 0; a.two = duasMaos(d.look.wtype); const int k = creatureBones(d.look, a, n.p, n.yaw, d.size * d.vis, b); gfx::model(d.mesh, b, k, Col(), brilho); if (d.wmesh >= 0) { const M4 h = b[d.look.wtype == W_ARCO || d.look.wtype == W_BESTA ? HB_HANDL : HB_HANDR]; gfx::model(d.wmesh, &h, 1, Col(), brilho); } gfx::shadowBlob(n.p + V3(0, n.an.sit > 0 ? .18f : .02f, 0), .34f, .5f);
 }
 bool estradaPinta(Npc& n, bool foco) { if (!E.tipo || (n.id != ID_DUELO && n.id != ID_FISCAL) || !E.def) return false; if (foco) ui::caraPede(n.look, jeitoDe(n)); figura(n, E.def, foco ? .08f + .05f * std::sin(G.t * 5) : 0); return true; }
 void estradaDesenha() {

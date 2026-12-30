@@ -6,7 +6,8 @@
 enum Trait : u8 { T_NONE = 0, T_COND, T_LEVE, T_ROBUSTO, T_AMBAR, T_ESPORO, T_SAGRADO, T_FORTUNA, T_VENENO, T_MARE, T_PERFURA, T_RAIO, T_GELO, T_PRECISO, T_FOGO, T_ESTILHACO, T_SOLAR, T_LUNAR, T_SANGUE, T_SOMBRA, T_ECO, T_ESTRELA, T_GRAV, T_RUNA, T_COLOSSO, T_VENTO, T_DRACO, T_TEMPO, T_CAOS, T_HARMONIA, T_ABISSAL, T_PRIMORDIAL,
     T_FURIA, T_FLUXO, T_VIGOR, T_AGIL, T_MALDICAO, T_IMPECAVEL, T_CARRASCO, T_PRISMA,
     T_APARAR, T_VARRER, T_COSTAS, T_HEMORRAGIA, T_ATORDOAR, T_ALCANCE, T_CEIFAR, T_SAQUE, T_ESMAGAR, T_MULTI, T_EXPLOSIVO, T_ARCANO, T_INVOCAR, T_RICOCHETE, T_COMBO, T_PUXAO,
-    T_FAISCA, T_RAIZ, T_SABER, T_IMA, T_MERCURIO, T_AFETO, T_MIRAGEM, T_CRISTAL, T_FURTO, T_SERENO, T_FLORA, T_BOLHA, T_NEON, T_EGIDE, T_FATUO, T_ENXAME, T_AURORA, T_METEORO, T_TROVAO, T_MAGMA, T_RADIO, T_FEIXE, T_FENDA, T_NOVA, T_JUIZO, T_FENIX, T_GAIA, T_SINGULAR, T_ETERNO, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
+    T_FAISCA, T_RAIZ, T_SABER, T_IMA, T_MERCURIO, T_AFETO, T_MIRAGEM, T_CRISTAL, T_FURTO, T_SERENO, T_FLORA, T_BOLHA, T_NEON, T_EGIDE, T_FATUO, T_ENXAME, T_AURORA, T_METEORO, T_TROVAO, T_MAGMA, T_RADIO, T_FEIXE, T_FENDA, T_NOVA, T_JUIZO, T_FENIX, T_GAIA, T_SINGULAR, T_ETERNO,
+    T_GEMEO, T_SENTINELA, T_ESGRIMA, T_BALUARTE, T_COICE, T_REFRAO, T_NAUFRAGIO, T_CICLONE, T_GULA, T_COMANDO, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
 enum Elem : u8 { EL_NONE = 0, EL_FIRE, EL_ICE, EL_BOLT, EL_POISON, EL_HOLY, EL_SHADOW, EL_ASTRAL, EL_WATER, EL_WIND, EL_EARTH, EL_BLOOD, EL_COUNT };
 struct TraitDef { const char* name; u32 col; u8 elem; const char* w; float w0, w1; const char* a; float a0, a1; const char* p; float p0, p1; }; // arma, armadura, ferramenta: texto com %d + valor base e por nivel
 extern const TraitDef traitDefs[T_COUNT];
@@ -21,10 +22,10 @@ struct Metal { const char* key, * name; int tier; u32 c, h; u8 trait; bool cryst
 constexpr int METALS = 64, M_PRIMORDIAL = 30; extern const Metal metals[METALS]; int metalId(const string& key); const vector<int>& metalOrder(); // o indice vai para a gravacao: metais novos so no fim; metalOrder = por nivel, para as listas
 inline int peleLay(const Metal& m) { return m.pele ? LAY_PELE + m.pele : 0; }
 struct Gem { const char* key, * name; u32 c; u8 trait; const char* lore; }; constexpr int GEMS = 8; extern const Gem gems[GEMS];
-// tipos de equipamento: 0..15 armas, 20..25 ferramentas, 30..35 armaduras e acessorios
+// tipos de equipamento: 0..19 e 50..55 armas, 20..25 ferramentas, 30..35 armaduras e acessorios
 enum EqType { E_ELMO = 30, E_PEITO, E_BOTAS, E_ANEL, E_AMULETO, E_LANTERNA, E_COUNT };
 struct WeaponDef { const char* name; bool fem; float dmg, rate, range, arc; u8 akind; bool two, ranged; float cd; const char* abil, * abilDesc; u8 trait; int n1, n2, wood; const char* desc; };
-const WeaponDef& wdef(int type); inline bool isWeaponT(int t) { return t >= 0 && t < W_COUNT; } inline bool isToolT(int t) { return t >= 20 && t < 26; } inline bool isArmorT(int t) { return t >= 30 && t < E_COUNT; }
+const WeaponDef& wdef(int type); inline bool isWeaponT(int t) { return (t >= 0 && t < W_PICARETA) || (t >= W_BACAMARTE && t < W_FIM); } constexpr int ARMAS = 26; extern const int armasTipos[ARMAS]; int armaPos(int t); inline bool isToolT(int t) { return t >= 20 && t < 26; } inline bool isArmorT(int t) { return t >= 30 && t < E_COUNT; } inline bool seguraT(int t) { return isWeaponT(t) || isToolT(t); }
 struct Prefix { const char* m, * f; float dmg, spd, crit, critd, abil, def; int hp; float luck, move; int w; }; constexpr int PREFIXES = 20; extern const Prefix prefixes[PREFIXES]; // [0] = nenhum
 extern const char* qualityName[6]; extern const float qualityMul[6]; extern const u32 qualityCol[6];
 struct Synergy { u8 a, b; const char* name, * desc; }; constexpr int SYNS = 32; extern const Synergy syns[SYNS];
@@ -38,7 +39,7 @@ extern vector<ItemDef> items; int itemId(const string& key); const ItemDef& item
 inline Item mk(int id, int n = 1) { Item i; i.id = (u16)id; i.n = n; return i; } inline Item mk(const string& k, int n = 1) { return mk(itemId(k), n); }
 // equipamento modular
 Item makeEquip(int type, int m1, int m2, int gem, int quality, u32 seed); void computeEquip(Item& it); string equipName(const Item& it); string itemName(const Item& it); Col itemCol(const Item& it); int itemRarity(const Item& it); int itemValue(const Item& it); int equipTier(const Item& it);
-bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item it, int slots); int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
+bool ingrediente(int id); bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item it, int slots); int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
 struct FuseResult { Item it; vector<int> newSyn; int cost = 0; int ess = 0; }; FuseResult fuseItems(const Item& base, const Item& cat); bool canFuse(const Item& a, const Item& b, string* why = nullptr);
 int traitLv(const Item& it, int t); void addTrait(Item& it, int t, int lv); vector<int> itemSyns(const Item& it); string traitText(int t, int lv, int slot); // slot 0 arma 1 armadura 2 ferramenta
 WLook equipLook(const Item& it); int equipMesh(const Item& it); // malha em cache
