@@ -47,7 +47,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Historia, duelos com os 16 chefes, duelistas, arena, eventos, 12 cidades, covis, Abismo, segredos, romance, montarias, feitos, encomendas, tesouro e vaga-lumes por roteiro (`dev.cpp`).
 - Comeco do jogo com um robo novato em 4 sementes; alcance de pontos, cidades, casas, baus e altares.
 - Jogo aleatorio (`fuzz`) com verificacao de memoria (`./build.sh asan`), inclusive dentro da arena e nas cenas de estrada: zero erros; salvar e carregar bate byte a byte (`confere`).
-- Jornada da 1.1 e da 1.2 de teste abertas com o codigo atual.
+- Jornadas de teste da 1.1 a 1.4 abertas com codigo mais novo; as da 1.3 e da 1.4 com o da 1.5.
 - NAO testado: Windows de verdade com placa de video real, controle de videogame fisico; som medido, nunca ouvido.
 
 ## Alvos de build
@@ -82,6 +82,14 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - `gen_ruina.inl` espalha ruinas e masmorras fixas numa grade tremida, longe do que ja existe. Jornadas de antes da 1.4 recebem tudo ao abrir, so onde o jogador ainda nao passou (`masmConfere`).
 - Guardioes usam `Mob::livro` para escolher os golpes (`guarda1` a `guarda8`, em boss.cpp); "@" chama gente da propria masmorra.
 - Roteiros uteis: `masm reg tipo planta grau nivel condicoes semente`, `surge`, `masmorras n` (gera e confere), `enigma`, `passeia n`, `ruinas`, `mapapng arquivo passo`, `abre n`, `forca`.
+
+## Personagens e criacao (1.5)
+- `corpo.cpp` monta o corpo do `Look`: pecas chanfradas (`casca`, `mecha`, `fio`), cabelo em mechas por cima de uma base (`touca`), chapeus em `chapeu`. Eixos: +z frente, +y cima, +x ESQUERDA do personagem; o heroi e destro.
+- `pose.cpp` da a pose de cada quadro: descanso, guarda e costas por tipo de arma, passo e corrida, golpes por familia, rolamento. `gestos.cpp` cuida de comer, beber, arremessar, plantar, colocar, abrir e do item que aparece na mao.
+- `criacao.cpp` e o palco e o painel. O mesmo codigo serve a jornada nova (`novo`) e o espelho do menu de pausa (`edita`). A malha do heroi usa `gfx::dynMesh` e so e refeita quando `chaveDe(Look)` muda. `Env::passo` corrige a espessura do contorno na escala do palco.
+- Campos novos do `Look` (forma, olho, sobr, marca, corM, alt) sao gravados por `ioRosto`, no fim das secoes de resumo e do jogador; jornadas antigas abrem com os valores de antes.
+- Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.
+- Roteiros uteis: `criar`, `espelho`, `look campo valor`, `abac n`, `atua n`, `prova tipo`, `gira angulo`, `fere n`, `semente`. Galerias da bancada: `perto0` a `perto2`, `seguraN`, `golpeN`, `andaN`, `gestoN`, `rola0`.
 
 ## Ideias para depois
 - Magia com base nos minerios: cada metal ja tem elemento e traco, entao o feitico pode nascer deles.

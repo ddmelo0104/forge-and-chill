@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.4
+﻿FORGE & CHILL 1.5
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -111,8 +111,24 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
   - Estatuetas: cada chefe deixa a dele na primeira vitória, para a sua casa.
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
+  - Mudar de cara, cabelo ou roupa: Esc > Mudar a aparência.
 
-NOVIDADES DA 1.4  (todas as jornadas continuam valendo)
+NOVIDADES DA 1.5  (todas as jornadas continuam valendo)
+  - Criação de personagem refeita. O herói fica numa oficina, em tamanho grande:
+    arraste para girar, use a roda para aproximar, veja andar, golpear e rolar,
+    e prove qualquer tipo de arma.
+  - Oito origens prontas para começar, ou monte do zero: silhueta, altura, porte,
+    olhar, sobrancelha, marcas de rosto, 17 cabelos, barbas, chapéus e 9 trajes.
+  - Mudar a aparência também durante a jornada: Esc > Mudar a aparência.
+  - Personagens redesenhados, com corpo, rosto e cabelo menos redondos. Os
+    moradores ganharam altura e silhueta próprias.
+  - Cada tipo de arma tem seu jeito de segurar, parado e andando: no ombro, em
+    pé ao lado do corpo, com as duas mãos ou guardada nas costas.
+  - Movimentos novos de andar, correr, golpear, minerar, plantar, pescar, comer,
+    beber e arremessar.
+  - Rolamento novo: o herói mergulha, dá a volta no ombro e levanta correndo.
+
+NOVIDADES DA 1.4
   - Masmorras que se montam na sua frente enquanto você anda. Nunca são iguais,
     e a dificuldade acompanha o que você usa. Somem depois de um dia.
   - Ruínas e masmorras fixas por todo o mapa. Em jornadas antigas, elas nascem

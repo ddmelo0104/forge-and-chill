@@ -16,6 +16,7 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 
 ## O que tem no jogo
 
+- **Personagem:** a criação acontece numa oficina, com o herói grande na tela para girar, ver em movimento e provar armas. Dá para mudar a aparência durante a jornada.
 - **Mundo:** 10 regiões, da Vila Brasa à Mata dos Gigantes, 11 cidades com uma capital no centro, três camadas de cavernas e um Abismo sem fim.
 - **Forja:** 64 metais, cada um com cor, brilho e traço próprios, dois por peça. Há reforja, joias, encomendas dos moradores e 53 lendários.
 - **Fusão:** duas peças viram uma, que junta os traços e as habilidades delas. O nome da peça nova é você quem escolhe.
@@ -58,7 +59,7 @@ As [notas do projeto](NOTAS.md) explicam a arquitetura e os testes. Elas contam 
 
 ## Estado
 
-Versão 1.4, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
+Versão 1.5, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
 
 ## Créditos
 
