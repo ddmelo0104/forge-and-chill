@@ -8,7 +8,7 @@ enum Flame : u8 { FL_NONE = 0, FL_TORCH, FL_FIRE, FL_BLUE, FL_SMOKE, FL_STEAM, F
 struct ObjDef {
     string key, name; vector<int> mesh; float s0 = 1, s1 = 1; bool rnd = false; // rnd = natural (giro/posicao/escala por hash)
     int hp = 3; u8 tool = TL_ANY; int tier = 0; vector<Drop> drops; float r = .35f; bool small = false, solid = false, place = false; int h16 = 0;
-    V3 lc; float lr = 0; V3 lo{ 0, 1, 0 }; u8 flame = 0, inter = 0; int fw = 1, fd = 1; int comfort = 0; int regrow = 0; string turn; int xp = 1; string snd = "wood"; int param = 0; bool shake = true; float yoff = 0; int vao = 0; // vao = largura da passagem aberta no meio (portoes)
+    V3 lc; float lr = 0; V3 lo{ 0, 1, 0 }; u8 flame = 0, inter = 0; int fw = 1, fd = 1; int comfort = 0; int regrow = 0; string turn; int xp = 1; string snd = "wood"; int param = 0; bool shake = true; float yoff = 0; int vao = 0; float alc = 4; /* alcance visual: folga para nao sumir na borda da tela */ // vao = largura da passagem aberta no meio (portoes)
 };
 extern vector<ObjDef> objs; int objId(const string& key); // 0 se nao existe
 void initObjs();

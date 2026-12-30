@@ -24,6 +24,7 @@ struct Loot { V3 p, v; Item it; int coin = 0; float t = 0; bool mag = false; };
 struct Later { float t; std::function<void()> f; };
 struct Regrow { int layer; u32 i; u16 obj; float when; };
 struct Npc {
+    float tenta = 0; bool semMalha = true; /* corpo montado so quando aparece na tela */
     int id = 0; string name, role, title; int town = -1, house = -1, style = 0; Look look; int mesh = -1; V3 p, goal; float yaw = 0; AnimIn an; int layer = 0, st = 0; float stT = 0, sayT = 0, talkT = 0; string say; vector<V3> path; bool inside = false, met = false, fem = false; int love = 0, talked = -1, gifted = -1, line = 0, spot = -1; u32 seed = 0; V3 home; bool special = false; float bye = -1; int perk = 0, age = 0, hin = -1; float barkT = 0; int pd = -1, peca = -1; /* o que leva na mao (W_...), pelo oficio */
 };
 enum QKind { QK_KILL = 0, QK_BRING, QK_LETTER, QK_VISIT, QK_FISH, QK_BOSS };
