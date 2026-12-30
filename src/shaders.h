@@ -55,7 +55,7 @@ void main(){
   if(sw>0.){ vec2 w=windOff(o.xz+p.xz*.35,uWind.xy,uWind.z); p.xz+=w*sw*.32; p.y-=dot(w,w)*sw*.03;
     p.xz+=vec2(sin(uTime*2.7+p.x*3.+p.y*2.+o.x),cos(uTime*2.3+p.z*3.+o.z))*sw*.035*uWind.z; }
   if(iMisc.z>0.){ p.x+=sin(uTime*55.+p.y*3.)*iMisc.z*.09*min(p.y,1.5); }
-  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a); vO=o;
+  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a+(iEx.w>.5?2.:0.)); vO=o; /* +2: objeto baixo */
 #endif
   if((aLF.y&8u)!=0u) p+=(uR*aCard.x+uUp*aCard.y)/32.*sc;
   vN=n; vUV=aUV; vLF=aLF; vW=p; vL=aPos; gl_Position=uVP*vec4(p,1.);
@@ -69,8 +69,8 @@ void main(){
   vec4 c=vCol; uint m=vLF.y&7u;
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
-  if(vX.w<.995 && by>vX.w) discard;
-  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.35){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>smoothstep(.66,1.,r)) discard; } }
+  float fd=vX.w; bool baixo=fd>1.5; if(baixo) fd-=2.; if(fd<.995 && by>fd) discard;
+  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y-uCut.w, y=vW.y-uCutY; if(t>1.1 && y>.35 && !(baixo && t>y*2.+.1)){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>smoothstep(.66,1.,r)) discard; } }
   if(uGhost>0. && by>uGhost) discard;
 #endif
   if((vLF.y&8u)!=0u){ vec4 t=texture(uCards,vUV); if(t.a<.5) discard; c.rgb*=t.r*1.9+.05; }
