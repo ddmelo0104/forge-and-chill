@@ -93,7 +93,7 @@ void init() { initDraw(); }
 static void flushPending() { if (cur.ok()) { Item c = cur; cur = Item(); if (!addItem(P.inv, c, invN())) dropItem(P.p + fwd(P.yaw) * .6f + V3(0, .4f, 0), c); } if (mg.on && mg.res.ok()) { Item r = mg.res; mg.res = Item(); give(r); } if (fuseT >= 0 && fuseRes.ok()) { Item r = fuseRes; fuseRes = Item(); fuseT = -1; give(r); } mg.on = false; }
 void open(Screen s, int x, int z) { flushPending(); G.scr = s; G.scrX = x; G.scrZ = z; age = 0; scr = 0; sA = sB = sC = sD = -1; sTab = 0; anvZera(); mg = MG(); fuseT = -1; spk.clear(); cancelActions(); tOn = false; batOn = false; if (s == SC_CRAFT) { if (x == IN_COOK) cozinhaAbre(); craftSt = x; craftCat = ""; craftSel = -1; craftN = 1; snd::ui("page", .6f); } else if (s == SC_INV || s == SC_JOURNAL || s == SC_MAP) snd::ui("page", .6f); else if (s == SC_ANVIL) { sA = 0; sB = sC = -1; } if (s == SC_MAP || s == SC_WAY) mapReset(); if (s == SC_WAY) snd::ui("warp", .4f, 1.4f); }
 void close() { flushPending(); G.scr = SC_NONE; click = rclick = false; recalcStats(); }
-bool wantsMouse() { return G.scr != SC_NONE || (MY > VH - 38 && std::fabs(MX - VW / 2) < 180); }
+bool wantsMouse() { return G.scr != SC_NONE || criacao::aberta() || (MY > VH - 38 && std::fabs(MX - VW / 2) < 180); }
 void openDialog() { if (G.scr != SC_DIALOG) flushPending(); G.scr = SC_DIALOG; age = 0; typeN = 0; typeT = 0; dlg.t = 0; cancelActions(); } static Dialog shown;
 // batismo: janelinha por cima da tela para dar nome a uma peca. Enquanto esta aberta, as letras nao viram atalho
 static string batN; static float batT = 0; static void batiza(const Item& it) { batOn = true; batN = it.name; batT = 0; while (typed()) {} snd::ui("page", .5f); }
