@@ -167,7 +167,7 @@ static const char* VS_FULL = R"GLSL(
 out vec2 vUV; void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); vUV=p; gl_Position=vec4(p*2.-1.,0.,1.); }
 )GLSL";
 static const char* FS_SUN = R"GLSL(
-in vec2 vUV; out vec4 o; uniform sampler2D uG0,uG1,uDepth; uniform sampler2DShadow uShadow; uniform mat4 uLVP; uniform vec3 uSun,uSunCol,uAmbS,uAmbG; uniform float uShadowK,uCloud; uniform vec2 uCloudOff; uniform float uCave;
+in vec2 vUV; out vec4 o; uniform sampler2D uG0,uG1,uDepth; uniform sampler2DShadow uShadow; uniform mat4 uLVP; uniform vec3 uSun,uSunCol,uAmbS,uAmbG; uniform float uShadowK,uCloud; uniform vec2 uCloudOff; uniform float uCave; uniform vec4 uCut;
 float occ(vec3 P, vec3 n){ // oclusao pelas celulas vizinhas
   ivec2 c=ivec2(floor(P.xz+n.xz*.06)); vec2 f=P.xz+n.xz*.06-vec2(c); float a=1.; float y=P.y+.12;
   float e=step(y,cellTop(c+ivec2(1,0))-.05), w=step(y,cellTop(c+ivec2(-1,0))-.05), s=step(y,cellTop(c+ivec2(0,1))-.05), t=step(y,cellTop(c+ivec2(0,-1))-.05);
@@ -185,7 +185,7 @@ void main(){
     if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ sh=texture(uShadow,vec3(u.xy,u.z-.0009)); if(m==1.||m==6.){ sh=(sh+texture(uShadow,vec3(u.xy+ts*vec2(2.,1.),u.z-.0012))+texture(uShadow,vec3(u.xy+ts*vec2(-1.,2.),u.z-.0012)))/3.; } } else sh=1.;
     float cl=1.; if(uCloud>0.){ float k=fb((floor(P.xz*4.)/4.)*.035+uCloudOff); cl=1.-uCloud*smoothstep(.46,.62,k); }
     float q=nl; q=floor(q*4.+.35+ (bayer(gl_FragCoord.xy)-.5)*.35)/4.; q=mix(q,nl,.35);
-    L+=uSunCol*q*mix(1.,sh,uShadowK)*cl; 
+    if(uCut.z>0.) sh=mix(sh,1.,.52*(1.-smoothstep(.40,1.08,length((gl_FragCoord.xy-uCut.xy)/uCut.z)))); L+=uSunCol*q*mix(1.,sh,uShadowK)*cl; 
     if(m==2.||m==5.){ vec3 V=normalize(uF+vec3(0,1,0)); vec3 hv=normalize(V+uSun); sp=pow(max(dot(n,hv),0.),m==2.?14.:26.)*sh*cl; }
   }
   o=vec4(L,sp);
