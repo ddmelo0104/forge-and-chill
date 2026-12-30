@@ -6,7 +6,6 @@ std::atomic<float> genProg{ 0 }; std::atomic<int> genStage{ 0 };
 static const int N = WORLD;
 struct RC { u8 r; float u, v, g; }; // centro de cada regiao (fracao do mapa) e folga na disputa das fronteiras
 static const RC rcs[] = { { R_CRISTAL,.165f,.135f,0 },{ R_MATA,.145f,.385f,.004f },{ R_BOSQUE,.17f,.635f,0 },{ R_BREJO,.165f,.875f,0 },{ R_GELO,.50f,.135f,0 },{ R_VALE,.50f,.50f,.014f },{ R_COSTA,.50f,.875f,0 },{ R_REINO,.845f,.15f,0 },{ R_ERMOS,.865f,.495f,0 },{ R_CINZAS,.835f,.85f,0 } }; static const int NR = sizeof(rcs) / sizeof(rcs[0]);
-static V2 regC(int r) { for (auto& c : rcs) if (c.r == r) return V2(c.u * N, c.v * N); return V2(N * .5f, N * .5f); }
 struct RP { float base, amp, terr, mnt; }; // altura, amplitude, terracos, limiar de montanha (na ordem de regIx)
 static const RP rp[10] = { { 3.6f,3.6f,.35f,.735f },{ 4.2f,4.6f,.30f,.755f },{ 2.6f,1.3f,0,.83f },{ 2.9f,2.8f,.25f,.80f },{ 4.4f,5.5f,1.f,.74f },{ 6.2f,7.5f,.7f,.655f },{ 4.8f,5.2f,.6f,.70f },{ 5.6f,6.2f,.9f,.72f },{ 4.6f,4.0f,.5f,.745f },{ 4.0f,4.2f,.45f,.79f } };
 int rockOf(int r) { static const u8 k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF, B_MOSS }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }

@@ -6,7 +6,7 @@
 #include "tex.h"
 namespace {
 const int POUSOS = 7; V3 pos, alvo; int salto = 0; float pausa = 5, giro = 0, parado = 0, rumo = 0; bool vivo = false, acabou = false;
-bool acha(V3 de, float r0, float r1, V3& q) { Layer& l = *G.cur; vector<V3> cam; for (int t = 0; t < 24; t++) { const float a = rumo + grng.f(-1.f, 1.f) * (1 + t * .13f); V3 c = de + fwd(a) * grng.f(r0, r1); if (!nearFree(l, c, 0, 2.5f, grng, c)) continue; const int x = ifloor(c.x), z = ifloor(c.z); if (!l.in(x, z) || (l.flag[l.idx(x, z)] & CF_SAFE) || isLiquid(l.g(x, z)) || !findPath(l, P.p, c, cam, 2600)) continue; rumo = a; q = c; return true; } return false; }
+bool acha(V3 de, float r0, float r1, V3& q) { Layer& l = *G.cur; vector<V3> cam; for (int t = 0; t < 24; t++) { const float a = rumo + grng.f(-1.f, 1.f) * (1 + t * .13f); V3 c = de + fwd(a) * grng.f(r0, r1); if (!nearFree(l, c, 0, 2.5f, grng, c)) continue; const int x = ifloor(c.x), z = ifloor(c.z); if (!l.in(x, z) || isLiquid(l.g(x, z)) || !findPath(l, P.p, c, cam, 2600)) continue; rumo = a; q = c; return true; } return false; }
 void pousou() {
     Layer& l = *G.cur; const int reg = l.reg(ifloor(pos.x), ifloor(pos.z)), tier = std::max(1, regionTier(regSup(reg), 0)); salto++; parado = 0; snd::play("crystal", pos, .6f, .86f + salto * .07f); fx::ring(pos, 1.3f, hex(0xc8f060)); fx::burst(pos + V3(0, .9f, 0), 20, hex(0xf0ffa0), hex(0x6a9a20), 2.6f, .6f, 1.1f, PT_SQ, true); gainXp(SK_COLETA, 5.f + tier * 2);
     if (salto >= POUSOS) {
