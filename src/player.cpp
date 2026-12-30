@@ -26,7 +26,7 @@ void recalcStats() {
 // ---------- habilidades ----------
 static void afterImage(Col c) { Ghost g; g.t = 0; g.c = c; AnimIn a = P.an; humanoidBones(HRig(), humanoidPose(a), P.p + V3(0, P.air, 0), P.yaw, 1.15f, g.b); if (ghosts.size() < 12) ghosts.push_back(g); }
 void esquivaPerfeita() { // o golpe passou por dentro do rolamento: o tempo estica, o folego volta e o proximo acerto e critico
-    static double ult = -99; if (P.esq || std::fabs(G.t - ult) < 1.5) return; ult = G.t; P.esq = true; P.rollCd = 0; G.slowmo = std::max(G.slowmo, .32f); if (!P.nextCrit) { P.nextCrit = true; P.nextMul = .25f; } fx::text(P.p + V3(0, 1.75f, 0), "Esquiva perfeita!", hex(0x90d0ff), 1.2f); fx::ring(P.p, 1.2f, hex(0x4a80c8), .35f, .09f); afterImage(hex(0x4a78c0)); snd::play("crystal", P.p, .4f, 1.5f); }
+    static double ult = -99; if (P.esq || std::fabs(G.t - ult) < 1.5) return; ult = G.t; P.esq = true; G.conta[0]++; P.rollCd = 0; G.slowmo = std::max(G.slowmo, .32f); if (!P.nextCrit) { P.nextCrit = true; P.nextMul = .25f; } fx::text(P.p + V3(0, 1.75f, 0), "Esquiva perfeita!", hex(0x90d0ff), 1.2f); fx::ring(P.p, 1.2f, hex(0x4a80c8), .35f, .09f); afterImage(hex(0x4a78c0)); snd::play("crystal", P.p, .4f, 1.5f); }
 void imagem(V3 p, float yaw, Col c, float dur) { Ghost g; g.t = 0; g.c = c; g.dur = dur; humanoidBones(HRig(), humanoidPose(P.an), p, yaw, 1.15f, g.b); if (ghosts.size() < 14) ghosts.push_back(g); } // copia de luz do heroi em outro lugar
 static void dash(V3 d, float sp, float t, float mul, bool fire) { P.dashV = d * sp; P.dashT = t; P.dashHit = mul > 0; dashMul = mul; dashFire = fire; dashHits.clear(); P.iframe = std::max(P.iframe, t + .15f); }
 static float abMul() { return weaponDmg() * P.st.abil; }
