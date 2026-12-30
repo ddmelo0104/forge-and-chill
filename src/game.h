@@ -35,7 +35,7 @@ enum Skill { SK_MINA = 0, SK_FORJA, SK_LUTA, SK_COLETA, SK_PESCA, SK_COZINHA, SK
 struct Player {
     string name = "Viajante"; Look look; V3 p, push, goal; float yaw = 0, hp = 100, shield = 0, vy = 0, air = 0, climb = 0, flash = 0, iframe = 0, dead = -1; AnimIn an; int layer = 0; bool swimming = false; Status s; float sTick = 0;
     vector<Item> inv, eq; int hot = 0; i64 coins = 0; float atkT = -1, atkDur = .5f; bool hitDone = false; int combo = 0; float comboT = 0; float abCd[2] = {}, abMax[2] = { 1,1 }; float rollT = -1, rollCd = 0, sqv = 0, pyaw = 0; V3 rollDir, pvel; bool esq = false; int hits5 = 0, seqHits = 0; float seqT = 0, fury = 0; int furyN = 0; bool nextCrit = false; float nextMul = 0; float dashT = 0; V3 dashV; bool dashHit = false; float spinT = 0;
-    float bt[BF_COUNT] = {}; int bl[BF_COUNT] = {}; int skill[SK_COUNT] = {}; float sxp[SK_COUNT] = {}; int bonusHp = 0; float bonusAb = 0; Stats st; int tw[T_COUNT] = {}, ta[T_COUNT] = {}, tp[T_COUNT] = {}; vector<int> syn; int pet = -1; u32 petMob = 0; float timeCd = 0; V3 bed; int bedLayer = 0; float regenT = 0; int act = 0; float actT = 0; float drinkCd = 0; float warp = 0; int bombs = 0; int temMont = 0, mont = 0, montou = 0; float montT = 0; V3 montOff; /* montarias que tem (bits), a escolhida e se esta em cima dela */
+    float bt[BF_COUNT] = {}; int bl[BF_COUNT] = {}; int skill[SK_COUNT] = {}; float sxp[SK_COUNT] = {}; int bonusHp = 0; float bonusAb = 0; Stats st; int tw[T_COUNT] = {}, ta[T_COUNT] = {}, tp[T_COUNT] = {}; vector<int> syn; int pet = -1; u32 petMob = 0; float timeCd = 0; V3 bed; int bedLayer = 0; float regenT = 0; int act = 0; float actT = 0; float drinkCd = 0; float warp = 0; int bombs = 0; int vagas = 40; int temMont = 0, mont = 0, montou = 0; float montT = 0; V3 montOff; /* montarias que tem (bits), a escolhida e se esta em cima dela */
     // pesca
     int fish = 0; V3 bob; float fishT = 0, fishPos = .5f, fishV = 0, fishGoal = .5f, zone = .2f, zoneV = 0, prog = .3f; int fishItem = 0;
 };
@@ -54,7 +54,7 @@ struct Game {
     vector<string> log; int stats[16] = {}; int village = 0; bool won = false; int bossItem = 0; vector<NpcSave> npcSave; vector<int> questDone; string forecast; std::map<int, int> prodDay; bool cheat = false; float saveT = 0; V3 mouseW; RayHit pick; bool pickOk = false; int merchTown = -1; int cena = 0, cenaTipo = 0; /* par em cena (id do morador): 1 passeio, 2 casamento; nao vai para o disco */
 };
 extern Game G; extern Player P;
-constexpr int INV = 40, HOT = 10;
+constexpr int INV0 = 40, INVMAX = 100, HOT = 10; inline int invN() { return clampT(P.vagas, INV0, INVMAX); } // vagas da mochila: cresce de 20 em 20 (100 e o teto: indices dali em diante sao as pecas do corpo)
 
 // ---------- sistemas (systems.cpp) ----------
 Layer* getLayer(int id); void gotoLayer(int id, V3 pos, bool instant = false); void newGame(u32 seed); void setupAfterLoad(); void updateSystems(float dt); void setupEnv(float dt);

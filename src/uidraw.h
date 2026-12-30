@@ -17,6 +17,6 @@ namespace ui {
     void par(int p, float x, float y, int quadro, int cora = 0, int humor = 1, int w = rosto::AMOR_L, Col c = Col(), bool calmo = false); void parPede(int p, int cora = 0, int humor = 1); // pares romanticos: o mesmo, com o vermelho das bochechas (0 a 3)
     void montariaFig(int i, float x, float y, int size, bool dark = false); void portrait(const Look& l, const HRig& r, float x, float y, int size, bool bust = true); void figure(const Look& l, const HRig& r, const Item* weapon, float x, float y, int size, float yaw, float t); void creature(int def, float x, float y, int size, bool dark = false);
     struct Tex { u32 id = 0; int w = 0, h = 0; }; void texUpload(Tex& t, int w, int h, const vector<u8>& rgba); void texDraw(const Tex& t, float sx, float sy, float sw, float sh, float x, float y, float w, float h, Col c = Col(), bool lin = false);
-    void initDraw(); void beginFrame(); void endFrame(); int typed(); bool backspace(); bool enter(); string keyName(int k);
+    void initDraw(); void beginFrame(); void endFrame(); int typed(); void digita(const string& s); bool backspace(); bool enter(); string keyName(int k);
     inline bool over(float x, float y, float w, float h) { return MX >= x && MY >= y && MX < x + w && MY < y + h; }
 }

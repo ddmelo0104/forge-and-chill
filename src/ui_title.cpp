@@ -20,6 +20,8 @@ static const char* const GUIA[][2] = {
     { nullptr,"Toda arma leva dois metais, e cada metal traz o seu traço. Certos traços juntos acendem uma sinergia." },
     { nullptr,"Reforjar troca o prefixo ao acaso. Aprimorar soma +1 e nunca falha. Desmanchar devolve parte do metal e solta essência." },
     { nullptr,"No Altar de Fusão, duas peças viram uma: os traços se somam, os iguais sobem de nível e a habilidade da outra arma passa para a tecla F." },
+    { "Encomendas","Os moradores pedem peças sob medida nos murais. Quanto mais caprichada a peça entregue, mais eles pagam. Marque com T o que não quer entregar." },
+    { "Mochila","Mochilas maiores se compram nas lojas ou se fazem na bancada: 60, 80 e até 100 vagas. Na Pedra de Reforja, dê um nome às suas peças." },
     { "Luta","Role no instante do golpe e a esquiva sai perfeita: o tempo pesa e o seu próximo acerto é crítico." },
     { nullptr,"Todo golpe tem aviso no corpo do monstro: ele recua, agacha ou ergue a arma antes de vir." },
     { "Montarias","Quase toda cidade vende a sua na loja. G monta e desmonta, Shift+G troca. Rolar, atacar ou entrar numa casa apeia, e um golpe forte derruba." },
