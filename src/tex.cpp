@@ -137,6 +137,7 @@ void block(int b, Tx& sd, Tx& tp) {
     case B_LOGW: { Ramp r = ramp(0x7a5636, .8f); for (int y = 0; y < 48; y++) for (int x = 0; x < 64; x++) { int f = y % 6; float v = f == 0 ? .8f : f == 1 ? .95f : f == 5 ? .02f : f == 4 ? .25f : .55f; v += (pn(x * .3f, y / 6 * 7.f + f * .4f, 64, 999, s) - .5f) * .3f; sd.set(x, y, pickR(r, clampf(v), x, y, .3f)); } gPlanks(tp, 0x74503a, s, 6); break; }
     case B_HEDGE: { gGrass(sd, 0x47602e, s, 1.1f, 260); gGrass(tp, 0x5a7838, s, .9f, 200); break; }
     case B_CASTLE: wBrick(sd, 0x5e5a68, s, 16, 12, 0x2e2a36, .8f, .35f); gTiles(tp, 0x54505e, s, 16, 12); break; case B_GOLDW: wBrick(sd, 0xd0a040, s, 16, 8, 0x7a5418, .8f); gTiles(tp, 0xd8a848, s, 16, 12); break;
+    case B_WHITEW: wBrick(sd, 0xb4ac9e, s, 16, 12, 0x6c645a, .7f, .3f); gTiles(tp, 0xa8a092, s, 16, 12, .25f); break;
     default: wRock(sd, 0x746860, s); wTop(tp, 0x6e625a, s); }
 }
 Tx detail(int m) {

@@ -14,6 +14,7 @@ namespace art {
     struct HouseStyle { u32 wall = 0xd8c8a4, beam = 0x5a3c28, roof = 0x7e4030, stone = 0x8a8078; int wallTex = MT_PLASTER, roofTex = MT_SHINGLE, kind = 0; float pitch = 1.0f; bool snow = false, timber = true, stilts = false; u32 glow = 0xffc868; };
     MB house(const HouseStyle& s, int w, int d, bool two, bool frontGable, u32 seed, int sign = 0);
     MB tower(const HouseStyle& s, float r, float h, u32 seed); MB windmillBody(); MB windmillSails(); MB lighthouse(); MB tentMesh(Col a, Col b, float s); MB ruinWall(u32 seed, Col c, int len); MB church(); MB castleGate(); MB observatory(); MB treeHouse(u32 seed); MB dwarfHall(u32 seed); MB greatForge(int stage); MB shipwreck(); MB giantRibcage();
+    MB wallTower(int k); MB cityGate(int k, bool lado); MB castle(); MB cathedral(); MB clockTower(); MB guildHall(); MB library(); MB manor(const HouseStyle& s, int w, int d, u32 seed); MB trunkHouse(u32 seed); MB shroomHouse(u32 seed); MB sailShip(int k); MB gazebo(); MB bigFountain(); MB motherTree(); MB bigTree(int k, u32 seed); MB streetProp(int k, u32 seed); // art_cidade.cpp (k das muralhas: 0 capital 1 Cinzaforte 2 Vigilia)
     // objetos
     MB prop(const string& key, u32 seed = 1);
     int upload(MB& m, bool shadow = true, float ao0 = 0, float ao1 = 0, float k = .7f);

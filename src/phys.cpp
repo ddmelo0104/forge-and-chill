@@ -1,8 +1,9 @@
 // Colisao, caminhos e linha de visao
 #include "game.h"
 #include <queue>
+static bool noVao(const ObjDef& d, int X, int Z, int ox, int oz) { return d.vao && std::abs(d.fw > d.fd ? X - ox : Z - oz) <= d.vao / 2; } // passagem de um portao
 static bool objHit(const Layer& l, int X, int Z, float x, float z, float r) {
-    int o = l.obj[l.idx(X, Z)]; if (!o) return false; int ox = X, oz = Z; if (o == O_REF) { if (!objOrigin(l, ox, oz)) return false; o = l.o(ox, oz); } const ObjDef& d = objDef(o); if (d.small || d.r <= 0) return false;
+    int o = l.obj[l.idx(X, Z)]; if (!o) return false; int ox = X, oz = Z; if (o == O_REF) { if (!objOrigin(l, ox, oz)) return false; o = l.o(ox, oz); } const ObjDef& d = objDef(o); if (d.small || d.r <= 0 || noVao(d, X, Z, ox, oz)) return false;
     if (d.fw > 1 || d.fd > 1 || d.solid) { float cx = clampf(x, X + .04f, X + .96f), cz = clampf(z, Z + .04f, Z + .96f); return (x - cx) * (x - cx) + (z - cz) * (z - cz) < r * r; }
     V3 c = objPos(l, ox, oz, d); float R = d.r * objScale(l, ox, oz, d) + r; return (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) < R * R;
 }
@@ -27,7 +28,7 @@ bool moveBody(Layer& l, V3& p, float r, float dx, float dz, float climb, bool fl
         if (!okx && !okz) full = false; }
     return full;
 }
-bool freeSpot(const Layer& l, int x, int z) { if (!l.in(x, z)) return false; u32 i = l.idx(x, z); int g = l.gnd[i]; if (l.blk[i] || g == G_VOID || g == G_LAVABED || g == G_DEEPBED) return false; int o = l.obj[i]; if (!o) return true; int ox = x, oz = z; if (o == O_REF) { if (!objOrigin(l, ox, oz)) return true; o = l.o(ox, oz); } const ObjDef& d = objDef(o); return d.small || d.r <= 0; }
+bool freeSpot(const Layer& l, int x, int z) { if (!l.in(x, z)) return false; u32 i = l.idx(x, z); int g = l.gnd[i]; if (l.blk[i] || g == G_VOID || g == G_LAVABED || g == G_DEEPBED) return false; int o = l.obj[i]; if (!o) return true; int ox = x, oz = z; if (o == O_REF) { if (!objOrigin(l, ox, oz)) return true; o = l.o(ox, oz); } const ObjDef& d = objDef(o); return d.small || d.r <= 0 || noVao(d, x, z, ox, oz); }
 bool nearFree(const Layer& l, V3 c, float r0, float r1, Rng& r, V3& out) { for (int t = 0; t < 40; t++) { float a = r.f(0, TAU), d = r.f(r0, r1); int x = ifloor(c.x + std::cos(a) * d), z = ifloor(c.z + std::sin(a) * d); if (freeSpot(l, x, z) && std::abs(l.L(x, z) - l.L(ifloor(c.x), ifloor(c.z))) <= 3) { out = V3(x + .5f, groundY(l, x, z), z + .5f); return true; } } return false; }
 bool sight(const Layer& l, V3 a, V3 b) { float d = distXZ(a, b); int n = std::max(1, (int)(d * 3)); for (int i = 1; i < n; i++) { V3 p = lerp(a, b, i / (float)n); int x = ifloor(p.x), z = ifloor(p.z); if (!l.in(x, z)) return false; u32 k = l.idx(x, z); if (l.blk[k]) return false; if (l.lvl[k] > std::max(a.y, b.y) + 1.6f) return false; } return true; }
 bool findPath(const Layer& l, V3 a, V3 b, vector<V3>& out, int maxN) {

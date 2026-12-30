@@ -12,7 +12,9 @@ struct Town { string name; int reg = 0, layer = 0, x = 0, z = 0, r = 28; vector<
 struct Poi { string key, name; int layer = 0, x = 0, z = 0, a = 0; bool seen = false, done = false; };
 struct WorldInfo { u32 seed = 1; vector<Town> towns; vector<House> houses; vector<Poi> pois; V3 spawn; };
 extern std::atomic<float> genProg; extern std::atomic<int> genStage;
-enum TownId { TW_VILA = 0, TW_RAIZ, TW_LODO, TW_PORTO, TW_CARAVAN, TW_PICO, TW_CINZA, TW_VEU, TW_VIGILIA, TW_KARAK, TW_COUNT };
+enum TownId { TW_VILA = 0, TW_RAIZ, TW_LODO, TW_PORTO, TW_CARAVAN, TW_PICO, TW_CINZA, TW_VEU, TW_VIGILIA, TW_KARAK, TW_LUMI, TW_NINHAL, TW_COUNT }; // jornadas antigas tem so as dez primeiras: usar sempre W.towns.size() fora do gerador
+enum { ST_LUMI = 14 }; // estilo das casas: 0..8 e 13 seguem a regiao; 14 e o da capital, Lumieira
+inline bool subTown(int t) { return t == TW_KARAK; } // a unica cidade debaixo da terra
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w);
 void genInterior(Layer& l, const string& role, int style, u32 seed);
 void genDungeon(Layer& l, int k, u32 seed); // k: 0..7 covis regionais, 8 castelo oco, 9.. secretos

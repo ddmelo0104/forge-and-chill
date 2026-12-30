@@ -2,7 +2,7 @@
 
 Layer* L0 = nullptr;
 bool objSmall(int o); // definido em objs.cpp: objeto rasteiro (nao impede grama)
-float blockH(int b, int data) { if (!b) return 0; if (naturalBlock(b)) return 2.f + data * .5f; if (b == B_HEDGE) return 1.1f; return 1.75f; }
+float blockH(int b, int data) { if (!b) return 0; if (naturalBlock(b)) return 2.f + data * .5f; if (b == B_HEDGE) return 1.1f; return data >= 0xA0 && data < 0xC0 ? 1.75f + (data - 0xA0) * .25f : 1.75f; } // muralhas das cidades guardam a altura extra na celula
 float groundY(const Layer& l, int x, int z) { if (!l.in(x, z)) return 0; u32 i = l.idx(x, z); int g = l.gnd[i]; float y = l.lvl[i]; if (g == G_DEEPBED) return y - 1.15f; if (g >= G_BED && g <= G_LAVABED) return y - .5f; return y; }
 float columnY(const Layer& l, int x, int z) { if (!l.in(x, z)) return 0; u32 i = l.idx(x, z); return l.blk[i] ? l.lvl[i] + blockH(l.blk[i], l.data[i]) : groundY(l, x, z); }
 float waterY(const Layer& l, int x, int z) { return l.L(x, z) - .2f; }
