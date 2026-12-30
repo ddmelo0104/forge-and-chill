@@ -56,6 +56,8 @@ const vector<Feito>& feitos() {
         { 3, "Quem sabe, sabe", "Somar %d níveis nos ofícios", 0, { 10,40,100 }, [] { int n = 0; for (int s : P.skill) n += s; return n; }, "pergaminho", { "essencia","coracao","coracao" }, { 2,1,3 } },
         { 3, "De sol a sol", "Viver %d dias por aqui", 0, { 7,40,150 }, [] { return G.day; }, "pao", { "pao","banquete","banquete" }, { 10,2,8 } },
         { 3, "Chão conhecido", "Cair %d vezes, e levantar", "Cair uma vez, e levantar", { 1,10,50 }, st<9>, "osso", { "pocao_vida","pocao_vida2","coracao" }, { 2,3,1 } },
+        { 2, "Anjo da estrada", "Socorrer %d caravanas", "Socorrer uma caravana na estrada", { 1,8,30 }, ct<5>, "corda", { "corda","mapa_tesouro","estrela" }, { 6,2,4 } },
+        { 1, "Nada pessoal", "Vencer %d duelos de estrada", "Vencer um duelo na estrada", { 1,6,20 }, ct<6>, "couro", { "pocao_forca","fragmento","coracao" }, { 3,8,2 } },
     };
     return F;
 }

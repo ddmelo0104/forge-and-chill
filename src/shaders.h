@@ -43,9 +43,9 @@ uniform vec4 uB[96]; uniform vec4 uTint; uniform vec4 uMisc; uniform vec4 uExtra
 layout(location=7) in vec4 iPos; layout(location=8) in vec4 iMisc; layout(location=9) in vec4 iTint; layout(location=10) in vec4 iEx;
 #endif
 uniform vec4 uWind; uniform vec4 uPush[16]; uniform int uNPush;
-out vec3 vN; out vec4 vCol; out vec2 vUV; flat out uvec2 vLF; out vec3 vW; out vec3 vL; flat out vec4 vX; flat out vec3 vO;
+out vec3 vN; out vec4 vCol; out vec2 vUV; flat out uvec2 vLF; out vec3 vW; out vec3 vL; flat out vec4 vX; flat out vec3 vO; flat out float vT;
 void main(){
-  vec3 p=aPos, n=aNrm; float sc=1.;
+  vec3 p=aPos, n=aNrm; float sc=1.; vT=-900.;
 #ifdef SKIN
   int b=int(aBone)*3; vec4 h=vec4(p,1.); p=vec3(dot(uB[b],h),dot(uB[b+1],h),dot(uB[b+2],h)); n=vec3(dot(uB[b].xyz,n),dot(uB[b+1].xyz,n),dot(uB[b+2].xyz,n)); sc=length(vec3(uB[b].x,uB[b+1].x,uB[b+2].x));
   vCol=vec4(aCol.rgb*uTint.rgb,aCol.a); vX=vec4(uMisc.x,uMisc.y,uMisc.z,uMisc.w); vO=vec3(uB[0].w,uB[1].w,uB[2].w);
@@ -55,22 +55,23 @@ void main(){
   if(sw>0.){ vec2 w=windOff(o.xz+p.xz*.35,uWind.xy,uWind.z); p.xz+=w*sw*.32; p.y-=dot(w,w)*sw*.03;
     p.xz+=vec2(sin(uTime*2.7+p.x*3.+p.y*2.+o.x),cos(uTime*2.3+p.z*3.+o.z))*sw*.035*uWind.z; }
   if(iMisc.z>0.){ p.x+=sin(uTime*55.+p.y*3.)*iMisc.z*.09*min(p.y,1.5); }
-  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a+(iEx.w>.5?2.:0.)); vO=o; /* +2: objeto baixo */
+  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a); vO=o; if(iEx.w>0.) vT=iEx.w>.998?900.:dot(o,uF)+o.y+iEx.w*12.75; /* profundidade do objeto inteiro (900 = objeto baixo) */
 #endif
   if((aLF.y&8u)!=0u) p+=(uR*aCard.x+uUp*aCard.y)/32.*sc;
   vN=n; vUV=aUV; vLF=aLF; vW=p; vL=aPos; gl_Position=uVP*vec4(p,1.);
 }
 )GLSL";
 static const char* FS_PROP = R"GLSL(
-in vec3 vN; in vec4 vCol; in vec2 vUV; flat in uvec2 vLF; in vec3 vW; in vec3 vL; flat in vec4 vX; flat in vec3 vO;
+in vec3 vN; in vec4 vCol; in vec2 vUV; flat in uvec2 vLF; in vec3 vW; in vec3 vL; flat in vec4 vX; flat in vec3 vO; flat in float vT;
 uniform sampler2DArray uMat; uniform sampler2D uCards; uniform float uNight; uniform vec4 uCut; uniform float uCutY; uniform float uSnow; uniform float uGhost;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 void main(){
   vec4 c=vCol; uint m=vLF.y&7u;
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
-  float fd=vX.w; bool baixo=fd>1.5; if(baixo) fd-=2.; if(fd<.995 && by>fd) discard;
-  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y-uCut.w, y=vW.y-uCutY; if(t>1.1 && y>.35 && !(baixo && t>y*2.+.1)){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>smoothstep(.66,1.,r)) discard; } }
+  float fd=vX.w; bool baixo=vT>800.; if(fd<.995 && by>fd) discard;
+  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y-uCut.w, y=vW.y-uCutY; bool ob=vT>-800.&&!baixo, fr=ob&&vT-uCut.w>1.1; /* arvore a frente some inteira; a de tras so perde o pedaco sobre o heroi */
+    if(y>.35 && t>(fr?.2:1.1) && !(baixo && t>y*2.+.1)){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>(ob&&!fr?smoothstep(.30,.50,r):smoothstep(.66,1.,r))) discard; } }
   if(uGhost>0. && by>uGhost) discard;
 #endif
   if((vLF.y&8u)!=0u){ vec4 t=texture(uCards,vUV); if(t.a<.5) discard; c.rgb*=t.r*1.9+.05; }
