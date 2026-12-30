@@ -21,7 +21,7 @@ enum WType : u8 { W_ESPADA = 0, W_ESPADAO, W_ADAGA, W_MACHADO, W_MARTELO, W_LANC
 struct WLook { int type = 0; Col m1 = hex(0xb8c0d0), h1 = hex(0xf0f4ff), m2 = hex(0xd0a048), gem = hex(0xff5040); bool hasGem = false; float glow = 0; Col glowC; int fancy = 0; int k1 = 0; int p1 = 0, p2 = 0; }; // fancy 0..4; k1 1 = cristalino; p1/p2 = pele animada (camada) da lamina e das guarnicoes
 MB weaponMesh(const WLook& w); // punho na origem, lamina para +y
 struct AnimIn { float t = 0, walk = 0, spd = 0, atk = -1, hurt = 0, roll = -1, cast = 0, swim = 0, air = 0, sit = 0, dead = 0, block = 0, aimPitch = 0, phase = 0; int akind = 0, combo = 0, wtype = -1; bool rideLantern = false; float work = -1; int emote = 0; float spawn = 1; bool two = false;
-    float vf = 1, vl = 0, lean = 0, acc = 0, sq = 0, prep = 0, vy = 0, guarda = 0; int jeito = 0; }; // vf/vl = para onde anda em relacao ao rosto; lean/acc = inclinacao na curva e na arrancada; sq = mola do corpo; prep = encolhe antes do salto; vy = subindo 1, caindo -1; guarda = postura de luta
+    float vf = 1, vl = 0, lean = 0, acc = 0, sq = 0, prep = 0, vy = 0, guarda = 0, monta = 0, larga = .4f; int jeito = 0; }; // vf/vl = para onde anda em relacao ao rosto; lean/acc = inclinacao na curva e na arrancada; sq = mola do corpo; prep = encolhe antes do salto; vy = subindo 1, caindo -1; guarda = postura de luta; monta = sentado na sela, larga = quanto as pernas abrem
 HPose humanoidPose(const AnimIn& a); // pose completa a partir do estado
 enum Jeito { J_NORMAL, J_MORTO, J_OSSO, J_PEDRA, J_GOBLIN, J_MANTO, J_PLACA, J_COGU, J_VELHO, J_CRIANCA }; // jeito de andar de cada corpo
 void pisada(float u, float d, float& z, float& y); void dobra(float L, float h, float z, float y, float s, float& a, float& b); HPose misturaPose(const HPose& a, const HPose& b, float t); float passadaHum(float spd);
@@ -29,6 +29,6 @@ void pisada(float u, float d, float& z, float& y); void dobra(float L, float h, 
 // ---------- criaturas ----------
 enum Rig : u8 { RG_HUM = 0, RG_SLIME, RG_QUAD, RG_FLY, RG_SPIDER, RG_GHOST, RG_WORM, RG_EYE, RG_PLANT, RG_MIMIC, RG_JELLY, RG_DRAGON, RG_ELEM, RG_FROG, RG_HEN };
 struct CLook { int rig = RG_HUM; Col a = hex(0x7a7a7a), b = hex(0xb0b0b0), c = hex(0xffd040), d = hex(0xe8dcc0); float glow = 0; int var = 0; Look hum; HRig hr; int wtype = -1; WLook w; float size = 1; u32 seed = 1; };
-float passada(const CLook& c, float spd); float pernaQuad(int var); int jeitoDe(const CLook& c); // radianos do ciclo por casa andada, no tamanho 1
+float passada(const CLook& c, float spd); float pernaQuad(int var); void corpoQuad(int var, float& R, float& L, float& s); int jeitoDe(const CLook& c); // radianos do ciclo por casa andada, no tamanho 1
 MB creatureMesh(const CLook& c); int creatureBones(const CLook& c, const AnimIn& a, V3 pos, float yaw, float scale, M4* out);
 enum QuadV { QV_WOLF, QV_BOAR, QV_DEER, QV_BEAR, QV_BUNNY, QV_FOX, QV_CAT, QV_DOG, QV_HYENA, QV_SHEEP, QV_COW, QV_PIG, QV_RAT, QV_LIZARD, QV_GOAT, QV_HORSE, QV_BADGER }; enum FlyV { FV_BAT, FV_CROW, FV_MOTH, FV_IMP, FV_BEE, FV_OWL, FV_VULT, FV_DRAKE, FV_BUTTER, FV_GARG }; enum SpiV { SV_SPIDER, SV_SCORP, SV_CRAB, SV_BEETLE, SV_CRYSTAL }; enum GhoV { GV_WRAITH, GV_WISP, GV_LANTERN, GV_BANSHEE, GV_ASTRAL }; enum WorV { WV_SAND, WV_SNAKE, WV_LEECH, WV_BONE, WV_ROOT, WV_EEL };

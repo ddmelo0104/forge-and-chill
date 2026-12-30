@@ -92,7 +92,12 @@ void humanoidBones(const HRig& q, const HPose& p, V3 pos, float yaw, float sc, M
 // ---------------- poses ----------------
 static float ease(float x) { return x * x * (3 - 2 * x); }
 static V3 mixv(V3 a, V3 b, float t) { return a + (b - a) * t; }
+static HPose poseMontada(const AnimIn& a) { // sentado na sela: pernas abracam o bicho, maos nas redeas, tronco cede com o galope
+    HPose p; const float k = clampf(a.spd), gal = smooth(.55f, .9f, k), u = a.walk / TAU, br = std::sin(a.t * 2.1f + a.phase), sobe = std::cos(TAU * (u - .2f)); p.root = V3(0, gal * .050f * (.5f - .5f * std::cos(TAU * (u + .12f))) + std::fabs(std::sin(a.walk)) * .016f * k * (1 - gal), -.03f * gal);
+    p.torso = V3(.04f + .07f * k + .24f * gal + br * .015f + sobe * .08f * gal + a.hurt * .35f, 0, -a.lean * .35f); p.head = V3(-p.torso.x * .72f, std::sin(a.t * .41f + a.phase * 1.7f) * std::sin(a.t * .173f + a.phase) * .8f * (1 - gal), 0); p.legL = V3(-.98f + .12f * gal, 0, -a.larga); p.legR = V3(-.98f + .12f * gal, 0, a.larga); p.shinL = p.shinR = .98f + .10f * gal + std::sin(a.walk * 2) * .05f * k;
+    const float red = std::sin(a.walk * 2 + .6f) * .08f * k; p.armL = V3(-.62f - .20f * gal + red, .24f, -.06f); p.armR = V3(-.62f - .20f * gal + red, -.24f, .06f); p.foreL = p.foreR = -.70f + .20f * gal; if (a.wtype == W_TOCHA) { p.armR = V3(-1.15f, 0, .34f); p.foreR = -.55f; p.th = .12f; } p.cape = .16f + .20f * k + .55f * gal + std::sin(a.walk * 2) * .08f * k; p.cape2 = .10f + .35f * k + std::sin(a.walk * 2 + 1) * .15f * k; p.incF = a.acc * .12f; p.incL = a.lean; return p; }
 HPose humanoidPose(const AnimIn& a) {
+    if (a.monta > 0) return poseMontada(a);
     const bool osso = a.jeito == J_OSSO, pedra = a.jeito == J_PEDRA, morto = a.jeito == J_MORTO, gob = a.jeito == J_GOBLIN, manto = a.jeito == J_MANTO, placa = a.jeito == J_PLACA, cogu = a.jeito == J_COGU;
     HPose p; const float wk = osso ? std::floor(a.walk * 1.75f) / 1.75f : a.walk, u = wk / TAU; float s = std::sin(wk), c = std::cos(wk), k = clampf(a.spd); float br = std::sin(a.t * (pedra ? 1.2f : 2.1f) + a.phase);
     // passo: do andar calmo a corrida, com o pe firme no chao e o quadril descendo no apoio
