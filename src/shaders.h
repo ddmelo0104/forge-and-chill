@@ -44,6 +44,7 @@ layout(location=7) in vec4 iPos; layout(location=8) in vec4 iMisc; layout(locati
 #endif
 uniform vec4 uWind; uniform vec4 uPush[16]; uniform int uNPush;
 out vec3 vN; out vec4 vCol; out vec2 vUV; flat out uvec2 vLF; out vec3 vW; out vec3 vL; flat out vec4 vX; flat out vec3 vO; flat out float vT;
+uniform vec4 uCut;
 void main(){
   vec3 p=aPos, n=aNrm; float sc=1.; vT=-900.;
 #ifdef SKIN
@@ -55,7 +56,7 @@ void main(){
   if(sw>0.){ vec2 w=windOff(o.xz+p.xz*.35,uWind.xy,uWind.z); p.xz+=w*sw*.32; p.y-=dot(w,w)*sw*.03;
     p.xz+=vec2(sin(uTime*2.7+p.x*3.+p.y*2.+o.x),cos(uTime*2.3+p.z*3.+o.z))*sw*.035*uWind.z; }
   if(iMisc.z>0.){ p.x+=sin(uTime*55.+p.y*3.)*iMisc.z*.09*min(p.y,1.5); }
-  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a); vO=o; if(iEx.w>0.) vT=iEx.w>.998?900.:dot(o,uF)+o.y+iEx.w*12.75; /* profundidade do objeto inteiro (900 = objeto baixo) */
+  p+=o; vCol=vec4(aCol.rgb*iTint.rgb,aCol.a); vX=vec4(iMisc.w,iEx.x,iEx.z,iTint.a); vO=o; if(iEx.w>0.) vT=iEx.w>.998?900.:clamp(dot(o,uF)+o.y+iEx.w*12.75-uCut.w,-400.,400.); /* profundidade do objeto inteiro em relacao ao heroi (900 = objeto baixo): o mundo tem 2304 de lado, valor absoluto passava do 900 */
 #endif
   if((aLF.y&8u)!=0u) p+=(uR*aCard.x+uUp*aCard.y)/32.*sc;
   vN=n; vUV=aUV; vLF=aLF; vW=p; vL=aPos; gl_Position=uVP*vec4(p,1.);
@@ -70,7 +71,7 @@ void main(){
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
   float fd=vX.w; bool baixo=vT>800.; if(fd<.995 && by>fd) discard;
-  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y-uCut.w, y=vW.y-uCutY; bool ob=vT>-800.&&!baixo, fr=ob&&vT-uCut.w>1.1; /* arvore a frente some inteira; a de tras so perde o pedaco sobre o heroi */
+  if(uCut.z>0.){ float t=dot(vW,uF)+vW.y-uCut.w, y=vW.y-uCutY; bool ob=vT>-800.&&!baixo, fr=ob&&vT>1.1; /* arvore a frente some inteira; a de tras so perde o pedaco sobre o heroi */
     if(y>.35 && t>(fr?.2:1.1) && !(baixo && t>y*2.+.1)){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; float r=length(d); if(by>(ob&&!fr?smoothstep(.30,.50,r):smoothstep(.66,1.,r))) discard; } }
   if(uGhost>0. && by>uGhost) discard;
 #endif
