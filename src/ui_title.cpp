@@ -22,6 +22,7 @@ static const char* const GUIA[][2] = {
     { nullptr,"No Altar de Fusão, duas peças viram uma: os traços se somam, os iguais sobem de nível e a habilidade da outra arma passa para a tecla F." },
     { "Encomendas","Os moradores pedem peças sob medida nos murais. Quanto mais caprichada a peça entregue, mais eles pagam. Marque com T o que não quer entregar." },
     { "Mochila","Mochilas maiores se compram nas lojas ou se fazem na bancada: 60, 80 e até 100 vagas. Na Pedra de Reforja, dê um nome às suas peças." },
+    { "Arena","Fale com a Capitã Rosamund, na guilda de Lumieira. Cada rodada vencida engorda o prêmio e o portão abre entre elas. A cada cinco vem um campeão; a cada dez, uma revanche contra chefes que você já derrubou. Quem cai leva um terço." },
     { "Luta","Role no instante do golpe e a esquiva sai perfeita: o tempo pesa e o seu próximo acerto é crítico." },
     { nullptr,"Todo golpe tem aviso no corpo do monstro: ele recua, agacha ou ergue a arma antes de vir." },
     { "Montarias","Quase toda cidade vende a sua na loja. G monta e desmonta, Shift+G troca. Rolar, atacar ou entrar numa casa apeia, e um golpe forte derruba." },
