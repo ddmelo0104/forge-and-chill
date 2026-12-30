@@ -39,7 +39,7 @@ const vector<ParDef>& pares() {
         par(7, "Elian Cristal", "Alquimista da luz", false, { 0xe8c8b4,0xd0ccd8,0xffffff,0xe0b030,0x5a4a8a,0xe0d8e8,0xe0c060,0xc0a0ff }, CB_LISO, TJ_NOBRE, 0, 0, AC_TIARA),
         par(8, "Lenora Véu-Negro", "Guardiã das velas", true, { 0xf0d4c8,0x181218,0x4a3a50,0x8a6aa0,0x2a2030,0x5a2a40,0xa89878,0xa02040 }, CB_COQUE, TJ_GOTICO, 0, 0, AC_BRINCO | AC_PINTA | AC_TIARA),
         par(8, "Sor Catarina", "Cavaleira da vigília", true, { 0xd8a880,0x6a4a30,0xa87a4a,0x5a7aa0,0x4a3a6a,0xcabda4,0xc8b070,0x6a80d0 }, CB_CHANEL, TJ_ARMADURA, 0, 3, AC_CICATRIZ),
-        par(8, "Adrian Vesper", "Último conde de Vigília", false, { 0xecd0c4,0x282028,0x5a4a5a,0xb03040,0x2c2030,0x7a1828,0xc0a870,0xc02038 }, CB_BAIXO, TJ_GOTICO, 0, 5, AC_BRINCO),
+        par(8, "Adrian Sombreval", "Último conde de Vigília", false, { 0xecd0c4,0x282028,0x5a4a5a,0xb03040,0x2c2030,0x7a1828,0xc0a870,0xc02038 }, CB_BAIXO, TJ_GOTICO, 0, 5, AC_BRINCO),
         par(8, "Irmão Gael", "Exorcista", false, { 0xc89468,0x4a3424,0x8a6440,0x6a9a90,0x3c3840,0x6a5a4a,0xd0b878,0x80c0c0 }, CB_CURTO, TJ_CASACO, 1, 3, AC_CICATRIZ),
         par(9, "Hilde Rubra", "Mestra cervejeira", true, { 0xe4ac80,0x9a3418,0xd86a30,0x4a8a5a,0x6a2c2c,0xc8a878,0xd8a83c,0x50b060 }, CB_TRANCA, TJ_ANAO, 0, 1, AC_SARDAS | AC_BRINCO),
         par(9, "Thora Olho-d'Ouro", "Lapidadora", true, { 0x8a5434,0x281a18,0x6a4430,0xe0b030,0x2e4a5a,0xb89468,0xe0b040,0x40b0d8 }, CB_COROA, TJ_ANAO, 0, 2, AC_TIARA | AC_ARGOLA),
@@ -56,3 +56,4 @@ const vector<ParDef>& pares() {
     };
     return v;
 }
+#include "pares_falas.inl"
