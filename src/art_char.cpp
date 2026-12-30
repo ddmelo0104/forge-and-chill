@@ -1,9 +1,9 @@
 #include "chars.h"
 static void eyes(MB& m, const Look& l, float hr, float y, float z, float dx = .095f) { if (l.mask == 9) return; for (int s = -1; s <= 1; s += 2) { m.tex(0).mat(MC_SOFT).col(l.eye, l.eyeGlow).box({ s * dx * hr / .27f, y - .01f, z }, { .078f,.135f,.05f }); if (l.eyeGlow <= 0) m.col(0xffffff).box({ s * dx * hr / .27f + .016f, y + .03f, z + .02f }, { .028f,.04f,.02f }); } m.mat(MC_DEFAULT); }
 static void hairDo(MB& m, const Look& l, float r) {
-    if (l.hs == HR_NONE) return; m.bone(HB_HEAD).mat(MC_SOFT).tex(MT_FUR).col(l.hair); float R = r * 1.09f; Rng g(l.seed); bool hat = l.hat != HT_NONE && l.hat != HT_BAND && l.hat != HT_CIRCLET && l.hat != HT_CROWN;
+    if (l.hs == HR_NONE) return; m.bone(HB_HEAD).mat(MC_SOFT).tex(MT_FUR).col(l.hair); float R = r * 1.09f; Rng g(l.seed); bool hat = l.hat != HT_NONE && l.hat != HT_BAND && l.hat != HT_CIRCLET && l.hat != HT_CROWN; const bool fechado = l.hat == HT_GREATHELM || l.hat == HT_PLATE; if (fechado && l.hs != HR_LONG && l.hs != HR_PONY && l.hs != HR_BRAIDS) return; /* elmo fechado: so o cabelo comprido aparece */
     auto cap = [&](float front) { if (!hat) m.ell({ 0, .075f, -.055f }, { R, R * .94f, R * .97f }, 11, 7); else m.ell({ 0, -.02f, -.05f }, { R * .98f, R * .8f, R * .95f }, 10, 6); (void)front; };
-    if (l.hs != HR_MOHAWK) cap(0); // franja: mechas sobre a testa
+    if (l.hs != HR_MOHAWK && !fechado) cap(0); // franja: mechas sobre a testa
     if (!hat && l.hs != HR_MOHAWK) for (int i = 0; i < 5; i++) { float a = -.8f + i * .4f; m.crystal({ std::sin(a) * R * .85f, r * .80f, std::cos(a) * R * .55f }, { std::sin(a) * .7f, -.85f, std::cos(a) * .75f }, r * g.f(.42f, .62f), r * .22f, 5, .7f); }
     switch (l.hs) {
     case HR_MESSY: for (int i = 0; i < 11; i++) { float a = i * 2.4f, e = .25f + i * .1f; V3 d(std::cos(a) * std::cos(e), std::sin(e), std::sin(a) * std::cos(e) - .2f); if (!hat) m.crystal(d * R * .7f + V3(0, .05f, 0), d, r * .62f, r * .22f, 5, .8f); } break;
