@@ -156,6 +156,7 @@ void acabaDuelo(bool venceu, V3 onde) { E.fase = 3; E.relogio = 0; E.venceu = ve
 }
 // ---------- por fora ----------
 const EstradaInfo& estrada() { return I; }
+bool estradaOcupada() { return E.tipo != 0; }
 void estradaZera() { E = Cena(); I = EstradaInfo(); temAntes = false; rumo = V3(); }
 float estradaPreco(const Npc& n) { return n.id == ID_JOVINA ? (E.salva ? .62f : .88f) : 1.f; }
 bool estradaCalma(float x, float z) { return E.tipo && std::hypot(x - E.p.x, z - E.p.z) < (E.tipo == ES_DUELO ? 26.f : 17.f); }

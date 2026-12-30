@@ -3,7 +3,7 @@
 #include "world.h"
 struct Drop { string item; int a = 1, b = 1; float p = 1; };
 enum Tool : u8 { TL_ANY = 0, TL_AXE, TL_PICK, TL_HAND, TL_NONE }; // NONE = indestrutivel
-enum Inter : u8 { IN_NONE = 0, IN_CHEST, IN_SIGN, IN_WORKBENCH, IN_FURNACE, IN_ANVIL, IN_REFORGE, IN_FUSE, IN_COOK, IN_ALCHEMY, IN_JEWEL, IN_BED, IN_BOARD, IN_WAYSTONE, IN_STAIRS, IN_DOOR, IN_SHRINE, IN_PICK, IN_PLANTER, IN_FORGE, IN_PORTAL, IN_LEVER, IN_WELL, IN_BOSS, IN_SIT, IN_BOOK, IN_BELL, IN_HOUSE, IN_FOUNTAIN, IN_NEST, IN_TOTEM };
+enum Inter : u8 { IN_NONE = 0, IN_CHEST, IN_SIGN, IN_WORKBENCH, IN_FURNACE, IN_ANVIL, IN_REFORGE, IN_FUSE, IN_COOK, IN_ALCHEMY, IN_JEWEL, IN_BED, IN_BOARD, IN_WAYSTONE, IN_STAIRS, IN_DOOR, IN_SHRINE, IN_PICK, IN_PLANTER, IN_FORGE, IN_PORTAL, IN_LEVER, IN_WELL, IN_BOSS, IN_SIT, IN_BOOK, IN_BELL, IN_HOUSE, IN_FOUNTAIN, IN_NEST, IN_TOTEM, IN_MASM /* pedestal, runa, pacto e atril: masmorras.cpp */ };
 enum Flame : u8 { FL_NONE = 0, FL_TORCH, FL_FIRE, FL_BLUE, FL_SMOKE, FL_STEAM, FL_SPARK, FL_MAGIC, FL_LAVA, FL_FLIES, FL_GREEN };
 struct ObjDef {
     string key, name; vector<int> mesh; float s0 = 1, s1 = 1; bool rnd = false; // rnd = natural (giro/posicao/escala por hash)

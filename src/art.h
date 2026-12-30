@@ -6,6 +6,8 @@
 #include "tex.h"
 
 namespace art {
+    // entradas de masmorra e ruinas (art_ruina.cpp); k = regIx da regiao
+    MB portaMasm(int k, bool ossos); int portaPedras(); V3 portaPedra(int i); u32 pedraBrilho(int k); MB pedestalM(); MB runaM(); MB runaPedra(); MB pactoM(); MB atrilM(); MB ruinaArco(int k, bool inteiro); MB ruinaCabeca(int k); MB ruinaMao(int k); MB ruinaObelisco(int k); MB ruinaParede(int k, int v); MB ruinaTumba(int k, bool aberta); MB ruinaAltar(int k); MB ruinaColunata(int k, int v);
     // natureza
     enum TreeKind { T_AUTUMN, T_GOLD, T_GREEN, T_DARK, T_BIRCH, T_PINE, T_PINESNOW, T_WILLOW, T_DEAD, T_PALM, T_CHAR, T_CRYSTAL, T_GOTHIC, T_CHERRY, T_SHROOM, T_GIANT, T_ROOT };
     MB tree(TreeKind k, u32 seed); MB rockMesh(u32 seed, float size, Col c, Col top, float topAmt); MB bush(u32 seed, Col lo, Col hi, int berries, Col berry); MB cactus(u32 seed); MB crystalCluster(u32 seed, Col c, float size, int n, float glow = .55f); MB stump(u32 seed); MB fallenLog(u32 seed, bool moss);

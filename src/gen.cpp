@@ -110,6 +110,7 @@ struct Planta; struct Gen {
 #include "gen_wild.inl"
 #include "gen_cave.inl"
 #include "gen_inner.inl"
+#include "gen_masm.inl"
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w) {
     double t0 = nowSec(); w.seed = seed; w.towns.clear(); w.houses.clear(); w.pois.clear(); static const char* nm[4] = { "Superfície","Cavernas Rasas","Galerias Profundas","O Breu" }; for (int i = 0; i < 4; i++) { L[i]->init(N, N); L[i]->id = i; L[i]->kind = i ? LK_CAVE : LK_SURFACE; L[i]->depth = i; L[i]->name = nm[i]; L[i]->seed = seed + i; L[i]->ambient = i ? .05f - i * .01f : 1; }
     Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); st(3, .34f); g.towns(); st(4, .44f); g.wild(); st(5, .62f); g.caves(); st(6, 1.f);
