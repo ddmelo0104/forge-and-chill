@@ -18,10 +18,13 @@ Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3. Controles, dicas 
 
 - **Mundo:** 10 regiões, da Vila Brasa à Mata dos Gigantes, 11 cidades com uma capital no centro, três camadas de cavernas e um Abismo sem fim.
 - **Forja:** 64 metais, cada um com cor, brilho e traço próprios, dois por peça. Há reforja, joias, encomendas dos moradores e 53 lendários.
-- **Fusão:** duas peças viram uma, que junta os traços e as habilidades delas.
-- **Combate:** 16 tipos de arma com habilidade própria, esquiva perfeita, 130 criaturas, 16 chefes, alguns bem escondidos, e uma arena de rodadas sem fim.
+- **Fusão:** duas peças viram uma, que junta os traços e as habilidades delas. O nome da peça nova é você quem escolhe.
+- **Armas de chefe:** cada chefe solta um material próprio, que só na bigorna vira uma de suas armas únicas.
+- **Combate:** 26 tipos de arma com habilidade própria, esquiva perfeita, 130 criaturas, 16 chefes, alguns bem escondidos, e uma arena de rodadas sem fim.
+- **Masmorras:** entradas que se erguem do chão enquanto você anda, sempre diferentes e à altura do seu equipamento, com emboscadas, enigmas e um guardião. Outras, fixas, ficam entre as ruínas espalhadas pelo mapa.
+- **Cozinha livre:** junte de três a seis ingredientes quaisquer, e cada mistura sai com nome e efeitos próprios.
 - **Estrada:** 14 montarias e corridas em volta das cidades, caravanas para salvar, duelistas, menestrel, ferreira ambulante, dados e mapas do tesouro.
-- **Vida:** casa para construir, plantação, pesca, cozinha, moradores com rotina, romance e casamento, clima, festivais e noites de vaga-lumes.
+- **Vida:** casa para construir, plantação, pesca, moradores com rotina, romance e casamento, clima, festivais e noites de vaga-lumes.
 - **Menu livre:** F1 abre um menu com tudo liberado, de itens e viagens a clima e chefes, e guarda antes uma cópia da jornada.
 
 | | |
@@ -53,7 +56,7 @@ As [notas do projeto](NOTAS.md) explicam a arquitetura e os testes. Elas contam 
 
 ## Estado
 
-Versão 1.3, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
+Versão 1.4, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
 
 ## Créditos
 

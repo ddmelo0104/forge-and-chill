@@ -59,7 +59,7 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 ## Regras que nao podem quebrar
 - Salvamento por secoes: campo novo entra sempre no FIM da secao. Sao guardados por indice e so crescem no fim: `uniques`, `feitos()`, montarias, sinergias, blocos e chaos. Objeto, item e criatura sao casados pela chave.
 - `chefesTab()` nunca muda de tamanho nem de ordem: a posicao e o bit em `G.bosses`. A Rainha usa o bit 20, por fora.
-- `G.conta`: 0 esquivas, 1 encomendas, 2 arena, 3 batismos, 4 passos, 5 caravanas, 6 duelos, 7 tesouros, 8 enxames, 9 menu livre ja aberto.
+- `G.conta`: 0 esquivas, 1 encomendas, 2 arena, 3 batismos, 4 passos, 5 caravanas, 6 duelos, 7 tesouros, 8 enxames, 9 menu livre ja aberto, 10 ruinas ja postas, 11 despojos ja vistos, 12 e 13 melhor prato comido e feito, 14 masmorras vencidas, 15 masmorras que brotaram.
 - Recorte do heroi: `q.pad` (altura do objeto) vira a profundidade do objeto inteiro em relacao ao heroi no sombreador. Usar valor absoluto quebra, porque o mundo tem 2304 de lado.
 - Gente da estrada usa cidade -3 e ids 9002 a 9007; as celulas das cenas levam `CEL_ESTRADA`.
 - `ui::open`, `ui::openDialog` e `ui::close` chamam `flushPending`: item na mao, na bigorna ou na fusao volta para a mochila.
@@ -74,3 +74,14 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - `build.sh` para com "FALHOU" quando algum arquivo nao compila. `tools/pacote.sh` monta o zip de entrega.
 - Menu livre: poderes e viagens em `livre.cpp`, telas em `ui_livre.cpp`, ganchos por `livre::on` no resto do codigo. Os poderes nunca vao para o disco. A copia da jornada e `jornadaN_guardada.brs` (save.cpp); apagar a jornada ou comecar outra no lugar apaga a copia.
 - `P.pet` vai de 0 a 4; ate a 1.2 guardava o numero da criatura, e `setupAfterLoad` converte.
+
+## Masmorras, ruinas e cozinha livre (1.4)
+- `Masm` (gen.h) e a ficha de uma masmorra; a lista fica em `G.W.masm` e vai no fim da secao do mundo. Ids: fixas de 50000, as que brotam de 60000 (`ehMasm`). Tipos, plantas, condicoes, salas e `TEnt` sao gravados por numero e so crescem no fim.
+- `gen_masm.inl` monta a camada (7 plantas, 8 tipos, 16 salas). `limpa()` garante o caminho: acha a rota com menos moveis no meio e tira esses moveis. `masmorras.cpp` cuida do que acontece dentro e das entradas que se montam.
+- Forca escondida: `forcaAgora()` transforma arma, armadura e pericia num nivel de criatura; efeito passageiro nao conta. `G.forca` sobe na hora e desce devagar. Nunca aparece para o jogador, so no menu livre.
+- `gen_ruina.inl` espalha ruinas e masmorras fixas numa grade tremida, longe do que ja existe. Jornadas de antes da 1.4 recebem tudo ao abrir, so onde o jogador ainda nao passou (`masmConfere`).
+- Guardioes usam `Mob::livro` para escolher os golpes (`guarda1` a `guarda8`, em boss.cpp); "@" chama gente da propria masmorra.
+- Roteiros uteis: `masm reg tipo planta grau nivel condicoes semente`, `surge`, `masmorras n` (gera e confere), `enigma`, `passeia n`, `ruinas`, `mapapng arquivo passo`, `abre n`, `forca`.
+
+## Ideias para depois
+- Magia com base nos minerios: cada metal ja tem elemento e traco, entao o feitico pode nascer deles.

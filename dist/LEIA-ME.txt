@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.3
+﻿FORGE & CHILL 1.4
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -92,6 +92,7 @@ ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
   - Dormir na sua cama passa a noite. Uma casa aconchegante dá bônus.
   - Barranco alto no caminho? Continue andando contra ele e o herói escala.
   - Parede rachada em masmorra pede picareta.
+  - Nas salas de runas, as velas contam a ordem.
   - Depois do fim, a escada continua descendo.
 
 COISAS PARA FAZER ENTRE UMA MINA E OUTRA
@@ -111,7 +112,18 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
 
-NOVIDADES DA 1.3  (todas as jornadas continuam valendo)
+NOVIDADES DA 1.4  (todas as jornadas continuam valendo)
+  - Masmorras que se montam na sua frente enquanto você anda. Nunca são iguais,
+    e a dificuldade acompanha o que você usa. Somem depois de um dia.
+  - Ruínas e masmorras fixas por todo o mapa. Em jornadas antigas, elas nascem
+    onde você ainda não passou.
+  - Cozinha livre: de três a seis ingredientes quaisquer viram um prato novo.
+  - Dez tipos novos de arma, 26 ao todo.
+  - Armas de chefe, feitas só com o material que cada chefe solta.
+  - Peças fundidas com nome de lenda, que você escolhe.
+  - Menu livre (F1) com abas de Cozinha e de Masmorras.
+
+NOVIDADES DA 1.3
   - Menu livre (F1), com tudo liberado para testar.
   - Cada ovo agora choca o companheiro certo. Antes, saía sempre a mariposa.
 
