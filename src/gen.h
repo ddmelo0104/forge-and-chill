@@ -26,7 +26,7 @@ inline bool subTown(int t) { return t == TW_KARAK; } // a unica cidade debaixo d
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w);
 void genInterior(Layer& l, const string& role, int style, u32 seed);
 void genDungeon(Layer& l, int k, u32 seed); // k: 0..7 covis regionais, 8 castelo oco, 9.. secretos
-void genMasm(Layer& l, const Masm& q); int masmTam(const Masm& q); string nomeMasm(int tipo, int reg, u32 seed); Masm novaMasm(u32 seed, int reg, int grau, int nivel); vector<string> mmBando(int tipo, int reg, u32 seed);
+void genRuinas(Layer& l, WorldInfo& w, u32 seed, bool antiga, V3 longe); void genMasm(Layer& l, const Masm& q); int masmTam(const Masm& q); string nomeMasm(int tipo, int reg, u32 seed); Masm novaMasm(u32 seed, int reg, int grau, int nivel); vector<string> mmBando(int tipo, int reg, u32 seed);
 void genAbyss(Layer& l, int floor, u32 seed); void genArena(Layer& l, u32 seed);
 int regionTier(int reg, int depth); // nivel de minerio medio
 int regionLevel(int reg, int depth); // nivel dos monstros
