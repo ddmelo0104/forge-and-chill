@@ -41,7 +41,7 @@ struct Player {
 };
 enum Screen { SC_NONE = 0, SC_INV, SC_CRAFT, SC_CHEST, SC_FURNACE, SC_ANVIL, SC_REFORGE, SC_FUSE, SC_JEWEL, SC_SHOP, SC_DIALOG, SC_BOARD, SC_MAP, SC_JOURNAL, SC_PAUSE, SC_OPTIONS, SC_FORGE, SC_WAY, SC_DEATH, SC_READ, SC_BED, SC_NEW, SC_SAVES, SC_ENDING };
 enum Weather { WX_CLEAR = 0, WX_CLOUDY, WX_RAIN, WX_STORM, WX_SNOW, WX_BLIZZARD, WX_FOG, WX_ASH, WX_SAND, WX_PETALS, WX_STARS, WX_COUNT };
-enum Event { EV_NONE = 0, EV_BLOOD, EV_METEOR, EV_FOG, EV_FEST, EV_RAID };
+enum Event { EV_NONE = 0, EV_BLOOD, EV_METEOR, EV_FOG, EV_FEST, EV_RAID, EV_VAGA };
 struct Settings { int diff = 1; float music = .55f, sfx = .8f, amb = .6f; int zoom = 0, quality = 2; bool full = false, shake = true, vsync = true, numbers = true, hints = true; int uiScale = 0; float bright = .5f; };
 int camBase(), camMin(), camMax(); // pixel da cena no zoom normal e limites do deslocamento de zoom
 struct NpcSave { int id = 0, love = 0, talked = -1, gifted = -1, met = 0, perk = 0; };
@@ -56,6 +56,8 @@ struct Game {
 };
 extern Game G; extern Player P;
 struct Feito { int cap; const char* nome, * oque, * um; /* um: a frase quando a meta e 1 */ int meta[3]; int (*val)(); const char* fig; const char* pk[3]; int pn[3]; }; const vector<Feito>& feitos(); int feitoDegraus(int i); int feitoNivel(int i); int feitoPego(int i); int feitoMoedas(int i, int k); int feitosProntos(); bool feitoPega(int i); void feitosTick(float dt); int renome(); int renomeMeta(int n); int renomeNivel(); const char* renomeNome(int n); string falaRenome(); string ondeLendario(int u); // feitos.cpp
+// ---------- noite dos vaga-lumes (vagalume.cpp) ----------
+void vagaZera(); void vagaTick(float dt); void vagaDesenha(); bool vagaOnde(V3& p);
 // ---------- caca ao tesouro (tesouro.cpp) ----------
 bool tesouroAbre(); string tesouroPista(const Mapa& m); bool tesouroCavando(); float tesouroTempo(); int tesouroPerto(); void tesouroCava(); void tesouroTick(float dt); void tesouroPa(const M4& mao); void tesouroDesenha(); void tesouroZera();
 // ---------- encontros de estrada (estrada.cpp) ----------

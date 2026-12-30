@@ -27,6 +27,7 @@ static const char* const GUIA[][2] = {
     { nullptr,"Todo golpe tem aviso no corpo do monstro: ele recua, agacha ou ergue a arma antes de vir." },
     { "Feitos","O diário (J) guarda metas em até três degraus. Ao cumprir uma, pegue lá o prêmio: cada um soma renome, e cada título de renome melhora os preços em toda parte. Alguns títulos trazem um troféu para a casa." },
     { "Chefes secretos","Alguns chefes só aparecem para quem os chama. A descrição de cada oferenda conta onde usá-la, e as tavernas vendem boatos melhores do que a cerveja." },
+    { "Noite dos vaga-lumes","Em algumas noites o mundo inteiro pisca. Um enxame aparece por perto: chegue nele e ele voa até o próximo pouso. São sete, e o último mostra o que ele guardava." },
     { "Mapas do tesouro","Use o mapa e um X aparece no seu mundo. Vá até a bandeirinha vermelha e aperte E para cavar. O diário guarda a pista, e os antigos donos às vezes acordam com o barulho." },
     { "Gente da estrada","Nas estradas há de tudo: caravanas para salvar ou seguir, ferreira com bigorna de rodas, menestrel, duelistas, dados e até pedágio. O minimapa mostra quem está por perto." },
     { "Montarias","Quase toda cidade vende a sua na loja. G monta e desmonta, Shift+G troca. Rolar, atacar ou entrar numa casa apeia, e um golpe forte derruba." },
