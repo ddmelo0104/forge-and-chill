@@ -21,7 +21,7 @@ struct TileEnt { // objeto com estado (bau, placa, casa, canteiro...)
 
 struct Layer {
     int id = 0, w = 0, h = 0, depth = 0; LayerKind kind = LK_SURFACE; string name; u8 region = 0; int level = 1; u32 seed = 0;
-    vector<u8> gnd, lvl, blk, data, flag; vector<u16> obj; std::unordered_map<u32, TileEnt> ents; std::unordered_map<u32, float> dmg; // dano parcial em blocos/objetos
+    vector<u8> gnd, lvl, blk, data, flag; vector<u16> obj; std::unordered_map<u32, TileEnt> ents; std::unordered_map<u32, float> dmg; std::set<u32> finos; /* pecas de corpo mais fino: abreCantos */ // dano parcial em blocos/objetos
     V3 spawn; int exitLayer = -1; V3 exitPos; float ambient = 0; int music = 0; bool persistent = true;
     void init(int W, int H) { w = W; h = H; size_t n = (size_t)W * H; gnd.assign(n, 0); lvl.assign(n, 1); blk.assign(n, 0); data.assign(n, 0); flag.assign(n, 0); obj.assign(n, 0); sw = (W + 127) / 128; sh = (H + 127) / 128; sdirty.assign((size_t)sw * sh, 1); cw = (W + CH - 1) / CH; chh = (H + CH - 1) / CH; mesh.clear(); mesh.resize((size_t)cw * chh); dirty.assign((size_t)cw * chh, 1); }
     bool in(int x, int z) const { return x >= 0 && z >= 0 && x < w && z < h; }

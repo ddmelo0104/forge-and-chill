@@ -12,7 +12,7 @@ void abre() { // na primeira vez guarda uma copia da jornada como ela estava
 }
 // ---------- poderes ----------
 bool pousa() { // sai do modo que atravessa paredes: precisa de chao livre por perto
-    Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); P.pvel = P.push = V3(); if (freeSpot(l, x, z) || (isWater(l.g(x, z)) && !l.b(x, z) && !l.o(x, z))) { if (solidAt(l, P.p.x, P.p.z, groundY(l, x, z), .34f)) P.p = V3(x + .5f, P.p.y, z + .5f); on.fantasma = false; return true; }
+    Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); P.pvel = P.push = V3(); if (freeSpot(l, x, z) || (isWater(l.g(x, z)) && !l.b(x, z) && !l.o(x, z))) { if (solidAt(l, P.p.x, P.p.z, groundY(l, x, z), .30f)) { V3 o = P.p; if (cabeEm(l, o, .30f)) P.p = V3(o.x, P.p.y, o.z); } on.fantasma = false; return true; }
     Rng r(grng.next()); V3 q; for (float R : { 1.5f, 3.f, 6.f, 12.f, 25.f, 50.f, 90.f }) if (nearFree(l, P.p, 0, R, r, q)) { P.p = V3(q.x, P.p.y, q.z); on.fantasma = false; return true; } return false;
 }
 void liga(bool& v, const char* nome) {

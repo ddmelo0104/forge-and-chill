@@ -37,7 +37,7 @@ namespace gfx {
     extern float time; extern V3 R, F, UP; extern float yaw; extern V3 camTarget; extern float dofAmount;
 
     bool init(); void setWindow(int w, int h, int pixel);
-    int addMesh(const vector<Vtx>& v, bool shadow = true); const MeshInfo& info(int id); int meshCount(); int dynMesh(int id, const vector<Vtx>& v, int cap); // modelo que muda de forma sem crescer a memoria: id -1 reserva cap vertices
+    int addMesh(const vector<Vtx>& v, bool shadow = true); const MeshInfo& info(int id); const Vtx* malha(int id, u32& n); int meshCount(); int dynMesh(int id, const vector<Vtx>& v, int cap); // modelo que muda de forma sem crescer a memoria: id -1 reserva cap vertices
     void setMaterialTex(int size, int layers, const vector<u8>& rgba);   // detalhes p/ props
     void setTileTex(int w, int h, int layers, const vector<u8>& rgba);   // chao/paredes
     void setCardTex(int size, const vector<u8>& rgba);                   // folhas/gramas
