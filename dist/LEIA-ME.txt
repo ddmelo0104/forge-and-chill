@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.5
+﻿FORGE & CHILL 1.5.1
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -112,6 +112,14 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
   - Mudar de cara, cabelo ou roupa: Esc > Mudar a aparência.
+
+NOVIDADES DA 1.5.1  (todas as jornadas continuam valendo)
+  - Colisões refeitas: cada objeto agora barra no formato do próprio desenho.
+    Ruínas, arcos, portões, coretos, troncos caídos e árvores gigantes não
+    deixam mais passar por dentro, nem andando, nem rolando, nem montado.
+  - Portas fechadas e portões trancados agora fecham de verdade.
+  - Moradores, caravanas, criaturas grandes e chefes também seguram o herói.
+    Se um morador estiver no caminho, insista um instante que ele dá passagem.
 
 NOVIDADES DA 1.5  (todas as jornadas continuam valendo)
   - Criação de personagem refeita. O herói fica numa oficina, em tamanho grande:

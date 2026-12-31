@@ -60,7 +60,7 @@ As [notas do projeto](NOTAS.md) explicam a arquitetura e os testes. Elas contam 
 
 ## Estado
 
-Versão 1.5, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
+Versão 1.5.1, testada no Linux e no Wine. Ainda não rodou num Windows com placa de vídeo de verdade nem com um controle de videogame físico.
 
 ## Créditos
 

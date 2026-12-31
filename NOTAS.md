@@ -93,5 +93,12 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.
 - Roteiros uteis: `criar`, `espelho`, `look campo valor`, `abac n`, `atua n`, `prova tipo`, `gira angulo`, `fere n`, `semente`. Galerias da bancada: `perto0` a `perto2`, `seguraN`, `golpeN`, `andaN`, `gestoN`, `rola0`.
 
+## Colisoes (1.5.1)
+- O que barra sai do desenho: `corpos.cpp` tira a mancha da malha entre 0,20 e 1,10 de altura (folha nao conta) e guarda a distancia ate a borda. `ObjDef::r` so decide se barra (r > 0, `solid` ou `firme`) e serve ao gerador: nao mexer, as masmorras mudariam.
+- `phys.cpp`: `moveBody` empurra para fora pela normal. Quem ja esta dentro so pode sair (nunca afundar mais). `desencosta` roda todo quadro; `tiraDeDentro` desliza quem ficou no miolo.
+- Morador, bicho grande, chefe e encontro de estrada seguram o heroi (`juntaVivos`). Insistir 0,7 s contra um morador abre passagem por 1,6 s. Investida atravessa criatura.
+- `abreCantos`: ao entrar numa masmorra confere os caminhos com a regra antiga e deixa mais finas (`Layer::finos`) so as pecas que fechariam um.
+- Roteiros: `empurra parte de` (todo objeto, 24 lados, 5 modos), `folga` e `folgas a b` (o que deixou de ser alcancado), `ronda quadros semente modo` (heroi de verdade; modo 1 montado, 2 fica no lugar), `corta chave`.
+
 ## Ideias para depois
 - Magia com base nos minerios: cada metal ja tem elemento e traco, entao o feitico pode nascer deles.
