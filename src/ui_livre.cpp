@@ -4,13 +4,14 @@
 #include "cozinha.h"
 #include "gen.h"
 #include "objs.h"
+#include "frentes.h"
 void newDay();
 namespace ui {
 static int aba = 0; static float rol[14] = {}; static string busca[14], certeza; static float certezaT = 0;
 static float cx, cy, cw, ch, y0; static bool dentro, ck, rk; // area do conteudo e linha em que se desenha
 static int gN = 1, gI = 0; static float gH = 22;
-static const int NABA = 13; static const char* ABAS[NABA] = { "Poderes","Herói","Itens","Forjar","Cozinha","Viajar","Mundo","Masmorras","Criaturas","Montarias","Pessoas","Progresso","Jornada" };
-static const int FIG[NABA] = { SP_STAR,SP_HEART,SP_BAG,SP_HAMMER,SP_HERB,SP_WAY,SP_SUN,SP_DOWN,SP_SKULL,SP_PAW,SP_HAND,SP_CROWN,SP_BOOK };
+static const int NABA = 14; static const char* ABAS[NABA] = { "Poderes","Herói","Itens","Forjar","Cozinha","Viajar","Mundo","Masmorras","Criaturas","Montarias","Pessoas","Progresso","Jornada","Novidades" };
+static const int FIG[NABA] = { SP_STAR,SP_HEART,SP_BAG,SP_HAMMER,SP_HERB,SP_WAY,SP_SUN,SP_DOWN,SP_SKULL,SP_PAW,SP_HAND,SP_CROWN,SP_BOOK,SP_EXCL };
 void livreAba(int a) { aba = clampT(a, 0, NABA - 1); }
 // ---------- montagem da pagina ----------
 static void comeca(float topo = 0) { // topo: faixa fixa, fora da rolagem
@@ -171,10 +172,14 @@ static void abaMasmorras() {
     int fx = 0, vi = 0, li = 0, pas = 0; const Masm* pt = nullptr; float bd = 1e9f; for (auto& q : G.W.masm) { if (!q.fixa) { pas++; continue; } fx++; vi += q.vista; li += q.limpa; const float d = std::hypot(q.x - P.p.x, q.z - P.p.z); if (!q.limpa && d > 14 && d < bd) { bd = d; pt = &q; } } titulo("Masmorras do mundo", fmt("%d fixas, %d de passagem, %d vencidas", fx, pas, G.conta[14])); grade(3, 24);
     if (bt("Ir a uma fixa", "A mais próxima que ainda não foi vencida.", pt != nullptr)) { const string nm = pt->nome; const int c = pt->layer; const V3 p(pt->x + .5f, 0, pt->z + 2.6f); acaba(cy); livre::vai(c, p, nm); return; } if (bt("Mostrar no mapa", "Marca todas as fixas no mapa da superfície.", vi < fx)) { for (auto& q : G.W.masm) q.vista = true; toast("Todas as masmorras fixas estão no mapa"); } if (bt("Refazer as vencidas", "Elas se montam de novo, de outro jeito.", li > 0)) { for (auto& q : G.W.masm) if (q.fixa && q.limpa) q.morre = 0; toast("As masmorras vencidas se refazem"); } quebra(); poder(livre::on.surge, "Surgir sem parar", "", "Uma entrada nova a cada poucos passos no ermo.");
 }
+// ---------- novidades da 2.0: cada frente poe aqui o que quer deixar a mao ----------
+static void abaNovidades() {
+    comeca(); auto& v = acoesLivres(); const char* g = ""; for (size_t i = 0; i < v.size(); i++) { if (string(v[i].grupo) != g) { g = v[i].grupo; titulo(g); grade(3, 22); } if (bt(v[i].nome, v[i].dica)) { auto f = v[i].f; snd::ui("tick"); f(); return; } } quebra(); if (v.empty()) nota("Nada por aqui ainda.");
+}
 // ---------- janela ----------
 void menuLivre() {
     float W = clampf(VW - 36, 604, 780), H = clampf(VH - 44, 306, 430), x, y; frameWin(W, H, x, y, "Menu livre"); certezaT -= .016f; if (closeX(x + W - 4, y + 4)) { close(); return; } const float px = x + 118, pw = W - 128, py = y + 16, ph = H - 26; const float st = std::floor((H - 24) / NABA);
     for (int i = 0; i < NABA; i++) if (button(x + 10, y + 16 + i * st, 102, st - 3, ABAS[i], true, FIG[i], F_BODY, aba == i)) { aba = i; certeza.clear(); snd::ui("page", .5f); } panel(px, py, pw, ph, P_INSET); cx = px + 10; cy = py + 8; cw = pw - 30; ch = ph - 14; const float base = cy + ch;
-    static void (*const T[NABA])() = { abaPoderes, abaHeroi, abaItens, abaForjar, abaCozinha, abaViajar, abaMundo, abaMasmorras, abaCriaturas, abaMontarias, abaPessoas, abaProgresso, abaJornada }; const int a = aba; gN = 1; gI = 0; T[a](); if (G.scr != SC_LIVRE || G.state != GS_PLAY || G.transF) { unclip(); return; } acaba(base);
+    static void (*const T[NABA])() = { abaPoderes, abaHeroi, abaItens, abaForjar, abaCozinha, abaViajar, abaMundo, abaMasmorras, abaCriaturas, abaMontarias, abaPessoas, abaProgresso, abaJornada, abaNovidades }; const int a = aba; gN = 1; gI = 0; T[a](); if (G.scr != SC_LIVRE || G.state != GS_PLAY || G.transF) { unclip(); return; } acaba(base);
 }
 }

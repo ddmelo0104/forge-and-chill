@@ -1,4 +1,5 @@
 #include "data.h"
+#include "frentes.h"
 vector<MonDef> mons; static std::unordered_map<string, int> monIx;
 int monId(const string& k) { auto i = monIx.find(k); if (i == monIx.end()) { logf("criatura desconhecida: %s", k.c_str()); return 0; } return i->second; }
 static MonDef& M(const char* key, const char* name, int ai, float hp, float dmg, float spd, float size, int lvl, u32 fl, vector<u8> regs, vector<Drop> dr) { monIx[key] = (int)mons.size(); mons.emplace_back(); MonDef& d = mons.back(); d.key = key; d.name = name; d.ai = (u8)ai; d.hp = hp; d.dmg = dmg; d.spd = spd; d.size = size; d.lvl = lvl; d.fl = fl; d.regs = regs; d.drops = dr; d.r = .32f * size; d.gold = 2 + (int)(hp * .08f); d.look.seed = (u32)mons.size() * 17; return d; }
@@ -20,6 +21,7 @@ static void estatuetas() {
         V3 mn(99, 99, 99), mx(-99, -99, -99); for (auto& q : f.v) { mn = V3(std::min(mn.x, q.x), std::min(mn.y, q.y), std::min(mn.z, q.z)); mx = V3(std::max(mx.x, q.x), std::max(mx.y, q.y), std::max(mx.z, q.z)); } const float s = std::min(.98f / std::max(.1f, mx.y - mn.y), 1.02f / std::max(.1f, std::max(mx.x - mn.x, mx.z - mn.z))); const V3 c((mn.x + mx.x) * .5f, mn.y, (mn.z + mx.z) * .5f);
         MB r; r.tex(MT_PLANK).col(0x4a3022).box({ 0,.05f,0 }, { .74f,.10f,.66f }).col(0x5c3c2a).box({ 0,.14f,0 }, { .62f,.10f,.54f }); r.mat(MC_METAL).tex(MT_METAL).col(0xc49a4c).box({ 0,.135f,.275f }, { .30f,.065f,.02f }); for (auto q : f.v) { q.x = (q.x - c.x) * s; q.y = (q.y - c.y) * s + .19f; q.z = (q.z - c.z) * s; r.v.push_back(q); }
         const string nome = "Estatueta: " + d.name; objs[ob].mesh = { gfx::addMesh(r.v) }; objs[ob].name = nome; items[itemId("obj:estatua_" + d.key)].name = nome; } }
+MonDef& novoMon(const char* k, const char* n, int ai, float hp, float dmg, float spd, float size, int lvl, u32 fl, const vector<u8>& regs, const vector<Drop>& dr) { return M(k, n, ai, hp, dmg, spd, size, lvl, fl, regs, dr); } MonDef& visualMon(MonDef& d, int rig, int var, u32 a, u32 b, u32 c, u32 e, float gl) { return L(d, rig, var, a, b, c, e, gl); } MonDef& visualGente(MonDef& d, std::function<void(Look&)> f, int arma, u32 wc, u32 wh, u32 w2) { return H(d, f, arma, wc, wh, w2); } MonDef& jeitoMon(MonDef& d, int elem, int proj, float al, float at, const char* lore, float w) { return X(d, elem, proj, al, at, lore, w); }
 void initMons() {
     if (!mons.empty()) return; mons.emplace_back(); const u32 S = MF_SURF, C = MF_CAVE, N = MF_NIGHT, U = MF_UNDEAD;
     // ----- Vale das Brasas

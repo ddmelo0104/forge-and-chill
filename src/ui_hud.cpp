@@ -1,6 +1,7 @@
 // Painel de jogo: vida, barra rapida, minimapa, mapa-mundi, avisos, chefes
 #include "uikit.h"
 #include "cozinha.h"
+#include "frentes.h"
 namespace ui {
 static const int buffSpr[BF_COUNT] = { 0, SP_FIST, SP_BOOT, SP_ROCK, SP_HEART, SP_CLOVER, SP_PICK, SP_EYE, SP_ORB, SP_MEAT, SP_FLAME, SP_DROP, SP_SWORD, SP_HOUSE, SP_HALO, SP_POISON, SP_FLAME, SP_SNOW, SP_SNAIL };
 static const int wxSpr[WX_COUNT] = { SP_SUN, SP_CLOUD, SP_RAIN, SP_STORM, SP_SNOW, SP_SNOW, SP_FOG, SP_CLOUD, SP_FOG, SP_HERB, SP_STAR };
@@ -84,6 +85,7 @@ void drawHud() {
     // pesca
     if (P.fish == 4) { Item& r = held(); int tier = r.type ? equipTier(r) : 1; float zs = clampf(.24f + tier * .012f + P.skill[SK_PESCA] * .008f, 0, .5f); V2 q = gfx::toScreen(P.p + V3(0, 1.2f, 0)); float x = q.x / S + 40, y = q.y / S - 60, H = 120; x = std::min(x, VW - 60); y = clampf(y, 10, VH - 180); panel(x - 8, y - 8, 44, H + 16, P_IRON); gradV(x, y, 16, H, hex(0x3a86a8), hex(0x1a3a5c)); bool in = P.fishPos > P.zone - .02f && P.fishPos < P.zone + zs + .02f; float zy = y + H - (P.zone + zs) * H; rect(x + 1, zy, 14, zs * H, in ? hex(0x90f080, 200) : hex(0xe0e080, 130)); frameRect(x + 1, zy, 14, zs * H, hex(0xf0ffd0)); icon(mk(P.fishItem), x - 4, y + H - P.fishPos * H - 12, 24); rect(x + 21, y, 7, H, hex(0x140d11)); float ph = H * clampf(P.prog); gradV(x + 22, y + H - ph, 5, ph, hex(0xa0f080), hex(0x50a040)); text(x + 14, y + H + 10, "Segure para subir", cT, F_BODY, 1); } else if (P.fish == 3) { V2 q = gfx::toScreen(P.p + V3(0, 1.9f, 0)); sprite(SP_EXCL, q.x / S - 11, q.y / S - 26, hex(0xffe040), 2); }
     if (P.act == 9 && P.an.sit > 0) text(VW / 2, hy - 40, "Descansando", withA(cT, 160), F_BODY, 1); tutorial(); setaDoObjetivo();
+    frentes::painel();
     // queda
     if (P.dead >= 0) { float a = clampf(P.dead * 1.2f); rect(0, 0, VW, VH, Col(12, 2, 6, (int)(a * 130))); text(VW / 2, VH * .38f, "Você caiu", withA(hex(0xff8068), (int)(a * 255)), F_TITLE, 1); static const char* t[] = { "O breu recua. Você também.","Até as brasas descansam antes de reacender.","Alguém vai carregar você para casa.","A pedra esquece. Você não." }; if (G.banner == "Você caiu") text(VW / 2, VH * .38f + 44, G.bannerSub, withA(hex(0xffc8a8), (int)(clampf(P.dead * 2 - .4f) * 255)), F_BODY, 1); text(VW / 2, VH * .38f + 62, t[(G.stats[9] + G.day) % 4], withA(cT, (int)(clampf(P.dead - .7f) * 255)), F_BODY, 1); }
 }

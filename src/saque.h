@@ -1,0 +1,13 @@
+// Saque: por onde todo mundo poe bau, sorteia premio e mostra achado. Implementado em saque.cpp (frente "saque").
+#pragma once
+#include "item.h"
+#include "world.h"
+namespace saque {
+enum Bau : u8 { MADEIRA = 0, FERRO, PRATA, OURO, OSSO, RAIZ, GELO, BRASA, RUNICO, MALDITO, REAL, BAUS };                       // aparencia e personalidade do bau; do mais pobre (MADEIRA) ao mais rico (REAL)
+enum Fecho : u8 { LIVRE = 0, CADEADO /* chave de ferro ou gazua */, RUNAS /* enigma curto na tampa */, SANGUE /* cobra vida */, GUARDA /* so abre com os vigias derrotados */, FECHOS };
+enum Fonte : u8 { FT_BAU = 0, FT_MASMORRA, FT_GUARDIAO, FT_MINA, FT_CRIATURA, FT_ELITE, FT_CHEFE, FT_ESTRADA, FT_LUGAR, FONTES };
+bool poe(Layer& l, int x, int z, int bau, int nivel, int reg, int fecho = LIVRE, u32 semente = 0);                            // poe um bau na celula (serve no gerador e com o jogo correndo). nivel = nivel das criaturas dali (1 a 60). false: nao coube
+vector<Item> rola(int fonte, int bau, int nivel, int reg, Rng& r);                                                              // so sorteia
+void mostra(const string& titulo, const vector<Item>& achado, int moedas, V3 onde);                                            // achado que nao e bau (esconderijo, mochila velha, oferenda): mostra na tela e entrega; o que nao couber cai em "onde"
+void escolha(const string& titulo, const vector<Item>& opcoes, V3 onde);                                                       // leve UM destes: entrega o escolhido. Nunca se perde: fechar a tela sem escolher deixa a escolha esperando em "onde"
+}

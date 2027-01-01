@@ -1,4 +1,5 @@
 #include "gen.h"
+#include "frentes.h"
 #include <thread>
 #include <unordered_set>
 #include <queue>
@@ -123,7 +124,7 @@ struct Planta; struct Gen {
 #include "gen_ruina.inl"
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w) {
     double t0 = nowSec(); w.seed = seed; w.towns.clear(); w.houses.clear(); w.pois.clear(); w.masm.clear(); static const char* nm[4] = { "Superfície","Cavernas Rasas","Galerias Profundas","O Breu" }; for (int i = 0; i < 4; i++) { L[i]->init(N, N); L[i]->id = i; L[i]->kind = i ? LK_CAVE : LK_SURFACE; L[i]->depth = i; L[i]->name = nm[i]; L[i]->seed = seed + i; L[i]->ambient = i ? .05f - i * .01f : 1; }
-    Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); g.ilhas(); st(3, .34f); g.towns(); g.ligaIlhas(); st(4, .44f); g.wild(); genRuinas(*L[0], w, seed + 4141, false, V3()); st(5, .62f); g.caves(); st(6, 1.f);
+    Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); g.ilhas(); st(3, .34f); g.towns(); g.ligaIlhas(); st(4, .44f); frentes::gera(g, 0); g.wild(); frentes::gera(g, 1); genRuinas(*L[0], w, seed + 4141, false, V3()); st(5, .62f); g.caves(); frentes::gera(g, 2); st(6, 1.f);
 }
 // ---------- mapa de conferencia ----------
 #include "raylib.h"

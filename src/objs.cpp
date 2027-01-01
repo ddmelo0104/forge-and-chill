@@ -1,6 +1,7 @@
 #include "objs.h"
 #include "art.h"
 #include "data.h"
+#include "frentes.h"
 namespace art { MB oreVein(u32 seed, const Metal& k, bool boulder); MB crop(int kind, int stage); }
 vector<ObjDef> objs; static std::unordered_map<string, int> objIx;
 int objId(const string& k) { auto it = objIx.find(k); if (it == objIx.end()) { logf("objeto desconhecido: %s", k.c_str()); return 0; } return it->second; }
@@ -26,6 +27,7 @@ static ObjDef& lit(ObjDef& o, V3 c, float r, V3 off, int fl) { o.lc = c; o.lr = 
 static ObjDef& use(ObjDef& o, int in) { o.inter = (u8)in; return o; }
 static ObjDef& stoneS(ObjDef& o) { o.snd = "stone"; return o; }
 static ObjDef& furn(ObjDef& o, int c) { o.place = true; o.comfort = c; if (o.drops.empty()) o.drops = { { "obj:" + o.key, 1, 1, 1 } }; o.xp = 0; return o; }
+ObjDef& novoObj(const string& k, const string& n, const vector<MB>& malhas, int hp, int fer, const vector<Drop>& dr) { ObjDef& o = add(k, n); for (auto& m : malhas) o.mesh.push_back(up(m)); o.hp = hp; o.tool = (u8)fer; o.drops = dr; return o; }
 void initObjs() {
     if (!objs.empty()) return; const V3 WARM(1.25f, .72f, .32f), COLD(.35f, .62f, 1.3f), VIO(.75f, .45f, 1.25f), GRN(.55f, 1.1f, .45f);
     // arvores

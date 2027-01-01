@@ -42,7 +42,7 @@ struct Player {
     // pesca
     int fish = 0; V3 bob; float fishT = 0, fishPos = .5f, fishV = 0, fishGoal = .5f, zone = .2f, zoneV = 0, prog = .3f; int fishItem = 0;
 };
-enum Screen { SC_NONE = 0, SC_INV, SC_CRAFT, SC_CHEST, SC_FURNACE, SC_ANVIL, SC_REFORGE, SC_FUSE, SC_JEWEL, SC_SHOP, SC_DIALOG, SC_BOARD, SC_MAP, SC_JOURNAL, SC_PAUSE, SC_OPTIONS, SC_FORGE, SC_WAY, SC_DEATH, SC_READ, SC_BED, SC_NEW, SC_SAVES, SC_ENDING, SC_LIVRE };
+enum Screen { SC_NONE = 0, SC_INV, SC_CRAFT, SC_CHEST, SC_FURNACE, SC_ANVIL, SC_REFORGE, SC_FUSE, SC_JEWEL, SC_SHOP, SC_DIALOG, SC_BOARD, SC_MAP, SC_JOURNAL, SC_PAUSE, SC_OPTIONS, SC_FORGE, SC_WAY, SC_DEATH, SC_READ, SC_BED, SC_NEW, SC_SAVES, SC_ENDING, SC_LIVRE, SC_SAQUE /* bau do mundo */, SC_GAZUA /* cadeado */, SC_ESCOLHA /* leve um destes */, SC_TESOUROS, SC_MAESTRIA, SC_ARMAS2, SC_MASM, SC_MASM2, SC_MINA, SC_MINA2, SC_MAPA2, SC_VIDA, SC_VIDA2 };
 enum Weather { WX_CLEAR = 0, WX_CLOUDY, WX_RAIN, WX_STORM, WX_SNOW, WX_BLIZZARD, WX_FOG, WX_ASH, WX_SAND, WX_PETALS, WX_STARS, WX_PLUMAS, WX_ROSAS, WX_COUNT };
 enum Event { EV_NONE = 0, EV_BLOOD, EV_METEOR, EV_FOG, EV_FEST, EV_RAID, EV_VAGA };
 struct Settings { int diff = 1; float music = .55f, sfx = .8f, amb = .6f; int zoom = 0, quality = 2; bool full = false, shake = true, vsync = true, numbers = true, hints = true; int uiScale = 0; float bright = .5f; };
