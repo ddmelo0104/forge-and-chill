@@ -1,20 +1,22 @@
 // Mapa da 2.0: desenho novo do continente, sub-regioes, marcos gigantes e marcos de divisa. O desenho nasce em mundo.cpp; aqui fica o que a jornada guarda dele e o que o jogador ve e usa.
 #include "frentes.h"
-#include "mundo.h"
+#include "mapa_est.h"
+#include "art_mapa.h"
+#include "objs.h"
+#include "gen.h"
 #include <map>
 namespace mapa {
 static const char* NOME[SUB_TOTAL] = { "", "Trigais Velhos","Prado das Papoulas","Bosque das Bétulas", "Cogumelal","Pinheiral Mudo","Clareiras dos Menires", "Juncal","Mangue Torto","Turfeira Afogada", "Dunas Brancas","Falésias do Farol","Coqueiral", "Cânion Partido","Salina","Campo das Ossadas", "Geleira Azul","Taiga Branca","Fontes Quentes", "Colunas de Basalto","Veias de Lava","Floresta Queimada", "Agulhas de Quartzo","Planície dos Espelhos","Mata Violeta", "Mar de Lápides","Bairros Vazios","Trigal Negro", "Raízes Altas","Vale das Samambaias","Dossel Fechado", "Ilhas dos Ninhos","Pilares Caídos","Jardins Suspensos", "Roseiral Antigo","Espinheiro","Lagos Rubros" };
 const char* subNome(int s) { return s > 0 && s < SUB_TOTAL ? NOME[s] : ""; }
 // o que a jornada guarda
-struct Marco { short x = 0, z = 0; u8 reg = 0, visto = 0, feito = 0; }; struct Lugar { short x = 0, z = 0; u8 tipo = 0; string nome; }; // tipo: 0 passagem 1 tunel 2 ponte
-static struct Est { u8 novo = 0; u32 semente = 0; u16 lado = 0; vector<u8> grade; vector<Marco> marcos; vector<Lugar> lugares; u64 vistas = 0; } E, GER; static bool temGer = false; // GER: entregue pelo gerador, que roda fora da linha principal
-void recebe(const Mundo& m) { GER = Est(); GER.novo = 1; GER.semente = m.s; GER.lado = (u16)Mundo::M; GER.grade = m.sub; for (int k = 0; k < REGS; k++) { Marco q; q.x = (short)m.marco[k].x; q.z = (short)m.marco[k].y; q.reg = (u8)ixReg(k); GER.marcos.push_back(q); } for (auto& p : m.passos) GER.lugares.push_back({ (short)p.x, (short)p.z, (u8)p.tunel, p.nome }); for (auto& p : m.pontes) { const V2 c = p.p[p.p.size() / 2]; GER.lugares.push_back({ (short)c.x, (short)c.y, 2, p.nome }); } temGer = true; }
+Est E; static Est GER; static bool temGer = false; // GER: entregue pelo gerador, que roda fora da linha principal
+void recebe(const Mundo& m) { GER = Est(); GER.novo = 1; GER.semente = m.s; GER.lado = (u16)Mundo::M; GER.grade = m.sub; for (int k = 0; k < REGS; k++) { Marco q; q.x = (short)m.marco[k].x; q.z = (short)m.marco[k].y; q.reg = (u8)ixReg(k); GER.marcos.push_back(q); } for (auto& p : m.passos) GER.lugares.push_back({ (short)p.x, (short)p.z, (u8)p.tunel, p.nome }); for (auto& p : m.pontes) { const V2 c = p.p[p.p.size() / 2]; GER.lugares.push_back({ (short)c.x, (short)c.y, 2, p.nome }); } for (auto& q : m.manchas) if (!GER.cen[q.sub][0]) { GER.cen[q.sub][0] = (short)q.x; GER.cen[q.sub][1] = (short)q.z; } temGer = true; }
 int sub(const Layer& l, int x, int z) { if (!E.novo || l.id != LID_SURF || !l.in(x, z) || E.grade.empty()) return SUB_NADA; const V2 p = tremida((float)x, (float)z, E.semente); const int q = E.grade[casaDe(p)]; return q && q < SUB_TOTAL && subReg(q) == l.reg(x, z) ? q : SUB_NADA; }
 bool novo() { return E.novo != 0; }
 static void io(Ar& a) { a & E.novo; a & E.semente; a & E.lado; a & E.vistas; // a grade vai comprimida: (quantas casas iguais, qual)
     if (a.wr) { vector<u16> n; vector<u8> v; for (size_t i = 0; i < E.grade.size();) { size_t j = i; while (j < E.grade.size() && E.grade[j] == E.grade[i] && j - i < 65000) j++; n.push_back((u16)(j - i)); v.push_back(E.grade[i]); i = j; } a.pod(n); a.pod(v); } else { vector<u16> n; vector<u8> v; a.pod(n); a.pod(v); E.grade.clear(); for (size_t i = 0; i < n.size() && i < v.size(); i++) E.grade.insert(E.grade.end(), n[i], v[i]); if (E.grade.size() != (size_t)Mundo::M * Mundo::M) { E.grade.clear(); E.novo = 0; } }
-    a.vec(E.marcos, [&](Marco& m) { a & m.x; a & m.z; a & m.reg; a & m.visto; a & m.feito; }); a.vec(E.lugares, [&](Lugar& m) { a & m.x; a & m.z; a & m.tipo; a & m.nome; }); }
-static void zera() { E = Est(); } static void pronto() { if (temGer && GER.semente == G.seed) E = GER; GER = Est(); temGer = false; } // zera() passa de novo entre o gerador e pronto(): o que ele entregou fica a espera
+    a.vec(E.marcos, [&](Marco& m) { a & m.x; a & m.z; a & m.reg; a & m.visto; a & m.feito; }); a.vec(E.lugares, [&](Lugar& m) { a & m.x; a & m.z; a & m.tipo; a & m.nome; }); a.raw(E.cen, sizeof E.cen); }
+static void zera() { E = Est(); borda(); } static void pronto() { if (temGer && GER.semente == G.seed) E = GER; GER = Est(); temGer = false; borda(); } // zera() passa de novo entre o gerador e pronto(): o que ele entregou fica a espera
 #ifndef SEM_TESTE
 }
 #include "raylib.h"
@@ -33,8 +35,12 @@ static void confereMundo() {
     logf("mundo %u | cidades %d/13 [%s] | covis %d/9 [%s] | altares %d/%d | minas %d/%d | masmorras %d/%d | marcos %d/%d | terra a pe %d%% | menor regiao %d mil | menor sub %s %d mil | regioes(mil): %s", W.seed, nc, cid.c_str(), cv, cov.c_str(), al, at, q["mina"].second, q["mina"].first, mo, mt, marc, (int)E.marcos.size(), (int)(pe * 100 / std::max<size_t>(terra, 1)), menor / 1000, subNome(qs), ms / 1000, rs.c_str()); string o; for (auto& e : q) if (e.second.second < e.second.first) o += fmt(" %s %d/%d", e.first.c_str(), e.second.second, e.second.first); logf("  fora do alcance a pe:%s", o.c_str()); string u; for (int k = 1; k < SUB_TOTAL; k++) u += fmt(" %d", sb[k] / 1000); logf("  subs(mil):%s", u.c_str());
 }
 #endif
-static void objetos() {
+static void objetos() { namespace M = art::mp; auto pedra = [](ObjDef& o, float r) -> ObjDef& { o.snd = "stone"; o.r = r; o.shake = false; return o; };
+    { vector<MB> v; for (int k = 0; k < 4; k++) v.push_back(M::parapeito(k)); pedra(novoObj("parapeito", "Guarda-Corpo", v), .42f); } { ObjDef& o = pedra(novoObj("lampiao_ponte", "Lampião da Ponte", { M::lampiaoPonte() }), .42f); o.lc = V3(1.2f, .78f, .38f); o.lr = 7.5f; o.lo = V3(0, 2.2f, 0); } { ObjDef& o = pedra(novoObj("pegao", "Pegão", { M::pegao() }), .7f); o.h16 = 34; }
+    { ObjDef& o = pedra(novoObj("pilone", "Pilone", { M::pilone() }), .6f); o.h16 = 54; o.lc = V3(1.3f, .7f, .3f); o.lr = 8; o.lo = V3(0, 3.8f, 0); o.flame = FL_TORCH; } pedra(novoObj("banco_pedra", "Banco de Pedra", { M::bancoPedra() }), .35f).inter = IN_SIT; { ObjDef& o = pedra(novoObj("arco_tunel", "Arco do Túnel", { M::arcoTunel() }), 0); o.fw = 5; o.firme = true; o.h16 = 50; o.lc = V3(1.1f, .66f, .3f); o.lr = 6; o.lo = V3(0, 2.3f, 0); }
+    for (int k = 0; k < REGS; k++) { ObjDef& o = pedra(novoObj("divisa_" + string(styleKey(ixReg(k))), "Marco de Divisa", { M::divisa(k) }), .42f); o.inter = IN_MAPA; } { vector<MB> v; for (int k = 0; k < 4; k++) v.push_back(M::murinho(k)); ObjDef& o = pedra(novoObj("murinho", "Muro de Pedra Seca", v, 4, TL_PICK, { { "pedra",1,2 } }), .36f); o.place = true; }
 #ifndef SEM_TESTE
+    auto vai = [](float x, float z) { gotoLayer(0, V3(x + .5f, 0, z + .5f), true); }; comandosDev()["vaisub"] = [=](const vector<string>& a) { const int k = a.size() > 1 ? atoi(a[1].c_str()) : 1; vai(E.cen[k][0] + (a.size() > 2 ? (float)atof(a[2].c_str()) : 0), E.cen[k][1] + (a.size() > 3 ? (float)atof(a[3].c_str()) : 0)); logf("sub %s em %d %d", subNome(k), E.cen[k][0], E.cen[k][1]); }; comandosDev()["vaimarco"] = [=](const vector<string>& a) { const int k = clampT(a.size() > 1 ? atoi(a[1].c_str()) : 0, 0, (int)E.marcos.size() - 1); if (k >= 0) vai(E.marcos[k].x + (a.size() > 2 ? (float)atof(a[2].c_str()) : 0), E.marcos[k].z + (a.size() > 3 ? (float)atof(a[3].c_str()) : 4)); }; comandosDev()["vailugar"] = [=](const vector<string>& a) { const string n = a.size() > 1 ? a[1] : ""; for (auto& q : E.lugares) if (q.nome.find(n) != string::npos) { vai(q.x + (a.size() > 2 ? (float)atof(a[2].c_str()) : 0), q.z + (a.size() > 3 ? (float)atof(a[3].c_str()) : 0)); logf("lugar %s em %d %d", q.nome.c_str(), q.x, q.z); return; } logf("lugar? %s", n.c_str()); };
     comandosDev()["mundo"] = [](const vector<string>&) { confereMundo(); };
     comandosDev()["subs"] = [](const vector<string>& a) { /* subs arquivo passo: mapa com as sub-regioes destacadas */ mapaSub(a.size() > 1 ? a[1] : "subs.png", a.size() > 2 ? atoi(a[2].c_str()) : 2); };
 #endif

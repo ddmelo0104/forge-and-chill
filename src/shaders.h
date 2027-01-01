@@ -109,7 +109,7 @@ void main(){
 )GLSL";
 static const char* FS_TERR = R"GLSL(
 in vec3 vN; in vec3 vW; flat in uint vK; flat in uvec4 vM; in vec2 vUV; in float vDark; flat in ivec2 vC;
-uniform sampler2DArray uTiles; uniform float uRank[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
+uniform sampler2DArray uTiles; uniform float uRank[64]; uniform vec3 uTinta[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 vec4 tile(int layer, ivec2 t){ return texelFetch(uTiles, ivec3(((t.x%64)+64)%64,((t.y%48)+48)%48,layer),0); }
 int typeAt(ivec2 tx, float lvl, int own){ if(uRank[own]>=40.) return own; vec2 tc=(vec2(tx)+.5)/vec2(16.,12.); float a=vn(vec2(tx)*.23), b=vn(vec2(tx)*.23+31.7); vec2 w=tc+(vec2(a,b)-.5)*.85+(vec2(h21(vec2(tx)),h21(vec2(tx)+9.))-.5)*.16; ivec2 c=ivec2(floor(w)); vec4 k=cellAt(c); if(k.b*255.>=128.||abs(k.g*255./12.-lvl)>.3) return own; int t=int(k.r*255.+.5); if(uRank[t]>=40.) return own; return t; }
@@ -119,7 +119,7 @@ void main(){
   if(uCut.z>0.){ float t=dot(vW,uF)+vW.y; if(t>uCut.w+1.1 && vW.y>uCutY+.45){ vec2 d=(gl_FragCoord.xy-uCut.xy)/uCut.z; if(by>smoothstep(.66,1.,length(d))) discard; } }
   vec3 n=normalize(vN); vec4 c; float e=0.; float mc=0.; ivec2 tx=ivec2(floor(vW.xz*vec2(16.,12.)+.001));
   if(vK==0u){
-    float lvl=vW.y; int own=int(vM.x); int t=typeAt(tx,lvl,own); c=tile(t,tx);
+    float lvl=vW.y; int own=int(vM.x); int t=typeAt(tx,lvl,own); c=tile(t,tx); if(vM.w>0u) c.rgb*=uTinta[vM.w]; if(vM.y>0u) c.rgb*=mix(vec3(1.),uTinta[vM.y],vDark);
     float r0=uRank[t]; int tn=typeAt(tx+ivec2(0,-1),lvl,own), ts=typeAt(tx+ivec2(0,1),lvl,own), te=typeAt(tx+ivec2(1,0),lvl,own), tw=typeAt(tx+ivec2(-1,0),lvl,own);
     if(tn!=t && uRank[tn]>r0) c.rgb*=.66; else if(ts!=t && uRank[ts]<r0) c.rgb*=.78; else if((te!=t&&uRank[te]<r0)||(tw!=t&&uRank[tw]<r0)) c.rgb*=.86; else if(ts!=t && uRank[ts]>r0) c.rgb*=1.1;
     float big=fb(vec2(tx)/vec2(16.,12.)*.11); float mid=vn(vec2(tx)/vec2(16.,12.)*.6+5.); if(r0>20.){ c.rgb*=mix(vec3(.86,.9,.95),vec3(1.14,1.06,.92),big); c.rgb*=.93+.14*floor(mid*3.)/2.; } else c.rgb*=.92+.16*big;

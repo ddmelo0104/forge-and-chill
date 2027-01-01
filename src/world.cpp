@@ -1,3 +1,4 @@
+#include "mapa.h"
 #include "world.h"
 
 Layer* L0 = nullptr;
@@ -32,8 +33,8 @@ struct Builder {
     void open(int x, int z) {
         u32 i = l.idx(x, z); int g = l.gnd[i]; if (g == G_VOID) return; float y = groundY(l, x, z); bool liq = isLiquid(g), hard = g >= G_WOOD, ponte = suspensa(l, x, z); int op = 0; float ny[4]; int ng[4]; int rock = regionRock(l.reg(x, z));
         for (int d = 0; d < 4; d++) { int X = x + DX[d], Z = z + DZ[d]; ny[d] = y; ng[d] = g; if (!l.in(X, Z)) continue; if (l.b(X, Z)) continue; ny[d] = groundY(l, X, Z); ng[d] = l.g(X, Z); if (ng[d] == G_VOID) ny[d] = l.kind == LK_INTERIOR ? y : ponte ? y - .34f : l.kind == LK_SURFACE ? NUVEM - 1.4f : y - 3; else if (!ponte && suspensa(l, X, Z)) ny[d] = NUVEM - 1.4f; if (ny[d] < y - .05f) op |= 1 << d; }
-        outline(o, x, z, op, liq || hard ? 0.f : .34f, !hard && op); V2 c(0, 0); for (auto& p : o) c = c + V2(p.x, p.z); c = c * (1.f / o.size()); V3 up(0, 1, 0); int n = (int)o.size();
-        for (int k = 0; k < n; k++) { Pt a = o[k], b = o[(k + 1) % n]; V({ c.x, y, c.y }, up, TK_TOP, g, 0, 0, 0, 0, 0, x, z); V({ a.x, y, a.z }, up, TK_TOP, g, 0, 0, 0, 0, 0, x, z); V({ b.x, y, b.z }, up, TK_TOP, g, 0, 0, 0, 0, 0, x, z); }
+        outline(o, x, z, op, liq || hard ? 0.f : .34f, !hard && op); V2 c(0, 0); for (auto& p : o) c = c + V2(p.x, p.z); c = c * (1.f / o.size()); V3 up(0, 1, 0); int n = (int)o.size(); const int gv = mapa::chaoVisto(l, x, z, g), tr = mapa::tintaReg(l, x, z); auto T3 = [&](V3 p) { int ix = 0; const float f = mapa::tinta(l, x, z, p.x, p.z, ix); V(p, up, TK_TOP, gv, ix, f, tr, 0, 0, x, z); };
+        for (int k = 0; k < n; k++) { Pt a = o[k], b = o[(k + 1) % n]; T3({ c.x, y, c.y }); T3({ a.x, y, a.z }); T3({ b.x, y, b.z }); }
         if (!op) return;
         int cl = 64 + (ponte ? (int)B_WOODW : hard ? (int)B_STONEW : (g == G_SAND || g == G_BONE ? (int)B_SAND : g == G_SNOW || g == G_ICE ? (int)B_ICE : (int)B_DIRT)) * 2;
         for (int k = 0; k < n; k++) { Pt a = o[k], b = o[(k + 1) % n]; int s = a.side; if (!(op >> s & 1)) continue; float yl = ny[s]; if (y - yl > 1.6f && !hard) cl = 64 + rock * 2; V3 d(b.x - a.x, 0, b.z - a.z); float L = len(d); if (L < 1e-4f) continue; V3 nn(d.z / L, 0, -d.x / L); float u0 = (a.x + a.z) * 16, u1 = (b.x + b.z) * 16, hv = (y - yl) * 12;
@@ -72,7 +73,7 @@ struct Builder {
     }
     void G(float x, float y, float z, int idx, Col c, int mode, int w = 16, int h = 16) { GrassInst q; q.x = x; q.y = y; q.z = z; q.idx = (u8)idx; q.w = (u8)w; q.h = (u8)h; q.phase = (u8)(hash2((int)(x * 64), (int)(z * 64), 3) & 255); q.r = c.r; q.g = c.g; q.b = c.b; q.mode = (u8)mode; gi.push_back(q); }
     void scatter(int x, int z) {
-        u32 i = l.idx(x, z); if (l.blk[i]) return; int ob = l.obj[i]; if (ob && !objSmall(ob)) return; int g = l.gnd[i], rg = l.flag[i] >> 4; if (g == G_VOID || g >= G_WOOD) return; float y = l.lvl[i]; u32 h = hash2(x, z, 5); Rng r(h); Col gc = groundColor(g); auto rp = [&](float& a, float& b) { a = x + r.f(.04f, .96f); b = z + r.f(.06f, .98f); };
+        u32 i = l.idx(x, z); if (l.blk[i]) return; int ob = l.obj[i]; if (ob && !objSmall(ob)) return; int g = l.gnd[i], rg = l.flag[i] >> 4; if (g == G_VOID || g >= G_WOOD) return; if (mapa::mato(l, x, z, [&](float a, float y, float b, int id, Col c, int m, int w, int h) { G(a, y, b, id, c, m, w, h); })) return; float y = l.lvl[i]; u32 h = hash2(x, z, 5); Rng r(h); Col gc = mapa::tinge(l, x, z, groundColor(g)); auto rp = [&](float& a, float& b) { a = x + r.f(.04f, .96f); b = z + r.f(.06f, .98f); };
         float a, b; if (isLiquid(g)) { if ((g == G_BED || g == G_SWAMPBED) && l.kind == LK_SURFACE && r.chance(vnoise(x * .13f, z * .13f, 41) > .62f ? .5f : .02f)) { rp(a, b); G(a, y - .35f, b, CD_REED, rg == R_BREJO ? Col(110, 90, 50) : Col(138, 100, 60), 3); } return; }
         bool gr = grassy(g); if (gr) {
             float dn = vnoise(x * .11f, z * .11f, 21); if (g == G_GRASS_CEU) dn = std::min(1.f, dn + .12f); int n = g == G_GRASS_DEAD || g == G_GRASS_DRY ? (dn > .45f ? 3 : 1) : g == G_GRASS_DARK ? 4 + (dn > .5f) * 2 : 3 + (dn > .5f) * 2; if (l.flag[i] & CF_SAFE) n = std::max(1, n - 2); if (ob) n = std::min(n, 3);
@@ -107,7 +108,7 @@ void buildChunk(Layer& l, int cx, int cz) {
 static Layer* cellLayer = nullptr; static int cellX = -999, cellZ = -999;
 static void updateCells(Layer& l, V3 c) {
     int cx = ifloor(c.x), cz = ifloor(c.z); if (cellLayer == &l && !l.cellsDirty && std::abs(cx - cellX) < 8 && std::abs(cz - cellZ) < 8) return; cellLayer = &l; cellX = cx; cellZ = cz; l.cellsDirty = false;
-    static vector<u8> d(128 * 128 * 4); for (int j = -64; j < 64; j++) for (int i = -64; i < 64; i++) { int x = cx + i, z = cz + j; u8* p = &d[((z & 127) * 128 + (x & 127)) * 4]; if (!l.in(x, z)) { p[0] = 0; p[1] = 255; p[2] = 255; p[3] = 0; continue; } u32 k = l.idx(x, z); int b = l.blk[k]; float top = columnY(l, x, z); if (l.obj[k] && !b) { int hh = objHeight16(l, x, z); if (hh) top = l.lvl[k] + hh / 16.f; } p[0] = l.gnd[k]; p[1] = (u8)clampT((int)std::lround(top * 12), 0, 255); p[2] = (u8)((b ? 128 : 0) | (l.lvl[k] & 127)); p[3] = l.flag[k]; }
+    static vector<u8> d(128 * 128 * 4); for (int j = -64; j < 64; j++) for (int i = -64; i < 64; i++) { int x = cx + i, z = cz + j; u8* p = &d[((z & 127) * 128 + (x & 127)) * 4]; if (!l.in(x, z)) { p[0] = 0; p[1] = 255; p[2] = 255; p[3] = 0; continue; } u32 k = l.idx(x, z); int b = l.blk[k]; float top = columnY(l, x, z); if (l.obj[k] && !b) { int hh = objHeight16(l, x, z); if (hh) top = l.lvl[k] + hh / 16.f; } p[0] = (u8)mapa::chaoVisto(l, x, z, l.gnd[k]); p[1] = (u8)clampT((int)std::lround(top * 12), 0, 255); p[2] = (u8)((b ? 128 : 0) | (l.lvl[k] & 127)); p[3] = l.flag[k]; }
     gfx::setCells(d);
 }
 void drawLayer(Layer& l, V3 c, int maxBuild) {
