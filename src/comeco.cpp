@@ -16,9 +16,10 @@ void oficina() { /* a bigorna e a fornalha mais perto da casa da ferreira */
     if (semF == G.seed + 1) return; const int i = ferreira(); if (i < 0 || !G.layers.count(0)) return; semF = G.seed + 1; temB = temF = false; const Layer& l = *G.layers[0]; static const int bg = objId("bigorna"), fo = objId("fornalha"); const V3 h = G.npcs[i].home; float mb = 1e9f, mf = 1e9f;
     for (int z = ifloor(h.z) - 16; z <= ifloor(h.z) + 16; z++) for (int x = ifloor(h.x) - 16; x <= ifloor(h.x) + 16; x++) { if (!l.in(x, z)) continue; const int o = l.o(x, z); if (o != bg && o != fo) continue; const V3 c(x + .5f, floorAt(l, x + .5f, z + .5f), z + .5f); const float d = distXZ(c, h); if (o == bg && d < mb) { mb = d; bigP = c; temB = true; } if (o == fo && d < mf) { mf = d; forP = c; fx0 = x; fz0 = z; temF = true; } }
 }
-int naFornalha() { /* 0 vazia, 1 derretendo, 2 lingote pronto */ oficina(); if (!temF) return 0; const TileEnt* e = G.layers[0]->ent(fx0, fz0); if (!e || e->items.size() < 3) return 0; return e->items[2].ok() ? 2 : e->items[0].ok() && e->items[0].n >= 2 ? 1 : 0; }
+int naFornalha() { /* 0 vazia, 1 derretendo, 2 lingote pronto, 3 sem combustivel */ oficina(); if (!temF) return 0; const TileEnt* e = G.layers[0]->ent(fx0, fz0); if (!e || e->items.size() < 3) return 0; return e->items[2].ok() ? 2 : e->items[0].ok() && e->items[0].n >= 2 ? e->b > 0 || e->items[1].ok() ? 1 : 3 : 0; }
 int comidas() { int n = 0; for (auto& q : P.inv) if (q.ok() && !q.type && !q.prato && (itemDef(q.id).key == "carne" || itemDef(q.id).key == "cogumelo" || itemDef(q.id).key == "baga" || itemDef(q.id).kind == IK_FISH)) n += q.n; return n; }
 int soma(int kind) { int n = 0; for (auto& q : P.inv) if (q.ok() && !q.type && itemDef(q.id).kind == kind) n += q.n; return n; }
+static bool querFundir() { return soma(IK_ORE) >= 2 && soma(IK_INGOT) - G.inicio[4] < 3; } // ate render tres lingotes novos, o passo e a fornalha
 bool escada(int para, V3& p) { float b = 1e9f; for (auto& q : G.cur->ents) if (q.second.kind == TE_STAIRS && q.second.a == para) { const V3 c(q.first % G.cur->w + .5f, 0, q.first / G.cur->w + .5f); if (const float d = distXZ(c, P.p); d < b) { b = d; p = c; } } return b < 1e8f; }
 bool veioPerto(float R, V3& p) { const Layer& l = *G.cur; float b = R; const int cx = ifloor(P.p.x), cz = ifloor(P.p.z), r = (int)R; for (int z = cz - r; z <= cz + r; z++) for (int x = cx - r; x <= cx + r; x++) { if (!l.in(x, z)) continue; const int o = l.o(x, z); if (!o || o == O_REF) continue; const ObjDef& d = objDef(o); if (d.tier > 1 || d.key.compare(0, 5, "veio_")) continue; const V3 c(x + .5f, 0, z + .5f); if (const float q = distXZ(c, P.p); q < b) { b = q; p = c; } } return b < R; }
 vector<V3> trilha; float tT = 0, passo = 0, chama = 2, dicaT = 0, andou = 0, venT = 0; V3 ultP, alvo, venP; bool temAlvo = false, venOk = false; int dica = -1; float pocaoCd = 0;
@@ -45,7 +46,7 @@ void comecoInicia() { // jornada nova: acorda ao lado da forja, sem arma
 bool comecoAlvo(V3& p) { // para onde ir agora, na camada em que o heroi esta
     oficina(); const int camada = G.cur->id; bool ok = false; int cm = 0;
     if (G.story == 0) { const int i = ferreira(); if (G.inicio[0] == 2) { p = bigP; ok = temB; } else if (i >= 0) { p = G.npcs[i].inside ? G.npcs[i].home : G.npcs[i].p; ok = true; } }
-    else if (G.story == 2) { const int f = naFornalha(); if (soma(IK_ORE) >= 2 || f) { p = forP; ok = temF; } else { p = bigP; ok = temB; } }
+    else if (G.story == 2) { const int f = naFornalha(); if (querFundir() || f) { p = forP; ok = temF; } else { p = bigP; ok = temB; } }
     else if (G.story == 1 && camada == 1) { if (venOk) p = venP; return venOk; }
     if (!ok) p = storyTarget(ok, cm);
     if (ok && camada != 0) { if (G.cur->kind == LK_CAVE) return escada(camada - 1, p); return false; } return ok;
@@ -54,7 +55,7 @@ int naFornalhaMinerio() { oficina(); if (!temF) return 0; const TileEnt* e = G.l
 string comecoTexto() { // vazio: vale o texto de sempre
     if (!comecoNovo()) return ""; if (G.story == 0) return G.inicio[0] == 1 ? "Fale com Brunhilda, a ferreira ao lado da bigorna" : G.inicio[0] == 2 ? "Forje sua primeira arma na bigorna" : "Mostre a arma a Brunhilda";
     if (G.story == 1 && G.cur && G.cur->id == 0) return fmt("Siga as fagulhas até a Mina-Escola e traga minério (%d de 12)", std::min(12, minerioTrazido()));
-    if (G.story == 2) { if (G.cur && G.cur->kind == LK_CAVE) return "Suba e leve o minério à fornalha da vila"; const int f = naFornalha(); return f == 2 ? "Pegue os lingotes prontos na fornalha" : f == 1 ? "A fornalha está derretendo. Espere os lingotes" : soma(IK_ORE) >= 2 && soma(IK_INGOT) < 6 ? "Derreta o minério na fornalha: dois viram um lingote" : "Forje uma peça na bigorna com o metal que você trouxe"; }
+    if (G.story == 2) { if (G.cur && G.cur->kind == LK_CAVE) return "Suba e leve o minério à fornalha da vila"; const int f = naFornalha(); return f == 2 ? "Pegue os lingotes prontos na fornalha" : f == 3 ? "Falta combustível: ponha carvão ou madeira na fornalha" : f == 1 ? "A fornalha está derretendo. Espere os lingotes" : querFundir() ? "Derreta o minério na fornalha: dois viram um lingote" : "Forje uma peça na bigorna com o metal que você trouxe"; }
     return "";
 }
 bool comecoDica(string& k, string& s) {
@@ -82,6 +83,6 @@ void comecoPasso(float dt) {
     while (trilha.size() > 1 && distXZ(trilha.front(), P.p) < 1.6f) trilha.erase(trilha.begin());
     if (!trilha.empty() && (passo -= dt) <= 0) { passo = .16f; static float corre = 0; corre = std::fmod(corre + .9f, 11.f); float s = corre + 1.2f; V3 a = P.p; for (auto& q : trilha) { const float L = distXZ(a, q); if (s <= L && L > .01f) { V3 c = a + (q - a) * (s / L); c.y = floorAt(*G.cur, c.x, c.z) + .16f; fx::add(c + V3(grng.f(-.1f, .1f), 0, grng.f(-.1f, .1f)), V3(0, .32f, 0), 1.5f, 3.2f, hex(0xffe08a), hex(0xff8a30), PT_GLOW, true); fx::add(c, V3(0, .2f, 0), 1.2f, 2.f, hex(0xfff0b0), hex(0xffa040), PT_SQ, true); break; } s -= L; a = q; } }
 }
-int comecoFoco() { /* bigorna e fornalha lado a lado: a tecla E fica com a que o passo pede */ if (!comecoNovo() || G.story > 2 || !G.cur || G.cur->id) return 0; static const int bg = objId("bigorna"), fo = objId("fornalha"); if (G.story == 0 && G.inicio[0] == 2) return bg; if (G.story != 2) return 0; return naFornalha() || soma(IK_ORE) >= 2 ? fo : bg; }
+int comecoFoco() { /* bigorna e fornalha lado a lado: a tecla E fica com a que o passo pede */ if (!comecoNovo() || G.story > 2 || !G.cur || G.cur->id) return 0; static const int bg = objId("bigorna"), fo = objId("fornalha"); if (G.story == 0 && G.inicio[0] == 2) return bg; if (G.story != 2) return 0; return naFornalha() || querFundir() ? fo : bg; }
 void comecoArma() { /* a primeira arma vai direto para a mao */ for (int i = 1; i < (int)P.inv.size(); i++) if (P.inv[i].ok() && P.inv[i].type && isWeaponT(P.inv[i].type - 1)) { const int t = P.inv[i].type - 1; if (t == W_MACHADINHA || t == W_TOCHA) continue; std::swap(P.inv[0], P.inv[i]); break; } P.hot = 0; recalcStats(); }
 bool comecoSeta(V3& p) { if (!comecoGuia() || !temAlvo) return false; p = alvo; return true; }
