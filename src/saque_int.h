@@ -25,16 +25,16 @@ constexpr int RELS = 64, CONJ = 16;
 struct Meu { int abertos[BAUS] = {}, total = 0; u8 rel[RELS] = {}, vista[RELS] = {}; int enc[3] = { -1, -1, -1 }; u32 pecas[CONJ] = {}; int semRaro = 0, semRel = 0; Item melhor; string onde; vector<Espera> espera; u32 premios = 0; int conta[16] = {}; float num[8] = {}; };
 extern Meu M;
 // ---------- reliquias ----------
-struct RelDef { const char* chave,* nome,* hist; u8 raro; u32 regs; u16 baus; u32 c, c2; string (*faz)(int lv); void (*malha)(MB& m); };
-extern const vector<RelDef> REL; int relDe(int itemId); int relItem(int r); int relNivel(int r); bool relUsa(int r); int relSorteia(int reg, int bau, Rng& r, bool principal, int raroMin = 0); void relGanha(int r, bool quieto = false); void relPoe(int vaga, int r); void relZera(); string relOnde(int r); MB malhaItem(int k);
+struct RelDef { const char* chave,* nome,* hist; u8 raro; u32 regs; u16 baus; u32 c, c2; string (*faz)(int lv); }; // faz: o que ela faz naquele nivel, em uma frase
+extern const vector<RelDef> REL; int relItem(int r); int relNivel(int r); bool relUsa(int r); int relSorteia(int reg, int bau, Rng& r, bool principal, int raroMin = 0); void relGanha(int r, bool quieto = false); void relPoe(int vaga, int r); void relZera(); string relOnde(int r);
 void relAtributos(Stats& s); void relAcertou(Mob& m, const Hit& h, float dano, bool crit); void relApanhou(float& dano, Mob* quem, int elem); void relRolou(bool perfeita); void relMorreu(Mob& m); void relCavou(Layer& l, int x, int z, int bloco, int metal); void relQuebrou(Layer& l, int x, int z, const ObjDef& d); void relQuadro(float dt); void relDesenha(); void relPainel(); void relDia(); void relBau(vector<Item>& v, int& moedas, Rng& r, int bau, int nivel, int reg); void relItens();
 // ---------- conjuntos ----------
-struct PecaC { u8 tipo; const char* nome; }; struct ConjDef { const char* chave,* nome; u32 regs; u16 baus; u32 cor; int mA, mB, gema; PecaC p[5]; const char* b2,* b3,* b4; const char* pista; };
+struct PecaC { u8 tipo; const char* nome; }; struct ConjDef { const char* chave,* nome; u32 regs; u16 baus; u32 cor; const char* mA,* mB; int gema; PecaC p[5]; const char* b2,* b3,* b4; const char* pista; };
 extern const vector<ConjDef> CJ; int conjDe(const Item& it); Item conjPeca(int k, int peca, int tier, Rng& r); int conjSorteia(int reg, int bau, Rng& r, bool principal); int conjVeste(int k); void conjVista(const Item& it); void conjDica(const Item& it, vector<std::pair<string, Col>>& L);
 void conjAtributos(Stats& s); void conjAcertou(Mob& m, const Hit& h, float dano, bool crit); void conjApanhou(float& dano, Mob* quem, int elem); void conjRolou(bool perfeita); void conjMorreu(Mob& m); void conjQuadro(float dt); void conjDesenha(); void conjZera();
 // ---------- telas ----------
 bool telaBau(); bool telaGazua(); bool telaEscolha(); void telaZera(); void cartaoQuadro(float dt); void cartaoPainel(); bool telaAberta(); void abreTela(Layer& l, int x, int z, bool nova, int moedas); void abreFecho(Layer& l, int x, int z); void moldura(float x, float y, float w, float h, int ra, float k, float t); void carta(const Item& it, float x, float y, float w, float h, float k, bool grande, bool sobre);
-float paginaTesouros(float x, float y, float w, float h); void encaixes(float x, float y); // mochila: tres vagas de reliquia
+void encaixes(float x, float y); // mochila: tres vagas de reliquia
 }
 struct Loot;
 namespace saque { void tampaMexe(int camada, int x, int z); void caiDoCeu(int camada, int x, int z); int raroChao(const Item& it, Col& c); void feixe(const Loot& l, int ra, Col c); MB fechado(int b); bool mobDeBau(Mob& m); extern bool g_nomes; }

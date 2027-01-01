@@ -1,4 +1,5 @@
 #include "data.h"
+#include "saque.h"
 // modelos de itens (icones e itens caidos), veios de minerio e plantacoes; ~1 unidade, centrados na origem
 static MB& soft(MB& m, Col c, float e = 0) { return m.tex(0).mat(MC_SOFT).col(c, e); }
 // pepita de minerio: cada metal tem a propria forma (enum Forma), a propria pele animada e o proprio brilho; p = base, n = para fora, s = tamanho
@@ -21,6 +22,7 @@ static void pepita(MB& m, const Metal& k, V3 p, V3 n, float s, Rng& g, float gl)
     default: if (k.cryst) { V3 d = norm(n + V3(g.f(-.45f, .45f), g.f(-.1f, .5f), g.f(-.45f, .45f))); m.crystal(p - d * .10f, d, s * 2.6f, s * .55f, 5, .45f); } else m.rock(p, { s * g.f(.9f, 1.3f),s * g.f(.7f, 1.f),s * g.f(.9f, 1.3f) }, g.next() & 1023, .22f, 0); }
 }
 MB itemMesh(const ItemDef& d) {
+    { MB q; if (saque::malhaPropria(d.key, q)) return q; } /* reliquia e gazua tem modelo so delas */
     MB m; Col a = d.c, b = d.c2; u32 sd = hashU((u32)std::hash<string>()(d.key)); Rng g(sd); float gl = 0; if ((d.kind == IK_ORE || d.kind == IK_INGOT) && d.ref < METALS && metals[d.ref].glow) gl = .55f; bool cr = (d.kind == IK_ORE || d.kind == IK_INGOT) && metals[d.ref].cryst;
     switch (d.icon) {
     case IC_INGOT: if (cr) { m.tex(peleLay(metals[d.ref])).mat(MC_CRYSTAL).col(a, .2f + gl).crystal({ -.05f,-.42f,0 }, { .1f,1,0 }, .92f, .20f, 6, .4f); m.col(b, .3f + gl).crystal({ .20f,-.38f,.10f }, { .35f,1,.1f }, .55f, .12f, 5, .4f).crystal({ -.26f,-.38f,.06f }, { -.4f,1,.1f }, .46f, .10f, 5, .4f); } else { m.tex(peleLay(metals[d.ref])).mat(MC_METAL).col(a, gl); vector<V2> p = { {-.27f,-.15f},{.27f,-.15f},{.19f,.13f},{-.19f,.13f} }; m.extrude(p, -.42f, .42f); m.col(b, gl).box({ 0,.135f,0 }, { .28f,.02f,.70f }); if (metals[d.ref].tier >= 5) m.tex(0).col(mix(a, b, .5f), 1).box({ 0,.15f,0 }, { .06f,.02f,.5f }).box({ 0,.15f,.1f }, { .2f,.02f,.05f }); } break;

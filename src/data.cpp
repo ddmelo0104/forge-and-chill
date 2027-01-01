@@ -1,6 +1,7 @@
 #include "data.h"
 #include "cozinha.h"
 #include "frentes.h"
+#include "saque.h"
 const TraitDef traitDefs[T_COUNT] = {
     { "", 0xffffff, 0, "", 0, 0, "", 0, 0, "", 0, 0 },
     { "Condutor", 0xf0a070, 0, "Habilidades recarregam %d%% mais rápido", 10, 6, "Habilidades recarregam %d%% mais rápido", 4, 3, "Faíscas revelam minérios num raio de %d", 5, 2 },
@@ -249,7 +250,7 @@ Item makeEquip(int type, int m1, int m2, int gem, int quality, u32 seed) { Item 
 static bool femT(int t) { return wdef(t).fem; }
 string equipName(const Item& it) { if (!it.name.empty()) { return it.plus ? it.name + fmt(" +%d", it.plus) : it.name; } int t = it.type - 1; const WeaponDef& w = wdef(t); string s = w.name; s += string(" de ") + metals[it.m1 - 1].name; if (it.prefix) s = string(w.name) + " " + (femT(t) ? prefixes[it.prefix].f : prefixes[it.prefix].m) + " de " + metals[it.m1 - 1].name; if (it.plus) s += fmt(" +%d", it.plus); return s; }
 string itemName(const Item& it) { return it.type ? equipName(it) : it.prato ? pratoDe(it).nome : itemDef(it.id).name; }
-int itemRarity(const Item& it) { if (it.prato) return clampT(pratoDe(it).estrelas, 0, 5); if (!it.type) { const ItemDef& d = itemDef(it.id); return temaDoMat(it.id) || d.kind == IK_EMBER || d.kind == IK_SUMMON ? 5 : d.kind == IK_MOCHILA ? (d.ref >= 100 ? 5 : d.ref >= 80 ? 4 : 3) : d.kind == IK_MONTARIA ? (montarias()[d.ref].preco ? 4 : 5) : d.kind == IK_GEM ? 3 : d.kind == IK_ORE || d.kind == IK_INGOT ? std::min(4, (d.tier + 1) / 2) : d.value >= 100 ? 4 : d.value >= 40 ? 3 : d.value >= 12 ? 2 : 1; } if (it.uniq) return 5; int r = it.quality; if (it.fus) r = std::max(r, std::min(5, 2 + it.fus)); return r; }
+int itemRarity(const Item& it) { if (it.prato) return clampT(pratoDe(it).estrelas, 0, 5); if (!it.type) { if (const int q = saque::relRaro(it.id)) return q; const ItemDef& d = itemDef(it.id); return temaDoMat(it.id) || d.kind == IK_EMBER || d.kind == IK_SUMMON ? 5 : d.kind == IK_MOCHILA ? (d.ref >= 100 ? 5 : d.ref >= 80 ? 4 : 3) : d.kind == IK_MONTARIA ? (montarias()[d.ref].preco ? 4 : 5) : d.kind == IK_GEM ? 3 : d.kind == IK_ORE || d.kind == IK_INGOT ? std::min(4, (d.tier + 1) / 2) : d.value >= 100 ? 4 : d.value >= 40 ? 3 : d.value >= 12 ? 2 : 1; } if (it.uniq) return 5; int r = it.quality; if (it.fus) r = std::max(r, std::min(5, 2 + it.fus)); return r; }
 Col itemCol(const Item& it) { return hex(qualityCol[clampT(itemRarity(it), 0, 5)]); }
 int itemValue(const Item& it) { if (it.prato) return pratoDe(it).valor; if (!it.type) return itemDef(it.id).value; float v = 14 * std::pow(1.55f, equipTier(it) - 1) * qualityMul[it.quality] * qualityMul[it.quality] * (1 + it.plus * .25f) * (1 + it.fus * .8f) * (it.uniq ? 4 : 1); return std::max(3, (int)v); }
 bool ingrediente(int id) { const ItemDef& d = itemDef(id); return id && !temaDoMat(id) && (d.kind == IK_FOOD || d.kind == IK_FISH || d.kind == IK_MAT); }
