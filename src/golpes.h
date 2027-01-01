@@ -15,6 +15,8 @@ void golpeIcone(int ak, float x, float y, Col c, bool fim); void golpeIcones(int
 bool golpeFim(); bool golpeCheio(); int golpeDado(); /* 0 comum, 1 arrancada, 2 ultimo, 3 carregado */ void golpeNota(); bool golpeFora(int mesh); float golpeMul(const Mob& m); bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c);
 // armas.cpp: pecas que os golpes usam
 void armaNota(V3 p, Col c, float som); void tufaoSolto(V3 p, V3 v, float r, float dur, float W, int el, Col c); void armaMarca(u32 id, float t, float k);
+// lendas.cpp: as doze lendarias de saque da 2.0
+int lendaDe(const Item& it); const char* lendaCostume(const Item& it); void lendaAcertou(Mob& m, const Hit& h, float d, bool crit); void lendaQuadro(float dt); void lendaDesenha(); void lendaRolou(bool perf); void lendaApanhou(float& d, Mob* q, int el); void lendaZera(); void lendaMao(const M4& h);
 // maestria.cpp
 int maestria(int t); void mestreTeste(int n); int mestreEscolha(int t); inline bool mestrePassivo(int t) { return maestria(t) >= 8; }
 bool mestreDesperta(const Item& it); void mestreTick(float dt); void mestrePainel(); float mestrePagina(float x, float y, float w, float h); struct Ar; void mestreZera(); void mestreIo(Ar& a); void mestreLimpa(); float mestreMul(const Mob& m, const Hit& h); float mestreCrit(const Mob& m); float mestreRitmo(); float mestrePasso(); void mestreAmortece(float& d, Mob* q); void mestreGolpe(int t); void mestreFechou(int t); void mestreAcorde(int notas); bool mestreMoral();
