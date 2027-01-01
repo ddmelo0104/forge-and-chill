@@ -14,5 +14,6 @@ enum Fonte : u8 { FT_BAU = 0, FT_MASMORRA, FT_GUARDIAO, FT_MINA, FT_CRIATURA, FT
 bool poe(Layer& l, int x, int z, int bau, int nivel, int reg, int fecho = LIVRE, u32 semente = 0);                            // poe um bau na celula (serve no gerador e com o jogo correndo). nivel = nivel das criaturas dali (1 a 60). false: nao coube
 vector<Item> rola(int fonte, int bau, int nivel, int reg, Rng& r);                                                              // so sorteia
 void mostra(const string& titulo, const vector<Item>& achado, int moedas, V3 onde);                                            // achado que nao e bau (esconderijo, mochila velha, oferenda): mostra na tela e entrega; o que nao couber cai em "onde"
+void contaDepois(const string& titulo, const string& lugar, const vector<Item>& v, int moedas);                                 // so a tela: o premio ja foi entregue durante uma troca de lugar (arena)
 void escolha(const string& titulo, const vector<Item>& opcoes, V3 onde);                                                       // leve UM destes: entrega o escolhido. Nunca se perde: fechar a tela sem escolher deixa a escolha esperando em "onde"
 }

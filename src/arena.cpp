@@ -1,5 +1,6 @@
 // Arena da Guilda: rodadas sem fim na areia, com torcida, campeoes, revanches e um premio que cresce enquanto o heroi nao sai
 #include "game.h"
+#include "saque.h"
 #include "gen.h"
 #include "chars.h"
 #include "gfx.h"
@@ -20,7 +21,7 @@ static void recado(const string& a, const string& b, Col c) { recadoA = a; recad
 static void entra(int liga, int inicio) { A.on = true; A.liga = liga; A.rod = inicio - 1; A.inicio = inicio; A.st = 0; A.t = 7; A.como = 0; A.vibra = 0; A.moedas = 0; A.pecas.clear(); A.certos.clear(); A.espera = 0; A.grande = false; A.nome.clear(); A.gente.clear(); A.r = Rng(grng.next()); ui::close(); snd::ui("gongo"); gotoLayer(LID_ARENA, V3(-1, 0, 0)); }
 void arenaSai(bool ja) { if (!A.on) return; int c = 0; V3 p = arenaPorta(c); if (ja) gotoLayer(c, p, true); else gotoLayer(c, p); }
 void arenaSaiu() { // chamado quando o heroi troca de camada: paga o premio e fecha a conta. Quem cai ou desiste no meio leva um terco
-    if (!A.on) return; const bool parte = A.como == 1 || (A.st == 1 && A.como != 3); const int feitas = A.st == 1 ? A.rod - 1 : A.rod; i64 m = parte ? A.moedas / 3 : A.moedas; int n = 0; if (m > 0) { P.coins += m; G.stats[4] += (int)m; } vector<Item> v = A.certos; for (size_t i = 0; i < A.pecas.size(); i++) if (!parte || i % 3 == 0) v.push_back(A.pecas[i]); for (auto& it : v) { dropItem(P.p, it); n++; } /* a troca de camada recolhe tudo; o que nao couber cai na porta */
+    if (!A.on) return; const bool parte = A.como == 1 || (A.st == 1 && A.como != 3); const int feitas = A.st == 1 ? A.rod - 1 : A.rod; i64 m = parte ? A.moedas / 3 : A.moedas; int n = 0; if (m > 0) { P.coins += m; G.stats[4] += (int)m; } vector<Item> v = A.certos; for (size_t i = 0; i < A.pecas.size(); i++) if (!parte || i % 3 == 0) v.push_back(A.pecas[i]); for (auto& it : v) { dropItem(P.p, it); n++; } saque::contaDepois(parte ? "Um Terço do Prêmio" : "Prêmio da Arena", string("Liga de ") + ligaNome(A.liga), v, (int)m); /* a troca de camada recolhe tudo; o que nao couber cai na porta */
     A.on = false; G.bossMob = 0; A.gente.clear(); if (feitas < A.inicio) { if (A.como == 1) recado("A areia venceu", "Acontece. A enfermaria da guilda é de graça", hex(0xffa080)); return; }
     string s = fmt("%d moedas", (int)m) + (n ? fmt(" e %d %s", n, n > 1 ? "prêmios" : "prêmio") : string()); recado(fmt("Liga de %s, rodada %d", ligaNome(A.liga), feitas), parte ? "Você leva um terço: " + s : "Seu prêmio: " + s, ligaCor(A.liga)); if (m > 0) snd::ui("coin"); }
 void arenaFecha() { if (!A.on) return; A.como = 3; arenaSai(true); } /* sair do jogo no meio nao tira o premio de ninguem */
