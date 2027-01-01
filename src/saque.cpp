@@ -30,7 +30,7 @@ void gravaArca(TileEnt& e, const Arca& a) { e.t = (float)((a.tipo + 1) | a.fecho
 bool poe(Layer& l, int x, int z, int bau, int nivel, int reg, int fecho, u32 semente) {
     if (!l.in(x, z)) return false; const u32 i = l.idx(x, z); if (l.blk[i] || l.obj[i] || isLiquid(l.gnd[i])) return false; const int b = clampT(bau, 0, BAUS - 1), o = objId(BD[b].chave); if (!o) return false; l.obj[i] = (u16)o; l.data[i] &= ~3; TileEnt& e = l.ents[i]; e = TileEnt(); e.kind = TE_CHEST; e.a = clampT(1 + (nivel - 1) / 3, 1, 20); e.b = clampT(reg, 0, R_COUNT - 1); Arca a; a.tipo = b; a.fecho = clampT(fecho, 0, FECHOS - 1); a.sem = (int)((semente ? semente : hash2(x, z, 77 + l.id)) & 1023); gravaArca(e, a); l.touch(x, z, 1); l.mark(x, z); return true;
 }
-string nomeBau(const Layer& l, int x, int z, const TileEnt& e) { const int q = qualAntigo(l.o(x, z)); if (q == 4) return "Sarcófago"; if (q == 5) return "Túmulo Violado"; const Arca a = leArca(l, x, z, e); return a.esp ? "Espólio" : BD[a.tipo].nome; }
+string nomeBau(const Layer& l, int x, int z, const TileEnt& e) { const int q = qualAntigo(l.o(x, z)); if (q == 4) return "Sarcófago"; if (q == 5) return "Túmulo Violado"; const Arca a = leArca(l, x, z, e); return a.esp ? a.sem ? "Espólio" : "Tesouro Enterrado" : BD[a.tipo].nome; }
 string origem(const Layer& l, int x, int z) { { const u32 i = l.idx(x, z); auto q = l.ents.find(i); if (q != l.ents.end() && q->second.kind == TE_CHEST) { const Arca a = leArca(l, x, z, q->second); if (a.esp && a.sem > 0 && a.sem < (int)mons.size()) return mons[a.sem].name; } } /* espolio diz de quem era */ if (l.kind == LK_SURFACE) return regionName(l.reg(x, z)); return l.name.empty() ? regionName(l.region) : l.name; }
 
 // ---------- sorteio ----------
