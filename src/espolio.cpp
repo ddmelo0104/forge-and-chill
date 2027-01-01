@@ -29,7 +29,7 @@ static const Levava LV[] = {
     { "olho_abissal", "gema_bruta", .08f, 1, 1, "Cílio, talvez" }, { "cavaleiro_breu", "carta", .04f, 1, 1, "Em branco" }, { "sombra", "obj:velas", .18f, 1, 1, "Tinha medo" }, { "drake_breu", "gema_bruta", .15f, 1, 2, "Começo de tesouro" }, { "automato", "min_cobre", .40f, 1, 3, "Peça que sobrou" }, { "salteador", "carta", .03f, 1, 1, "Da mãe" }, { "salteador", "chave_ferro", .05f, 1, 1, "Ferramenta" }, { "besteira_estrada", "pena", .40f, 1, 3, "Para as setas" },
 };
 void levavaMorreu(Mob& m) { // chamado no comeco da morte; solta do lado, sem bau
-    if (m.noDrop || m.ally || m.pet || m.boss || m.elite || m.stock || critter(m)) return; const string& k = m.D().key; int n = 0; for (auto& q : LV) if (k == q.mon) { if (n || !grng.chance(q.p * (1 + P.st.luck * .5f))) continue; n++; const int id = itemId(q.item); if (id <= 0) continue; dropItem(m.p, mk(id, grng.i(q.a, q.b)), .8f); fx::text(m.p + V3(0, .55f, 0), q.frase, hex(0xd8c8a8), .8f); }
+    if (m.noDrop || m.ally || m.pet || m.boss || m.elite || m.stock || critter(m)) return; const string& k = m.D().key; int n = 0; for (auto& q : LV) if (k == q.mon) { if (n || !grng.chance(q.p * (1 + P.st.luck * .5f))) continue; n++; const int id = itemId(q.item); if (id <= 0) continue; dropItem(m.p, mk(id, grng.i(q.a, q.b)), .8f); static float dita = -9; if (G.t < dita || G.t - dita > 1.6f) { dita = G.t; fx::text(m.p + V3(0, .55f, 0), q.frase, hex(0xd8c8a8), .8f); } } /* uma frase de cada vez */
 }
 int levavaConfere(string& s) { int n = 0; for (auto& q : LV) { if (monId(q.mon) <= 0) s += string(" bicho ") + q.mon; if (itemId(q.item) <= 0) s += string(" item ") + q.item; n++; } return n; }
 }
