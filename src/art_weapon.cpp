@@ -55,5 +55,5 @@ MB weaponMesh(const WLook& w) {
     case W_BORDAO: { m.mat(MC_DEFAULT).tex(MT_BARK).col(0x8a6440).tube({ {.012f,-.60f,0},{-.018f,-.15f,0},{.016f,.30f,0},{-.004f,.62f,0},{.05f,.76f,.0f},{.13f,.79f,0},{.17f,.71f,0} }, { .036f,.040f,.040f,.042f,.040f,.034f,.022f }, 7); m.tex(MT_CLOTH).col(0xa8483a).cyl({ 0,.40f,0 }, { 0,.50f,0 }, .056f, .056f, 7); m.mat(MC_SOFT).crystal({ .03f,.42f,0 }, { .5f,-1,0 }, .20f, .040f, 4, .8f); break; }
     case W_ALAUDE: { m.mat(MC_DEFAULT).tex(MT_PLANK).col(0xa8683a).ell({ 0,0,0 }, { .165f,.205f,.095f }, 10, 7); m.col(0xd8a060).box({ 0,0,.078f }, { .215f,.285f,.03f }, .06f); m.tex(0).col(0x2a1a18).ell({ 0,.02f,.092f }, { .050f,.050f,.012f }, 8, 4); m.tex(MT_PLANK).col(0x6a4028).box({ 0,.36f,.055f }, { .060f,.38f,.050f }, .01f).push().T(0, .56f, .045f).RX(-.7f).box({ 0,.05f,0 }, { .085f,.13f,.045f }, .01f).pop(); m.tex(0).col(0xf0e6cc, .1f).box({ -.014f,.20f,.098f }, { .009f,.66f,.010f }).box({ .014f,.20f,.098f }, { .009f,.66f,.010f }); break; }
     default: m.col(0xff00ff).box({ 0,.2f,0 }, { .1f,.4f,.1f }); }
-    if (w.tema) temaEnfeita(m, w); m.mat(MC_DEFAULT).tex(0); return m;
+    armaEnfeita(m, w); if (w.tema) temaEnfeita(m, w); m.mat(MC_DEFAULT).tex(0); return m;
 }
