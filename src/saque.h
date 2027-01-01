@@ -3,7 +3,9 @@
 #include "item.h"
 #include "world.h"
 struct MB; struct Item;
+struct Mob;
 namespace saque {
+void espolioDe(Mob& m, size_t antes); void levavaMorreu(Mob& m); int levavaConfere(std::string& s); // espolio.cpp
 // reliquias (reliquias.cpp): indice pelo item, -1 se nao e uma | raridade 3 a 5 | do chao vai para a colecao | modelo proprio | bandeja que abre sobre a grade da mochila
 int relDe(int itemId); int relRaro(int itemId); bool relPega(const Item& it); bool malhaPropria(const string& chave, MB& m); bool bandeja(float x, float y);
 enum Bau : u8 { MADEIRA = 0, FERRO, PRATA, OURO, OSSO, RAIZ, GELO, BRASA, RUNICO, MALDITO, REAL, BAUS };                       // aparencia e personalidade do bau; do mais pobre (MADEIRA) ao mais rico (REAL)
