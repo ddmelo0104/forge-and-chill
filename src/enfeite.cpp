@@ -52,7 +52,7 @@ void armaEnfeita(MB& m, const WLook& w, MoldeArma& F) {
 // ---------- na mao: o que se mexe ----------
 void armaViva(const Item& it, const M4& h, int malha) { // brasa do +6, chama do +9 e o sopro da forma desperta
     const int p = it.plus; const bool d = mestreDesperta(it); if (p < 6 && !d) return; const auto& I = gfx::info(malha); const float y0 = .18f, y1 = std::max(y0 + .1f, I.mx.y * .94f); const Metal& k = metals[std::max(0, it.m1 - 1)]; const int el = weaponElem(it); const Col luz = viva(el ? elemCol(el) : k.glow ? hex(k.glow) : hex(k.h)); auto onde = [&]() { return h.pt(V3(grng.f(-.07f, .07f), grng.f(y0, y1), 0)); };
-    if (p >= 6 && grng.chance(G.dt * (p >= 9 ? 7.f : 4.f))) { auto& q = fx::add(onde(), V3(grng.f(-.15f, .15f), grng.f(.5f, 1.1f), grng.f(-.15f, .15f)), grng.f(.35f, .7f), 3, hex(0xffc860), hex(0xc03a08), PT_SQ, true); q.drag = 1; }
+    if (p >= 6 && grng.chance(G.dt * (p >= 9 ? 7.f : 4.f))) { auto& q = fx::add(onde(), V3(grng.f(-.15f, .15f), grng.f(.5f, 1.1f), grng.f(-.15f, .15f)), grng.f(.35f, .7f), 2.2f, hex(0xffc860), hex(0xc03a08), PT_SQ, true); q.drag = 1; }
     if (p >= 9 && grng.chance(G.dt * 1.8f)) { auto& q = fx::add(onde(), V3(0, .15f, 0), .26f, 5, mix(luz, hex(0xffffff), .5f), luz, PT_STAR, true); q.shrink = true; }
-    if (d) { if (grng.chance(G.dt * 9)) { auto& q = fx::add(onde(), V3(grng.f(-.12f, .12f), grng.f(.3f, .9f), grng.f(-.12f, .12f)), grng.f(.30f, .55f), 3, luz, mulc(luz, .35f), PT_SQ, true); q.drag = 1.5f; } gfx::light(h.pt(V3(0, lerpf(y0, y1, .5f), 0)), toV3(luz) * (.20f + .04f * std::sin(G.t * 3.1f)), 2.1f, false); }
+    if (d) { if (grng.chance(G.dt * 9)) { auto& q = fx::add(onde(), V3(grng.f(-.12f, .12f), grng.f(.3f, .9f), grng.f(-.12f, .12f)), grng.f(.30f, .55f), 2.2f, luz, mulc(luz, .35f), PT_SQ, true); q.drag = 1.5f; } gfx::light(h.pt(V3(0, lerpf(y0, y1, .5f), 0)), toV3(luz) * (.20f + .04f * std::sin(G.t * 3.1f)), 2.1f, false); }
 }
