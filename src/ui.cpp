@@ -1,4 +1,5 @@
 // Telas do jogo: mochila, criacao, oficinas, loja, conversa, contratos
+#include "golpes.h"
 #include "uikit.h"
 #include "cozinha.h"
 #include "frentes.h"
@@ -64,6 +65,7 @@ static void equipLines(vector<TL>& v, const Item& it, int W) {
     int sl = isArmorT(t) ? 1 : isToolT(t) ? 2 : 0; for (auto& q : it.tr) { const TraitDef& d = traitDefs[q.id]; string s = traitText(q.id, q.lv, sl); v.push_back({ string(d.name) + " " + roman(q.lv), hex(d.col), F_BODY, 0, "", Col() }); if (!s.empty()) pushWrap(v, s, mix(cT, cD, .45f), F_BODY, 8, W); }
     if (sl == 0) for (int s : itemSyns(it)) { v.push_back({ string("Sinergia: ") + syns[s].name, hex(0xffd060), F_BODY, 0, "", Col() }); pushWrap(v, syns[s].desc, hex(0xe8c890), F_BODY, 8, W); }
     if (isWeaponT(t) && *w.abil) { pushWrap(v, string("Habilidade: ") + w.abil, cE, F_BODY, 0, W); pushWrap(v, w.abilDesc, mix(cT, cD, .45f), F_BODY, 8, W); if (it.type2) pushWrap(v, string("Herdada [F]: ") + wdef(it.type2 - 1).abil, hex(0xd8a0ff), F_BODY, 0, W); } if (it.core) v.push_back({ string("Gema: ") + gems[it.core - 1].name, hex(gems[it.core - 1].c), F_BODY, 0, "", Col() });
+    if (lendaDe(it)) pushWrap(v, lendaCostume(it), hex(0xffd890), F_BODY, 0, W); // lendas.cpp: o costume da arma
     if (it.uniq && it.uniq <= (int)uniques.size()) pushWrap(v, string("“") + uniques[it.uniq - 1].lore + "”", hex(0xc8a070), F_BODY, 0, W);
 }
 static void pratoLines(vector<TL>& v, const Item& it, int W) { // comida da cozinha livre: estrelas, efeitos e do que e feita
