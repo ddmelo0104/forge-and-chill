@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.5.1
+﻿FORGE & CHILL 1.6
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -12,11 +12,13 @@ COMO ABRIR
   Precisa de Windows 10 ou 11 (64 bits) e vídeo com OpenGL 3.3.
 
 COMEÇANDO
-  A estrela dourada no mapa mostra o próximo passo da história.
-  Fale com Brunhilda, a ferreira da Vila Brasa. Ela aponta a primeira mina.
-  Dois minérios viram um lingote na fornalha. Os lingotes viram arma, ferramenta,
-  armadura ou joia na bigorna. Todo metal tem um traço próprio, e o segundo
-  metal empresta o traço dele à peça.
+  Quem nunca jogou aprende jogando: Brunhilda, a ferreira, chama você logo na
+  chegada, dá o metal da primeira arma e mostra o caminho. Siga a seta e as
+  fagulhas douradas até a Mina-Escola, traga minério, derreta e forje.
+  Dois minérios viram um lingote na fornalha (o carvão entra junto). Os
+  lingotes viram arma, ferramenta, armadura ou joia na bigorna. Todo metal
+  tem um traço próprio, e o segundo metal empresta o traço dele à peça.
+  Depois disso, a estrela dourada no mapa mostra o próximo passo da história.
 
 CONTROLES
   W A S D ............ andar
@@ -112,6 +114,21 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
   - Mudar de cara, cabelo ou roupa: Esc > Mudar a aparência.
+
+NOVIDADES DA 1.6  (todas as jornadas continuam valendo)
+  - Começo novo: a ferreira ensina a forjar, achar a mina e derreter, um passo
+    de cada vez, com seta, fagulhas pelo caminho e dicas só na hora certa.
+  - Mina-Escola: a primeira caverna é clara, calma e tem veios de sobra.
+    (O começo novo aparece em jornadas novas.)
+  - Jornadas protegidas: um arquivo estragado por queda de energia é
+    percebido, e o jogo abre a cópia anterior sozinho.
+  - Nada se perde ao sair: saque de baú, peça na bigorna, item na mão do
+    mouse, oferenda de chefe e o portal do último chefe ficam guardados.
+  - A invasão da vila só termina depois da terceira onda.
+  - Arrastar e soltar itens com o mouse.
+  - Lojas, baús e pilhas grandes não duplicam nem somem com itens.
+  - Guias e quadros que faltavam em cidades, e portas sem árvore na frente.
+  - Muitos outros acertos, achados em sete rodadas de teste.
 
 NOVIDADES DA 1.5.1  (todas as jornadas continuam valendo)
   - Colisões refeitas: cada objeto agora barra no formato do próprio desenho.

@@ -93,6 +93,14 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.
 - Roteiros uteis: `criar`, `espelho`, `look campo valor`, `abac n`, `atua n`, `prova tipo`, `gira angulo`, `fere n`, `semente`. Galerias da bancada: `perto0` a `perto2`, `seguraN`, `golpeN`, `andaN`, `gestoN`, `rola0`.
 
+## Comeco e jornadas (1.6)
+- `comeco.cpp`: `G.inicio[0]` = 0 jornada antiga, 1 falar com a ferreira, 2 forjar a primeira arma, 3 mostrar, 4 seguir `G.story`. Alvo, texto, seta, trilha e dicas saem todos dali; `comecoFoco` decide se a tecla E fica com a bigorna ou a fornalha.
+- Mina-Escola: `fazEscola` limpa a sala em volta da primeira descida de `LID_CAVE1`, so em jornada nova. `naEscola` tira os bichos e baixa o perigo.
+- `G.inicio`: 1 dicas aprendidas, 2 final visto, 3 ondas da invasao, 4 lingotes dados, 5 oferenda do chefe em luta.
+- Jornada: a secao `FIM.` leva a soma do arquivo; 7777 marca as antigas (ate a 1.5.1), que abrem pelo descompressor `Cauto`, com limites conferidos.
+- Nunca entregar recompensa dentro de `later`: a fila some ao salvar, sair ou trocar de camada. Entregue na hora e atrase so o efeito.
+- `consertaMundo` repoe guia e quadro que faltem numa cidade e tira arvore da frente de porta.
+
 ## Colisoes (1.5.1)
 - O que barra sai do desenho: `corpos.cpp` tira a mancha da malha entre 0,20 e 1,10 de altura (folha nao conta) e guarda a distancia ate a borda. `ObjDef::r` so decide se barra (r > 0, `solid` ou `firme`) e serve ao gerador: nao mexer, as masmorras mudariam.
 - `phys.cpp`: `moveBody` empurra para fora pela normal. Quem ja esta dentro so pode sair (nunca afundar mais). `desencosta` roda todo quadro; `tiraDeDentro` desliza quem ficou no miolo.
