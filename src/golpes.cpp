@@ -278,3 +278,18 @@ void golpePainel() { // pontinhos da sequencia aos pes do heroi e a barra do car
 }
 bool golpeCheio() { return S.carga && S.forca >= .99f; } int golpeDado() { return S.fim ? 2 : S.carga ? 3 : S.arr ? 1 : 0; }
 void golpeNota() { S.notas = std::min(6, S.notas + 1); S.notasT = 3.f; }
+// ---------- desenho pequeno de cada golpe (dica da arma e pagina da maestria) ----------
+void golpeIcone(int ak, float x, float y, Col c, bool fim) { // cabe em 14 x 14
+    using namespace ui; const float cx = x + 7, cy = y + 7; auto arco = [&](float px, float py, float r, float a0, float a1, float kx = 1, float ky = 1) { V2 q; const int n = 9; for (int i = 0; i <= n; i++) { const float a = a0 + (a1 - a0) * i / n; const V2 p(px + std::cos(a) * r * kx, py + std::sin(a) * r * ky); if (i) line(q.x, q.y, p.x, p.y, c, 1.3f); q = p; } }; auto ponta = [&](float px, float py, float a) { line(px, py, px - std::cos(a - .6f) * 3.6f, py - std::sin(a - .6f) * 3.6f, c, 1.3f); line(px, py, px - std::cos(a + .6f) * 3.6f, py - std::sin(a + .6f) * 3.6f, c, 1.3f); };
+    if (fim) { rect(x - 1, y - 1, 16, 16, Col(200, 140, 40, 46)); frameRect(x - 1, y - 1, 16, 16, Col(224, 164, 64, 190)); }
+    switch (ak) {
+    case 1: case G_RACHA: case G_SALTO: arco(cx - 3, cy + 3, 7, -2.2f, -.1f); ponta(cx + 4, cy + 3, 1.5f); if (ak != 1) { line(x + 2, y + 13, x + 12, y + 13, c, 1.3f); line(cx + 2, y + 13, cx, y + 10, c, 1.2f); } break;
+    case G_SOBE: case G_GANCHO: arco(cx - 3, cy - 3, 7, 2.2f, .1f); ponta(cx + 4, cy - 3, -1.5f); break;
+    case 2: case 10: case G_FUNDO: case 11: case G_INVESTE: line(x + 1, cy, x + 12, cy, c, ak == G_FUNDO || ak == G_INVESTE ? 2.2f : 1.4f); ponta(x + 13, cy, 0); if (ak == 11 || ak == G_INVESTE) line(x + 13, y + 2, x + 13, y + 12, c, 1.4f); break;
+    case G_GIRA: arco(cx, cy, 5.4f, .5f, 5.9f); ponta(cx + 5.1f, cy - 1.6f, 1.9f); break; case G_XIS: line(x + 2, y + 2, x + 12, y + 12, c, 1.5f); line(x + 12, y + 2, x + 2, y + 12, c, 1.5f); break;
+    case 3: case 4: case 6: case 13: case G_COICE: case G_ORBE: line(x + 1, cy, x + 8, cy, c, 1.2f); rect(x + 8, cy - (ak == G_ORBE ? 3.f : 2.f), ak == G_ORBE ? 6.f : 4.f, ak == G_ORBE ? 6.f : 4.f, c); if (ak == G_COICE) { line(x + 1, cy - 3, x + 4, cy - 3, c, 1.2f); line(x + 1, cy + 3, x + 4, cy + 3, c, 1.2f); } break;
+    case G_TRIPLO: case G_FOLHAS: case G_ABRE: case G_RAJADA: for (int i = -1; i <= 1; i++) if (i || ak != G_ABRE) { line(x + 1, cy + i * 1.5f, x + 10, cy + i * 4.5f, c, 1.2f); rect(x + 10, cy + i * 4.5f - 1, 2, 2, c); } break;
+    case G_FINCA: case G_ACORDE: arco(cx, cy, 6, 0, TAU, 1, .62f); arco(cx, cy, 3, 0, TAU, 1, .62f); break; case 12: arco(cx, cy, 5.5f, -.9f, .9f); arco(cx - 3, cy, 5.5f, -.8f, .8f); break; case 5: case G_PALMA: sprite(SP_FIST, x + 2, y + 2, c); break; case G_LACO: arco(cx - 2, cy, 4, .6f, 6.0f); line(cx + 2, cy, x + 13, cy, c, 1.3f); break;
+    case G_REVES: case G_BORDA: case G_SACA: arco(cx, cy - 5, 8.4f, .45f, 2.7f, .78f); ponta(x + 1, cy - 1.5f, -2.0f); break; default: arco(cx, cy - 5, 8.4f, 2.7f, .45f, .78f); ponta(x + 13, cy - 1.5f, -1.1f); break; }
+}
+void golpeIcones(int t, float x, float y) { const Estilo& e = estiloDe(t); for (int i = 0; i < e.n; i++) golpeIcone(e.s[i].ak, x + i * 19, y, i == e.n - 1 ? hex(0xffd878) : hex(0xd8c8b0), i == e.n - 1); }
