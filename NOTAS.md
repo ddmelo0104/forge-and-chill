@@ -93,6 +93,23 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.
 - Roteiros uteis: `criar`, `espelho`, `look campo valor`, `abac n`, `atua n`, `prova tipo`, `gira angulo`, `fere n`, `semente`. Galerias da bancada: `perto0` a `perto2`, `seguraN`, `golpeN`, `andaN`, `gestoN`, `rola0`.
 
+## Regioes novas e dificuldade (1.7)
+- `R_CEU` (14, nivel 12) e `R_RUBRO` (15, nivel 25) so nascem em jornadas novas. Cidades `TW_CEU` e `TW_RUBRO`; as antigas ficam com 12 cidades e o mapa delas: nunca supor o tamanho, usar `W.towns.size()` e `l.w`.
+- Ilhas: `G_VOID` com nivel `NUVEM` e o mar de nuvens (liquido 5 no shader). `regioes.cpp` cuida dos sopros de vento, do resgate de quem cai na nuvem, da Fonte Rubra e do pisoteio. So a Raposa-do-Vento (montaria 14) anda na nuvem.
+- Chefes: Vharok (`grifo`, oferenda `apito_ceu`) e Valdoren (`conde_rosas`, `convite_rubro`). Ataques B_FURA, B_JARDIM, B_PETALAS e B_DRENO. `limpo` em `lairs()` impede copa por cima da luta.
+- Metais 64 a 79 em `data.cpp`; poderes deles em `poder2.cpp`.
+- `dificuldade.cpp` junta tudo: `aperto(nivel)` e a curva, `aprendiz()` protege o comeco (sem chefe vencido e ate o dia 7), `corpo2` da corpo as criaturas do nivel 4 ao 10, `esperaCura`, `folgaGolpe`, `vezDeAtacar`, `respiroChefe`.
+- Fardo: `G.fardo`, um so. Camada que some (Abismo, arena, masmorra que surge) manda o fardo para a saida dela.
+- Guardiao de masmorra: `vesteGuardiao`. Acima do nivel 24 o golpe cresce devagar, senao passa dos chefes de regiao.
+- Medir luta: `equipa TIER arma qualidade` e `duelo chave nivel quadros n elite grau+1`. Criatura da noite some de dia: medir com `hora 21`.
+
+| Luta (Normal, espada do nivel, qualidade 1) | tempo | vidas perdidas sem desviar |
+|---|---|---|
+| Rei Geleia 3, Mae Sapo 9, Leviata 13 | 55 s, 77 s, 96 s | 3, 7, 7 |
+| Vharok 15, Jarl 16, Vesper 22 | 96 s, 103 s, 91 s | 9, 9, 9 |
+| Rei Oco 25, Valdoren 28, Devorador 34 | 103 s, 108 s, 118 s | 10, 15, 15 |
+| Guardiao grau 1, 3, 5 | 35 s, 69 s, 105 s | 1, 8, 16 (no campo; la os lacaios dele batem mais que na masmorra, onde `masmForca` acerta) |
+
 ## Comeco e jornadas (1.6)
 - `comeco.cpp`: `G.inicio[0]` = 0 jornada antiga, 1 falar com a ferreira, 2 forjar a primeira arma, 3 mostrar, 4 seguir `G.story`. Alvo, texto, seta, trilha e dicas saem todos dali; `comecoFoco` decide se a tecla E fica com a bigorna ou a fornalha.
 - Mina-Escola: `fazEscola` limpa a sala em volta da primeira descida de `LID_CAVE1`, so em jornada nova. `naEscola` tira os bichos e baixa o perigo.

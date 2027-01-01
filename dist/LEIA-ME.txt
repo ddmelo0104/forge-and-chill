@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.6
+﻿FORGE & CHILL 1.7
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -98,7 +98,7 @@ ALGUMAS DICAS, SEM ESTRAGAR SURPRESAS
   - Depois do fim, a escada continua descendo.
 
 COISAS PARA FAZER ENTRE UMA MINA E OUTRA
-  - Montarias: 14 bichos, doze à venda pelas cidades e dois em segredo. Um nada,
+  - Montarias: 16 bichos, catorze à venda pelas cidades e dois em segredo. Um nada,
     um pisa na lava, um voa e os de pelo aguentam a nevasca. Veja Diário > Montarias.
   - Corrida da cidade: quem vende a montaria organiza a volta por bandeiras.
     Bronze dá para tentar a pé.
@@ -114,6 +114,28 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
   - Mudar de cara, cabelo ou roupa: Esc > Mudar a aparência.
+
+NOVIDADES DA 1.7  (todas as jornadas continuam valendo)
+  As regiões e os minérios novos aparecem em jornadas novas. A dificuldade e o
+  fardo valem para todas.
+  - Ilhas Partidas: terras que flutuam sobre um mar de nuvens, com pontes de
+    tábua e sopros de vento que levam você de uma ilha a outra. Lá ficam a
+    cidade de Altavela e o ninho de Vharok, o Grifo da Tormenta.
+  - Jardim Carmesim: um jardim de rosas onde nunca amanhece. Lá ficam a cidade
+    de Candeia e o salão de Valdoren, o Conde das Rosas.
+  - Dezesseis metais novos, da mica do começo ao cosmita, 80 ao todo. Cada um
+    tem cor, brilho e poder próprios.
+  - Quatro armas de chefe, dois lendários, duas montarias e oito romances.
+  - Uma delas, a Raposa-do-Vento, corre por cima das nuvens.
+  - Mais dificuldade, que aperta aos poucos conforme a região:
+      criaturas e chefes mais resistentes, mais criaturas atacando juntas;
+      uma espera curta entre uma poção e outra, com a contagem na tela;
+      quem cai deixa um fardo no chão, com parte das moedas e dos materiais.
+      Volte até ele para pegar tudo. O mapa mostra onde está.
+  - O começo continua calmo: na primeira semana, antes do primeiro chefe, a
+    espera é menor e nenhum material fica para trás.
+  - Guardiões de masmorra agora ficam mais fortes a cada grau.
+  - Para deixar o jogo mais leve ou mais duro: Esc > Opções > Dificuldade.
 
 NOVIDADES DA 1.6  (todas as jornadas continuam valendo)
   - Começo novo: a ferreira ensina a forjar, achar a mina e derreter, um passo
