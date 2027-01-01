@@ -67,7 +67,7 @@ void atalho(int k) {
 void tick(float dt) {
     if (G.scr == SC_NONE && In.atalho && usado() && P.dead < 0 && !G.transF && !G.cena) atalho(In.atalho); (void)dt;
     if (on.deus && P.dead < 0) { G.cheat = true; P.hp = P.st.mhp; for (auto& t : P.s.t) t = 0; for (int b : { BF_VENENO, BF_FOGO, BF_GELO, BF_LENTO }) if (P.bt[b] > 0) { P.bt[b] = 0; P.bl[b] = 0; } }
-    if (on.pronto) { P.abCd[0] = P.abCd[1] = 0; P.rollCd = P.drinkCd = P.timeCd = 0; } if (on.gratis && P.coins < 1000000) P.coins = 1000000;
+    if (on.pronto) { P.abCd[0] = P.abCd[1] = 0; P.rollCd = P.drinkCd = P.curaCd = P.timeCd = 0; } if (on.gratis && P.coins < 1000000) P.coins = 1000000;
     if (esperaNpc >= 0 && !G.transF && G.scr == SC_NONE) { const int id = esperaNpc; esperaNpc = -1; if (G.cur->id == esperaCamada) for (size_t i = 0; i < G.npcs.size(); i++) if (G.npcs[i].id == id) { trazNpc((int)i); break; } }
     if (esperaCena && !G.transF && G.scr == SC_NONE) { const int k = esperaCena; esperaCena = 0; V3 q; estradaTeste(k, -1); if (P.layer == 0 && estrada().tipo == k) { if (distXZ(estradaOnde(), P.p) > 12 && juntoDaCena(q)) gotoLayer(0, q); } else toast("O encontro não coube nesta estrada. Tente de novo"); }
     for (size_t k = 0; k < trazidos.size();) { Npc* n = nullptr; for (auto& q : G.npcs) if (q.id == trazidos[k]) n = &q; const bool longe = !n || n->layer != G.cur->id || distXZ(n->p, P.p) > 45; if (!longe) { k++; continue; } if (n && n->hin < 0 && n->town >= 0 && !G.transF) devolve(*n); if (!G.transF) trazidos.erase(trazidos.begin() + k); else k++; } // longe dos olhos, cada um volta para a propria rotina
