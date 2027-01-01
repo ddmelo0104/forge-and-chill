@@ -115,5 +115,5 @@ void initObjs() {
     for (auto& d : objs) { float R = 0, h = 0; for (int m : d.mesh) { const auto& i = gfx::info(m); R = std::max(R, std::max(std::max(-i.mn.x, i.mx.x), std::max(-i.mn.z, i.mx.z))); h = std::max(h, i.mx.y); } float k = d.rnd ? d.s1 : 1, a = R * k + h * k * .8f + 1; d.alc = std::max(d.fw > 1 || d.r > .6f ? 9.f : 4.f, a > 8 ? a : 0); }
     logf("%d objetos, %d malhas", (int)objs.size(), gfx::meshCount());
     // estatuetas dos chefes: o nome e a figura chegam depois, quando as criaturas ja existem (mons.cpp)
-    for (const char* k : { "rei_geleia", "velho_carvalho", "mae_sapo", "capitao", "leviata", "jarl", "ignaroth", "vesper", "rei_oco", "coelho_sang", "dama_lago", "sineiro", "primeiro_ferreiro", "vyrkhan", "devorador", "rainha_ambar" }) { ObjDef& e = add(string("estatua_") + k, "Estatueta"); e.hp = 2; e.r = .24f; furn(e, 9); e.xp = 0; }
+    for (const char* k : { "rei_geleia", "velho_carvalho", "mae_sapo", "capitao", "leviata", "jarl", "ignaroth", "vesper", "rei_oco", "coelho_sang", "dama_lago", "sineiro", "primeiro_ferreiro", "vyrkhan", "devorador", "rainha_ambar", "grifo", "conde_rosas" }) { ObjDef& e = add(string("estatua_") + k, "Estatueta"); e.hp = 2; e.r = .24f; furn(e, 9); e.xp = 0; }
 }
