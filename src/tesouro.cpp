@@ -1,5 +1,6 @@
 // Caca ao tesouro: o mapa vira um X no mundo; tres golpes de pa, sobe um bau e, as vezes, os antigos donos
 #include "game.h"
+#include "saque.h"
 #include "gen.h"
 #include "chars.h"
 #include "gfx.h"
@@ -11,7 +12,7 @@ int cavando = -1; float cavT = 0; const float CAVA = 2.65f;
 V3 meio(const Mapa& m) { return V3(m.x + .5f, floorAt(*G.cur, m.x + .5f, m.z + .5f), m.z + .5f); }
 bool chaoBom(const Layer& l, int x, int z) { if (!l.in(x - 3, z - 3) || !l.in(x + 3, z + 3)) return false; const int lv = l.L(x, z); for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { const int X = x + i, Z = z + j; if (!freeSpot(l, X, Z) || l.L(X, Z) != lv || isLiquid(l.g(X, Z)) || (l.flag[l.idx(X, Z)] & (CF_SAFE | CF_ROAD | CF_MINE))) return false; if (std::abs(i) < 2 && std::abs(j) < 2 && l.o(X, Z)) return false; } return true; }
 void desenterra(int k) {
-    const Mapa m = G.mapas[k]; G.mapas.erase(G.mapas.begin() + k); Layer& l = *G.cur; const V3 c = meio(m); if (l.o(m.x, m.z)) removeObj(l, m.x, m.z); placeObj(l, m.x, m.z, objId("bau_t")); TileEnt e; e.kind = TE_CHEST; e.a = m.tier; e.b = m.reg; l.ents[l.idx(m.x, m.z)] = e;
+    const Mapa m = G.mapas[k]; G.mapas.erase(G.mapas.begin() + k); Layer& l = *G.cur; const V3 c = meio(m); if (l.o(m.x, m.z)) removeObj(l, m.x, m.z); if (!saque::tesouroSobe(l, m.x, m.z, m.tier, m.reg)) { placeObj(l, m.x, m.z, objId("bau_t")); TileEnt e; e.kind = TE_CHEST; e.a = m.tier; e.b = m.reg; l.ents[l.idx(m.x, m.z)] = e; }
     if (distXZ(P.p, c) < 1.f) { V3 u = distXZ(P.p, c) > .05f ? norm(V3(P.p.x - c.x, 0, P.p.z - c.z)) : V3(0, 0, 1); for (int i = 0; i < 8; i++) { const float a = std::atan2(u.x, u.z) + (i & 1 ? 1 : -1) * ((i + 1) / 2) * .8f; const V3 q = c + fwd(a) * 1.05f; if (freeSpot(l, ifloor(q.x), ifloor(q.z))) { P.p.x = q.x; P.p.z = q.z; break; } } }
     G.conta[7]++; banner("Tesouro!", "A pá bateu em madeira", hex(0xffd890)); snd::ui("levelup"); snd::play("woodbreak", c, .7f, .8f); fx::ring(c, 1.5f, hex(0xffd070)); fx::flash(c + V3(0, .8f, 0), hex(0xffc860), 5, .5f); fx::burst(c + V3(0, .3f, 0), 22, hex(0x7a5a3c), hex(0x3a2a1e), 3.6f, 4, .8f); fx::burst(c + V3(0, .5f, 0), 14, hex(0xffe080), hex(0xff9030), 3, 2.5f, .8f, PT_STAR, true); fx::shake(.25f); gainXp(SK_COLETA, 18.f + m.tier * 6);
     const int lv = std::max(1, levelAt(c.x, c.z)); if (G.conta[7] > 1 && grng.chance(.5f)) { int n = 0; for (int i = 0; i < 2 + (lv >= 6) + (lv >= 13); i++) { V3 q; if (!nearFree(l, c, 2.4f, 4.6f, grng, q)) continue; Mob& b = spawnMob(monId("pirata"), q, lv, i == 0 && lv >= 8); b.awake = true; b.an.spawn = 0; b.yaw = std::atan2(P.p.x - q.x, P.p.z - q.z); n++; } if (n) { later(.7f, [] { toast("Os antigos donos ouviram a pá"); snd::ui("bone", .8f, .8f); }); } }

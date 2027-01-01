@@ -1,3 +1,4 @@
+#include "mapa.h"
 #include "tex.h"
 #include "gfx.h"
 
@@ -208,15 +209,16 @@ void cards(Cards& c) {
     for (int i = 0; i < 4; i++) { c.at(CD_FLAME0 + i); for (int y = 0; y < 16; y++) { float u = 1 - y / 15.f; float w = std::sin(std::pow(1 - u, .7f) * PIF * .62f) * 5.2f * (1 - u * .55f); float cx = 7.5f + std::sin(u * 5 + i * 1.6f) * 1.8f * u; for (int x = 0; x < 16; x++) { float d = std::fabs(x - cx); if (d < w) c.px(x, y, clampf(.98f - d / std::max(w, .5f) * .42f - u * .32f, .2f, 1.f)); } } }
     c.at(CD_WISP); for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { float d = std::hypot(x - 7.5f, y - 7.5f); if (d < 5.5f) c.px(x, y, 1 - d / 9); }
 }
+#include "tex_mapa.inl"
 } // anon
 
 Col groundColor(int g) { return gAvg[g & 63]; } Col blockColor(int b) { return bAvg[b & 31]; }
 bool grassy(int g) { return (g >= G_GRASS && g <= G_GRASS_ASTRAL) || g == G_GRASS_CEU || g == G_GRASS_RUBRO; }
 void buildTextures() {
     int n = 64 + B_COUNT * 2; vector<u8> d((size_t)64 * 48 * 4 * n, 255); auto put = [&](int l, const Tx& t) { memcpy(&d[(size_t)l * 64 * 48 * 4], t.p.data(), 64 * 48 * 4); };
-    vector<float> rk(64); for (int i = 0; i < G_COUNT; i++) { Tx t(64, 48, Col(0, 0, 0)); ground(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = (float)i; } rk[G_WETFARM] = (float)G_FARM; rk[G_ICE] = 12.5f; rk[G_ASH] = 21; rk[G_GRAVEL] = 14.5f; rk[G_BONE] = 18.5f; gfx::setRanks(rk);
+    vector<float> rk(64); for (int i = 0; i < G_COUNT; i++) { Tx t(64, 48, Col(0, 0, 0)); ground(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = (float)i; } for (int i = V_TRIGO; i < 64; i++) { Tx t(64, 48, Col(0, 0, 0)); chaoMapa(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = rankMapa(i); } rk[G_WETFARM] = (float)G_FARM; rk[G_ICE] = 12.5f; rk[G_ASH] = 21; rk[G_GRAVEL] = 14.5f; rk[G_BONE] = 18.5f; gfx::setRanks(rk);
     for (int b = 1; b < B_COUNT; b++) { Tx s(64, 48, Col(0, 0, 0)), t(64, 48, Col(0, 0, 0)); block(b, s, t); put(64 + b * 2, s); put(65 + b * 2, t); bAvg[b] = avg(s); }
     gfx::setTileTex(64, 48, n, d);
     vector<u8> m((size_t)64 * 64 * 4 * MT_COUNT); for (int i = 0; i < MT_COUNT; i++) { Tx t = detail(i); memcpy(&m[(size_t)i * 64 * 64 * 4], t.p.data(), 64 * 64 * 4); } gfx::setMaterialTex(64, MT_COUNT, m);
-    Cards c; cards(c); vector<u8> k(256 * 256 * 4); memcpy(k.data(), c.t.p.data(), k.size()); gfx::setCardTex(256, k);
+    Cards c; cards(c); cardsMapa(c); vector<u8> k(256 * 256 * 4); memcpy(k.data(), c.t.p.data(), k.size()); gfx::setCardTex(256, k);
 }
