@@ -29,6 +29,9 @@ void objetosMarcos() {
 }
 static bool dePe(const Layer& l, const Marco& m) { return l.in(m.x, m.z) && !objDef(l.o(m.x, m.z)).key.compare(0, 6, "marco_"); }
 static V3 centro(const Layer& l, int k) { const Marco& m = E.marcos[k]; const Gig& g = GIG[k]; return V3(m.x - g.fw / 2 + g.fw * .5f, (float)l.L(m.x, m.z), m.z - g.fd / 2 + g.fd * .5f); }
+bool vazio(const Layer& l, int x, int z) { // dentro da pegada de um gigante, mas sem obra no chao: ali nasce capim e nao cai sombra de canto
+    if (!E.novo || l.id != LID_SURF) return false; int X = x, Z = z; if (!objOrigin(l, X, Z)) return false; const ObjDef& d = objDef(l.o(X, Z)); if (d.fw < 10 || d.key.compare(0, 6, "marco_")) return false; const Corpo* c = corpoDe(d, 0); return c && c->dist(x + .5f - (X - d.fw / 2 + d.fw * .5f), z + .5f - (Z - d.fd / 2 + d.fd * .5f)) > .35f;
+}
 static struct { int k = -1; float t = 0, r = 0; } che; static int perto = -1; static float dPerto = 1e9f; static const float RAIO = 230, DUR = 2.4f;
 void marcosZera() { che.k = -1; che.t = che.r = 0; perto = -1; dPerto = 1e9f; }
 static void abre(Layer& l, int cx, int cz, float r0, float r1) { // risca no mapa o anel entre os dois raios
