@@ -23,6 +23,7 @@ namespace mapa {
 int chaoVisto(const Layer& l, int x, int z, int g); // o ladrilho que aparece naquela celula
 float tinta(const Layer& l, int x, int z, float fx, float fz, int& ix); // forca (0..1) e numero da tinta do chao; ix 0 = sem tinta
 const float* tintas();                              // 64 x RGB para o desenho do terreno
+int parede(const Layer& l, int x, int z);           // pedra do degrau naquela sub-regiao (0 = a de sempre)
 int tintaReg(const Layer& l, int x, int z);         // tinta geral da regiao (0 = nenhuma)
 Col tinge(const Layer& l, int x, int z, Col c);     // a mesma tinta numa cor solta (capim da regiao)
 bool mato(const Layer& l, int x, int z, const Capim& G); // rasteiras da sub-regiao; false = usa as da regiao
