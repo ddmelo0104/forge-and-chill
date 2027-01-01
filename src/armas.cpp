@@ -18,7 +18,7 @@ static vector<u32> perto(V3 p, float r) { vector<u32> v; for (auto& m : G.mobs) 
 static void bate(u32 id, float d, int el, V3 de, float kn, bool proc = false, bool crit = false) { if (Mob* m = mobById(id)) if (m->dead < 0) { Hit h; h.dmg = d; h.elem = el; h.from = de; h.knock = kn; h.abil = true; h.noproc = !proc; h.crit = crit; hurtMob(*m, h); } }
 static void nota(V3 p, Col c, float som = .55f) { static const float esc[] = { 1.f, 1.122f, 1.26f, 1.498f, 1.682f, 2.f, 2.245f }; const float f = esc[E.nota++ * 5 % 7]; snd::play("lira", p, som, f * .75f); for (int i = 0; i < 2; i++) { auto& q = fx::add(p + V3(grng.f(-.2f, .2f), grng.f(0, .3f), grng.f(-.2f, .2f)), V3(grng.f(-.7f, .7f), grng.f(.8f, 1.5f), grng.f(-.7f, .7f)), .8f, 7, c, mulc(c, .5f), PT_RUNE | (grng.i(0, 15) << 4), true); q.drag = 1; q.shrink = false; } }
 
-void armasZera() { tufoes.clear(); ondas.clear(); marcas.clear(); disco = Disco(); band.on = false; E = {}; E.pp = P.p; chefeZera(); golpeZera(); }
+void armasZera() { tufoes.clear(); ondas.clear(); marcas.clear(); disco = Disco(); band.on = false; E = {}; E.pp = P.p; chefeZera(); golpeZera(); mestreLimpa(); }
 bool armaFora(int mesh) { return (disco.on && disco.mesh == mesh) || golpeFora(mesh); } // o escudo arremessado nao aparece no braco
 bool armaEspera() { return E.espera > 0; }
 
@@ -51,9 +51,9 @@ void armaNota(V3 p, Col c, float som) { nota(p, c, som); } void tufaoSolto(V3 p,
 void armaMarca(u32 id, float t, float k) { for (auto& q : marcas) if (q.id == id) { q.t = std::max(q.t, t); q.k = std::max(q.k, k); return; } if (marcas.size() < 24) marcas.push_back({ id, t, k }); }
 
 // ---------- o que cada acerto, abate e ferida provoca ----------
-float armaMul(const Mob& m, const Hit&) { float k = chefeMul(m) * mesaMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k * golpeMul(m); }
-float armaCrit(const Mob& m) { return P.tw[T_ESGRIMA] && E.alvo == m.id ? Wt(T_ESGRIMA) * std::min(8, E.seg) : 0.f; }
-float armaRitmo() { return (E.compasso > 0 ? 1.25f : 1.f) * chefeRitmo(); }
+float armaMul(const Mob& m, const Hit& h) { float k = chefeMul(m) * mesaMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k * golpeMul(m) * mestreMul(m, h); }
+float armaCrit(const Mob& m) { return (P.tw[T_ESGRIMA] && E.alvo == m.id ? Wt(T_ESGRIMA) * std::min(8, E.seg) : 0.f) + mestreCrit(m); }
+float armaRitmo() { return (E.compasso > 0 ? 1.25f : 1.f) * chefeRitmo() * mestreRitmo(); }
 static int petisco(const Mob& m) { vector<int> v; for (auto& q : m.D().drops) { const int id = itemId(q.item); if (id && ingrediente(id)) v.push_back(id); } if (v.empty()) return 0; return grng.pick(v); }
 void armaAcerto(Mob& m, const Hit& h, float d, bool crit, float pc) {
     chefeAcerto(m, h, d, crit, pc); mesaAcerto(m, h, d, crit, pc);
@@ -77,7 +77,7 @@ bool armaEvita(V3 from, Mob* src) { // Contratempo: quem bate na guarda leva a r
     later(.09f, [=] { if (Mob* t = mobById(id)) { fx::beam(P.p + V3(0, .8f, 0), meio(*t) + fwd(P.yaw) * .8f, .16f, c, .22f); for (int i = 0; i < 3; i++) fx::slash(t->p, P.yaw + i * 1.05f, 2.2f, .2f, 1.7f, i ? c : hex(0xffffff), .2f, 1, .7f, .6f * (i - 1)); applyStatus(t->s, S_STUN, t->boss ? .3f : 1.2f); } bate(id, W * 3.6f, el, P.p, 1.6f, true, true); fx::shake(.3f); G.hitstop = std::max(G.hitstop, .07f); snd::play("slash2", P.p, 1, 1.3f); }); return true;
 }
 float armaAmortece(float d, V3 from, Mob* src) {
-    golpeAmortece(d, from, src);
+    golpeAmortece(d, from, src); mestreAmortece(d, src);
     V3 v = from - P.p; v.y = 0; const bool frente = len(v) > .05f && std::fabs(wrapAngle(std::atan2(v.x, v.z) - P.yaw)) < 1.15f; const Item& it = held(); if (frente && it.ok() && it.type == W_ESCUDO + 1 && !disco.on) { d *= .55f; fx::burst(P.p + V3(0, .8f, 0) + norm(v) * .5f, 8, hex(0xffffff), hex(0xffe080), 3, 3.4f, .22f, PT_STAR, true); snd::play("clang", P.p, .8f, .8f); if (src && !src->boss) src->push += norm(v) * 3.f; }
     if (frente && P.ta[T_BALUARTE]) d *= 1 - std::min(.6f, At(T_BALUARTE)); if (src && band.on && distXZ(src->p, band.p) < band.r) d *= .75f; return d;
 }
