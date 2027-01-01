@@ -3,9 +3,10 @@
 #include "world.h"
 namespace art {
 struct PedraC { u32 pedra, claro, escuro, musgo, brilho; int tex, planta; }; // cores da pedra por regiao, na ordem de regIx
-static const PedraC PC[10] = { { 0x857d78,0xa39a8e,0x5e5856,0x5e7a3a,0xffb060,MT_BRICK,CD_VINE },{ 0x6e7462,0x8a9078,0x4a5044,0x4e7a3a,0x9af070,MT_BRICK,CD_MOSS },{ 0x6a6a56,0x84846a,0x48483a,0x5e7034,0xc0e060,MT_BRICK,CD_VINE },{ 0x78868c,0x98a8aa,0x525e66,0x4e7a70,0x70e0e0,MT_BRICK,CD_VINE },{ 0xb08c5c,0xd0b080,0x7e6040,0x9a8a4a,0xffc060,MT_BRICK,CD_TWIG0 },
-    { 0x8ca4b8,0xc8dcea,0x5e7488,0xe8f0f6,0x90d8ff,MT_BRICK,CD_CRYSTALS },{ 0x4e444a,0x6a5c60,0x322a30,0x7a2a18,0xff7030,MT_BRICK,CD_EMBERWEED },{ 0x6e5e94,0x9a86c4,0x483c66,0x8a5ac0,0xc890ff,MT_BRICK,CD_CRYSTALS },{ 0x57536a,0x746e8a,0x3a3648,0x4a4a5e,0x90a0ff,MT_BRICK,CD_VINE },{ 0x66705a,0x86947a,0x444c3c,0x4a8a3c,0x80f0b0,MT_BRICK,CD_MOSS } };
-u32 pedraBrilho(int k) { return PC[clampT(k, 0, 9)].brilho; }
+static const PedraC PC[REGS] = { { 0x857d78,0xa39a8e,0x5e5856,0x5e7a3a,0xffb060,MT_BRICK,CD_VINE },{ 0x6e7462,0x8a9078,0x4a5044,0x4e7a3a,0x9af070,MT_BRICK,CD_MOSS },{ 0x6a6a56,0x84846a,0x48483a,0x5e7034,0xc0e060,MT_BRICK,CD_VINE },{ 0x78868c,0x98a8aa,0x525e66,0x4e7a70,0x70e0e0,MT_BRICK,CD_VINE },{ 0xb08c5c,0xd0b080,0x7e6040,0x9a8a4a,0xffc060,MT_BRICK,CD_TWIG0 },
+    { 0x8ca4b8,0xc8dcea,0x5e7488,0xe8f0f6,0x90d8ff,MT_BRICK,CD_CRYSTALS },{ 0x4e444a,0x6a5c60,0x322a30,0x7a2a18,0xff7030,MT_BRICK,CD_EMBERWEED },{ 0x6e5e94,0x9a86c4,0x483c66,0x8a5ac0,0xc890ff,MT_BRICK,CD_CRYSTALS },{ 0x57536a,0x746e8a,0x3a3648,0x4a4a5e,0x90a0ff,MT_BRICK,CD_VINE },{ 0x66705a,0x86947a,0x444c3c,0x4a8a3c,0x80f0b0,MT_BRICK,CD_MOSS },
+    { 0x8896a0,0xb8c8cc,0x566672,0x5ea89a,0x80fff0,MT_BRICK,CD_VINE },{ 0x5c444c,0x80606a,0x38262e,0x8a1c34,0xff5070,MT_BRICK,CD_VINE } };
+u32 pedraBrilho(int k) { return PC[clampT(k, 0, REGS - 1)].brilho; }
 struct Bloco { V3 c, s; float ry = 0, rz = 0; int tipo = 0; }; // tipo 0 pedra 1 clara 2 aduela 3 chave 4 degrau 5 braseiro 6 laje
 static const vector<Bloco>& blocosPorta() { static vector<Bloco> B; if (!B.empty()) return B;
     for (int s = -1; s <= 1; s += 2) { B.push_back({ { s * 1.22f, .24f, -.18f }, { .74f, .50f, .92f }, 0, 0, 1 }); B.push_back({ { s * 1.20f, .82f, -.18f }, { .60f, .66f, .76f }, s * .05f, 0, 0 }); B.push_back({ { s * 1.22f, 1.44f, -.18f }, { .56f, .58f, .72f }, -s * .06f, 0, 0 }); B.push_back({ { s * 1.21f, 1.96f, -.18f }, { .72f, .46f, .84f }, 0, 0, 1 }); }

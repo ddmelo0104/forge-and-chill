@@ -8,7 +8,8 @@ enum Trait : u8 { T_NONE = 0, T_COND, T_LEVE, T_ROBUSTO, T_AMBAR, T_ESPORO, T_SA
     T_APARAR, T_VARRER, T_COSTAS, T_HEMORRAGIA, T_ATORDOAR, T_ALCANCE, T_CEIFAR, T_SAQUE, T_ESMAGAR, T_MULTI, T_EXPLOSIVO, T_ARCANO, T_INVOCAR, T_RICOCHETE, T_COMBO, T_PUXAO,
     T_FAISCA, T_RAIZ, T_SABER, T_IMA, T_MERCURIO, T_AFETO, T_MIRAGEM, T_CRISTAL, T_FURTO, T_SERENO, T_FLORA, T_BOLHA, T_NEON, T_EGIDE, T_FATUO, T_ENXAME, T_AURORA, T_METEORO, T_TROVAO, T_MAGMA, T_RADIO, T_FEIXE, T_FENDA, T_NOVA, T_JUIZO, T_FENIX, T_GAIA, T_SINGULAR, T_ETERNO,
     T_GEMEO, T_SENTINELA, T_ESGRIMA, T_BALUARTE, T_COICE, T_REFRAO, T_NAUFRAGIO, T_CICLONE, T_GULA, T_COMANDO,
-    T_CH_GELEIA, T_CH_CARVALHO, T_CH_SAPO, T_CH_CAPITAO, T_CH_LEVIATA, T_CH_JARL, T_CH_IGNAROTH, T_CH_VESPER, T_CH_REI, T_CH_COELHO, T_CH_DAMA, T_CH_SINEIRO, T_CH_FERREIRO, T_CH_VYRKHAN, T_CH_DEVORADOR, T_CH_RAINHA, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
+    T_CH_GELEIA, T_CH_CARVALHO, T_CH_SAPO, T_CH_CAPITAO, T_CH_LEVIATA, T_CH_JARL, T_CH_IGNAROTH, T_CH_VESPER, T_CH_REI, T_CH_COELHO, T_CH_DAMA, T_CH_SINEIRO, T_CH_FERREIRO, T_CH_VYRKHAN, T_CH_DEVORADOR, T_CH_RAINHA,
+    T_PESO, T_PAVIO, T_REVIDE, T_ASCENSO, T_NIMBO, T_TRINDADE, T_ARSENAL, T_TREMOR, T_ROSA, T_SEDE, T_ECLIPSE, T_QUASAR, T_PLANETAS, T_CH_GRIFO, T_CH_CONDE, T_COUNT }; // o numero vai para a gravacao: tracos novos so no fim
 enum Elem : u8 { EL_NONE = 0, EL_FIRE, EL_ICE, EL_BOLT, EL_POISON, EL_HOLY, EL_SHADOW, EL_ASTRAL, EL_WATER, EL_WIND, EL_EARTH, EL_BLOOD, EL_COUNT };
 struct TraitDef { const char* name; u32 col; u8 elem; const char* w; float w0, w1; const char* a; float a0, a1; const char* p; float p0, p1; }; // arma, armadura, ferramenta: texto com %d + valor base e por nivel
 extern const TraitDef traitDefs[T_COUNT];
@@ -20,7 +21,7 @@ enum FxKind : u8 { FX_NADA = 0, FX_FAISCA, FX_CHAMA, FX_NEVE, FX_BOLHA, FX_PETAL
 enum Pele : u8 { PL_NADA = 0, PL_ARCO, PL_NEBULA, PL_MAGMA, PL_AURORA, PL_PULSO, PL_VAZIO, PL_PEROLA, PL_VEIOS, PL_LUZ, PL_BANDAS, PL_SEIVA, PL_CIRCUITO, PL_FANTASMA, PL_MERCURIO, PL_RUNAS, PL_KINDS }; constexpr int LAY_PELE = 200; // camada de textura >= 200 = pele animada
 enum Forma : u8 { FM_COMUM = 0, FM_CUBOS, FM_DEGRAUS, FM_AGULHAS, FM_BOLHAS, FM_PETALAS, FM_METEORO, FM_FAVO, FM_ESTRELA, FM_ANEIS, FM_CHAMAS, FM_LAMINAS, FM_GALHOS, FM_KINDS };
 struct Metal { const char* key, * name; int tier; u32 c, h; u8 trait; bool cryst; u32 glow; float dmg, spd, def; const char* lore; u8 t2 = 0, fx = 0, pele = 0, forma = 0; };
-constexpr int METALS = 64, M_PRIMORDIAL = 30; extern const Metal metals[METALS]; int metalId(const string& key); const vector<int>& metalOrder(); // o indice vai para a gravacao: metais novos so no fim; metalOrder = por nivel, para as listas
+constexpr int METALS = 80, M_PRIMORDIAL = 30; extern const Metal metals[METALS]; int metalId(const string& key); const vector<int>& metalOrder(); // o indice vai para a gravacao: metais novos so no fim; metalOrder = por nivel, para as listas
 inline int peleLay(const Metal& m) { return m.pele ? LAY_PELE + m.pele : 0; }
 struct Gem { const char* key, * name; u32 c; u8 trait; const char* lore; }; constexpr int GEMS = 8; extern const Gem gems[GEMS];
 // tipos de equipamento: 0..19 e 50..55 armas, 20..25 ferramentas, 30..35 armaduras e acessorios

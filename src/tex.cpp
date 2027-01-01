@@ -100,6 +100,11 @@ void ground(int id, Tx& t) {
     case G_GRASS_DRY: gGrass(t, 0x9c9254, s, .5f); break;
     case G_GRASS_DEAD: gGrass(t, 0x5c5a4c, s, .6f); break;
     case G_GRASS_ASTRAL: gGrass(t, 0x5a4c8c, s, .6f); glowPix(t, 0x9ad0ff, s, 6, 110); break;
+    case G_GRASS_CEU: { gGrass(t, 0x587c70, s, .58f); Rng g(s + 2); for (int i = 0; i < 26; i++) { int x = g.i(0, 63), y = g.i(0, 47); t.set(x, y, mix(t.at(x, y), hex(0xd0b868), .55f)); } break; }
+    case G_GRASS_RUBRO: gGrass(t, 0x56222e, s, .66f); glowPix(t, 0xd03048, s, 3, 70); break;
+    case G_PETALA: { gGrass(t, 0x3a1e28, s, .55f, 40); Rng g(s); u32 L[] = { 0xa01e36, 0xc42c48, 0x74142a, 0xd24a64, 0x52101e }; for (int i = 0; i < 120; i++) { int x = g.i(0, 63), y = g.i(0, 47); Col k = hex(L[g.i(0, 4)]); t.set(x, y, k); if (g.chance(.6f)) t.set(x + 1, y, shade(k, -.18f)); if (g.chance(.35f)) t.set(x, y + 1, shade(k, -.35f)); } break; }
+    case GC_CEU: gCave(t, 0x6a7482, s, .55f, 0x9ad0cc, 26, .08f); glowPix(t, 0x7ae0d8, s, 4, 90); break;
+    case GC_RUBRO: gCave(t, 0x3a2026, s, .65f, 0x66303a, 34, .06f); glowPix(t, 0xff3048, s, 4, 120); break;
     case G_SNOW: { Ramp r = ramp(0xbdc7dc, .28f); for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) t.set(x, y, pickR(r, clampf((pfb(x, y, t.w, t.h, 5, s) - .25f) * 1.8f), x, y, .8f)); Rng g(s); for (int i = 0; i < 20; i++) t.set(g.i(0, 63), g.i(0, 47), Col(250, 252, 255)); break; }
     case G_LEAVES: { gGrass(t, 0x7c6a34, s, .5f, 30); Rng g(s); u32 L[] = { 0xc8602a, 0xd88a34, 0xa8442a, 0xe0a848, 0x8a4a2a }; for (int i = 0; i < 130; i++) { int x = g.i(0, 63), y = g.i(0, 47); Col k = hex(L[g.i(0, 4)]); t.set(x, y, k); if (g.chance(.6f)) t.set(x + 1, y, shade(k, -.2f)); if (g.chance(.3f)) t.set(x, y + 1, shade(k, -.35f)); } break; }
     case G_MYCEL: gGrass(t, 0x5c5478, s, .6f, 50); glowPix(t, 0x7ae0d0, s, 8, 120); break;
@@ -129,6 +134,9 @@ void block(int b, Tx& sd, Tx& tp) {
     case B_DWARF: wBrick(sd, 0x6a6470, s, 16, 12, 0x2c2832, .8f); veins(sd, 0xe8a040, s, .012f, 120); wTop(tp, 0x5c5862, s); break;
     case B_BEDROCK: wRock(sd, 0x221e2a, s, 4, 4, 1.1f); wTop(tp, 0x1c1824, s); break;
     case B_BONEROCK: wRock(sd, 0xb8a688, s, 6, 6, .8f, 0xf0e8d0, 30); wTop(tp, 0xa89878, s); break;
+    case B_CEU: wRock(sd, 0x727e8c, s, 6, 7, .92f, 0xc0e0e0, 18, .28f, 0x4a746a); veins(sd, 0x66d8cc, s + 3, .018f, 130); wTop(tp, 0x66727e, s); break;
+    case B_RUBRO: wRock(sd, 0x46262c, s, 6, 6, .95f, 0x98384a, 16); veins(sd, 0xc81c34, s + 3, .02f, 110); wTop(tp, 0x3c2228, s); break;
+    case B_SEBE: { gGrass(sd, 0x4a1a26, s, 1.1f, 240); gGrass(tp, 0x5c2230, s, .95f, 190); Rng g(s); for (Tx* q : { &sd, &tp }) for (int i = 0; i < 15; i++) { int x = g.i(0, 63), y = g.i(1, 46); Col k = hex(g.chance(.6f) ? 0xd83450 : 0xf0728a); q->set(x, y, k); q->set(x + 1, y, shade(k, -.2f)); q->set(x, y + 1, shade(k, -.35f)); q->set(x + 1, y + 1, shade(k, -.5f)); } break; }
     case B_WOODW: wPlanksV(sd, 0x8a6040, s); gPlanks(tp, 0x74503a, s, 4); break; case B_STONEW: wBrick(sd, 0x857d78, s, 16, 8, 0x4a4442); gTiles(tp, 0x78706c, s, 16, 12); break;
     case B_BRICKW: wBrick(sd, 0x9c5a42, s, 8, 4, 0x5a443a); gTiles(tp, 0x8a5240, s, 8, 6); break; case B_PLASTERW: wPlaster(sd, 0xd4c4a0, 0x5a3e2a, s); gPlanks(tp, 0x5a3e2a, s, 6); break;
     case B_DARKBRICK: wBrick(sd, 0x4c4652, s, 16, 8, 0x24202a); gTiles(tp, 0x423e48, s, 16, 12); break; case B_ICEBRICK: wBrick(sd, 0x94c4dc, s, 16, 8, 0xe0f4fc, .5f); gTiles(tp, 0xa4d0e4, s, 16, 12, .15f, false, 0xe0f4fc); break;
@@ -203,7 +211,7 @@ void cards(Cards& c) {
 } // anon
 
 Col groundColor(int g) { return gAvg[g & 63]; } Col blockColor(int b) { return bAvg[b & 31]; }
-bool grassy(int g) { return g >= G_GRASS && g <= G_GRASS_ASTRAL; }
+bool grassy(int g) { return (g >= G_GRASS && g <= G_GRASS_ASTRAL) || g == G_GRASS_CEU || g == G_GRASS_RUBRO; }
 void buildTextures() {
     int n = 64 + B_COUNT * 2; vector<u8> d((size_t)64 * 48 * 4 * n, 255); auto put = [&](int l, const Tx& t) { memcpy(&d[(size_t)l * 64 * 48 * 4], t.p.data(), 64 * 48 * 4); };
     vector<float> rk(64); for (int i = 0; i < G_COUNT; i++) { Tx t(64, 48, Col(0, 0, 0)); ground(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = (float)i; } rk[G_WETFARM] = (float)G_FARM; rk[G_ICE] = 12.5f; rk[G_ASH] = 21; rk[G_GRAVEL] = 14.5f; rk[G_BONE] = 18.5f; gfx::setRanks(rk);

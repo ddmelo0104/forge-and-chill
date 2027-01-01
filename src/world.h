@@ -5,14 +5,14 @@
 #include "tex.h"
 #include "item.h"
 
-enum Region : u8 { R_VALE = 0, R_BOSQUE, R_BREJO, R_COSTA, R_ERMOS, R_GELO, R_CINZAS, R_CRISTAL, R_REINO, R_MAR, R_BREU, R_ABISMO, R_ANAO, R_MATA, R_COUNT }; // vai em 4 bits da celula (no maximo 16)
-// tabelas por regiao: 0..8 as nove primeiras, 9 a Mata dos Gigantes. regSup: regiao de superficie equivalente (o mar, o breu e o abismo contam como o Reino Oco)
-inline int regIx(int r) { return r == R_MATA ? 9 : clampT(r, 0, 8); } inline int regSup(int r) { return r == R_MATA ? r : clampT(r, 0, 8); } inline int regNext(int r) { return r == R_MATA ? (int)R_ERMOS : clampT(r + 1, 0, 8); }
+enum Region : u8 { R_VALE = 0, R_BOSQUE, R_BREJO, R_COSTA, R_ERMOS, R_GELO, R_CINZAS, R_CRISTAL, R_REINO, R_MAR, R_BREU, R_ABISMO, R_ANAO, R_MATA, R_CEU, R_RUBRO, R_COUNT }; // vai em 4 bits da celula: com estas duas o espaco acabou (16)
+// tabelas por regiao (tamanho REGS): 0..8 as nove primeiras, 9 a Mata dos Gigantes, 10 as Ilhas Partidas, 11 o Jardim Carmesim. regSup: regiao de superficie equivalente (o mar, o breu e o abismo contam como o Reino Oco)
+constexpr int REGS = 12; inline int regIx(int r) { return r >= R_MATA && r < R_COUNT ? 9 + r - R_MATA : clampT(r, 0, 8); } inline int regSup(int r) { return r >= R_MATA && r < R_COUNT ? r : clampT(r, 0, 8); } inline int regNext(int r) { return r == R_MATA ? (int)R_ERMOS : r == R_CEU ? (int)R_CINZAS : r == R_RUBRO ? r : clampT(r + 1, 0, 8); }
 enum LayerKind : u8 { LK_SURFACE = 0, LK_CAVE, LK_INTERIOR, LK_DUNGEON, LK_ABYSS };
 enum CellFlag : u8 { CF_SEEN = 1, CF_SAFE = 2, CF_ROAD = 4, CF_ROOF = 8, CF_MINE = 8, CF_CRACK = 4 }; // CF_CRACK: em parede de masmorra, rachada (passagem secreta) // 4 bits altos = regiao
 
 constexpr int CH = 16;                 // lado do pedaco
-constexpr int WORLD = 2304;            // lado da superficie e das cavernas nos mundos novos (jornadas antigas guardam 1536: fora do gerador, usar sempre l.w)
+constexpr int WORLD = 2688;            // lado da superficie e das cavernas nos mundos novos (jornadas antigas guardam 1536 ou 2304: fora do gerador, usar sempre l.w)
 constexpr u16 O_REF = 0xFFFF;          // celula ocupada por objeto grande; data = dx | dz<<4 ate a origem
 
 struct TileEnt { // objeto com estado (bau, placa, casa, canteiro...)
@@ -36,12 +36,12 @@ struct Layer {
     void freeMeshes();
 };
 inline bool isLiquid(int g) { return g >= G_BED && g <= G_LAVABED; } inline bool isDeep(int g) { return g == G_DEEPBED; } inline bool isWater(int g) { return g >= G_BED && g <= G_SWAMPBED; }
-inline bool naturalBlock(int b) { return b > 0 && b < B_NATURAL_END; }
+constexpr int NUVEM = 5, PONTE = 77; /* Ilhas Partidas: nivel das celulas de nuvem (G_VOID na superficie) e marca, em data, das tabuas suspensas sobre elas */ inline bool naturalBlock(int b) { return b > 0 && b < B_NATURAL_END; }
 float blockH(int b, int data);
 float groundY(const Layer& l, int x, int z);  // piso onde se anda (fundo d'agua inclusive)
 float columnY(const Layer& l, int x, int z);  // topo incluindo bloco
 float waterY(const Layer& l, int x, int z);   // superficie do liquido
-int objHeight16(const Layer& l, int x, int z);
+int objHeight16(const Layer& l, int x, int z); inline bool nuvem(const Layer& l, int x, int z) { return l.kind == LK_SURFACE && l.in(x, z) && l.gnd[l.idx(x, z)] == G_VOID; } inline bool suspensa(const Layer& l, int x, int z) { return l.kind == LK_SURFACE && l.in(x, z) && l.gnd[l.idx(x, z)] == G_PLANKBRIDGE && l.data[l.idx(x, z)] == PONTE; }
 extern Layer* L0;                 // camada atual
 void buildChunk(Layer& l, int cx, int cz);
 void drawLayer(Layer& l, V3 center, int maxBuild = 6);

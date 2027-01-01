@@ -2,9 +2,9 @@
 #pragma once
 #include "data.h"
 #include <atomic>
-enum TEnt { TE_NONE = 0, TE_CHEST, TE_SIGN, TE_HOUSE, TE_STAIRS, TE_SPAWN, TE_ALTAR, TE_SHRINE, TE_WAY, TE_CROP, TE_FURNACE, TE_NEST, TE_GATE, TE_LEVER, TE_BOARD, TE_EXIT, TE_BEE, TE_DIG, TE_SALA, TE_PREMIO, TE_RUNA, TE_PACTO, TE_LIVRO };
+enum TEnt { TE_NONE = 0, TE_CHEST, TE_SIGN, TE_HOUSE, TE_STAIRS, TE_SPAWN, TE_ALTAR, TE_SHRINE, TE_WAY, TE_CROP, TE_FURNACE, TE_NEST, TE_GATE, TE_LEVER, TE_BOARD, TE_EXIT, TE_BEE, TE_DIG, TE_SALA, TE_PREMIO, TE_RUNA, TE_PACTO, TE_LIVRO, TE_VENTO };
 // TE_CHEST a=nivel do saque b=regiao c=1 aberto | TE_HOUSE a=cidade(-1) b=estilo c=indice da casa d=camada interna s=papel | TE_STAIRS a=camada b=x c=z | TE_SPAWN a=criatura b=quantidade c=raio d=nivel extra t=recarga
-// TE_SALA a=tipo da sala b,c=meia largura e altura d=estado t=relogio s=dados | TE_PREMIO a=lugar d=pronto items=premio | TE_RUNA a=numero b=sala c=acesa d=velas | TE_PACTO a=oferta c=usado | TE_LIVRO c=lido
+// TE_SALA a=tipo da sala b,c=meia largura e altura d=estado t=relogio s=dados | TE_PREMIO a=lugar d=pronto items=premio | TE_RUNA a=numero b=sala c=acesa d=velas | TE_PACTO a=oferta c=usado | TE_LIVRO c=lido | TE_VENTO a,b=celula da outra boca
 // TE_ALTAR a=chefe s=item | TE_WAY a=indice s=nome | TE_CROP a=tipo b=fase c=molhado t=crescimento | TE_GATE a=1 chave 2 alavanca b=id | TE_NEST a=mascote
 enum LayerId { LID_SURF = 0, LID_CAVE1, LID_CAVE2, LID_CAVE3, LID_DUNGEON = 10, LID_ARENA = 60, LID_INNER = 100, LID_MASM = 50000 /* masmorras fixas */, LID_SURGE = 60000 /* as que brotam */, LID_ABYSS = 100000 };
 inline bool ehMasm(int id) { return id >= LID_MASM && id < LID_ABYSS; }
@@ -20,8 +20,9 @@ struct Town { string name; int reg = 0, layer = 0, x = 0, z = 0, r = 28; vector<
 struct Poi { string key, name; int layer = 0, x = 0, z = 0, a = 0; bool seen = false, done = false; };
 struct WorldInfo { u32 seed = 1; vector<Town> towns; vector<House> houses; vector<Poi> pois; V3 spawn; vector<Masm> masm; };
 extern std::atomic<float> genProg; extern std::atomic<int> genStage;
-enum TownId { TW_VILA = 0, TW_RAIZ, TW_LODO, TW_PORTO, TW_CARAVAN, TW_PICO, TW_CINZA, TW_VEU, TW_VIGILIA, TW_KARAK, TW_LUMI, TW_NINHAL, TW_COUNT }; // jornadas antigas tem so as dez primeiras: usar sempre W.towns.size() fora do gerador
-enum { ST_LUMI = 14 }; // estilo das casas: 0..8 e 13 seguem a regiao; 14 e o da capital, Lumieira
+enum TownId { TW_VILA = 0, TW_RAIZ, TW_LODO, TW_PORTO, TW_CARAVAN, TW_PICO, TW_CINZA, TW_VEU, TW_VIGILIA, TW_KARAK, TW_LUMI, TW_NINHAL, TW_CEU, TW_RUBRO, TW_COUNT }; // jornadas antigas tem so as dez primeiras: usar sempre W.towns.size() fora do gerador
+enum { ST_LUMI = 14, ST_CEU = 16 }; // estilo das casas e das roupas: e o numero da regiao, menos 14 (a capital, Lumieira, desde a 1.2) e 16 (as Ilhas Partidas, que sao a regiao 14)
+inline int regSt(int r) { return r == R_CEU ? (int)ST_CEU : r; } inline int stReg(int st) { return st == ST_LUMI ? (int)R_VALE : st == ST_CEU ? (int)R_CEU : st; }
 inline bool subTown(int t) { return t == TW_KARAK; } // a unica cidade debaixo da terra
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w);
 void genInterior(Layer& l, const string& role, int style, u32 seed);
