@@ -8,7 +8,7 @@ void golpeComeca(int t, bool rolou); float golpeTempo(); // escolhe o golpe da v
 int golpeMelee(int t, const Item& it, V3 o, int el, float W, Col c, float& R, float& A); // golpe de perto: devolve quantos acertou
 bool golpeTiro(int t, const Item& it, V3 o, int el, float W, Col c);                      // golpe de quem atira
 bool golpeCarrega(int t, bool pode, bool seg, bool esq, float dt); bool golpeTensa(); float golpePasso(); // segurar o botao direito; enquanto arma, o heroi anda mais devagar
-void golpeTick(float dt); void golpeZera(); void golpeRolou(); void golpePainel(); void golpeDesenha(); void golpeAmortece(float& d, V3 from, Mob* src);
+void golpeTick(float dt); void golpeZera(); void golpeRolou(); void golpePassoTeste(int t, int n); void golpePainel(); void golpeDesenha(); void golpeAmortece(float& d, V3 from, Mob* src);
 void golpeRastro(const AnimIn& a, const HRig& rg, V3 p, float esc, const M4& mao, int malha); // rastro da lamina, chamado por quem desenha o heroi
 void golpeIcone(int ak, float x, float y, Col c, bool fim); void golpeIcones(int t, float x, float y); // desenho pequeno de cada golpe
 bool golpeFim(); int golpeDado(); /* 0 comum, 1 arrancada, 2 ultimo, 3 carregado */ void golpeNota(); bool golpeFora(int mesh); float golpeMul(const Mob& m); bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c);

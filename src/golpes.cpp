@@ -97,7 +97,7 @@ struct Lat { V3 a, b; float t; }; static vector<Lat> lat; static Col latC; // ra
 struct Corda { V3 alvo; float t = 0, dur = .3f, onda = 1; bool enrola = false; Col c; u32 id = 0; }; static Corda corda; static bool cordaOn = false;
 static float maoZ[3]; static V3 maoP;
 void golpeZera() { S = {}; fendas.clear(); voam.clear(); pioes.clear(); lat.clear(); cordaOn = false; }
-bool golpeFim() { return S.fim && P.atkT >= 0; } bool golpeTensa() { return S.tensa >= 0; } void golpeRolou() { S.rolou = 0; S.tensa = -1; S.seg = 0; S.carga = false; }
+void golpePassoTeste(int t, int n) { S.tipo = t; S.passo = n; S.volta = .9f; S.rolou = 99; P.atkT = -1; } bool golpeFim() { return S.fim && P.atkT >= 0; } bool golpeTensa() { return S.tensa >= 0; } void golpeRolou() { S.rolou = 0; S.tensa = -1; S.seg = 0; S.carga = false; }
 float golpeTempo() { return S.p ? S.p->t : 1.f; } float golpePasso() { return S.tensa >= 0 ? .62f : 1.f; }
 // ---------- ferramentas ----------
 static V3 meioM(const Mob& m) { return m.p + V3(0, .5f * m.size + m.air, 0); }
