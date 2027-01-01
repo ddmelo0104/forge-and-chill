@@ -28,7 +28,7 @@ static void vida(float dt) { // sorteia pontos da tela e solta ali o que for daq
 }
 // ---------- nome da sub-regiao: aparece uma vez ao entrar e some sozinho ----------
 static struct { int onde = 0, cand = 0, sub = 0; float quanto = 0, t = 0, dur = 1; bool nova = false; } av; static float ult[SUB_TOTAL]; static double rel = 0;
-void vidaZera() { av.onde = av.cand = av.sub = 0; av.quanto = av.t = 0; for (auto& u : ult) u = -9999; rel = 0; }
+void vidaZera() { av.onde = av.cand = av.sub = 0; av.quanto = av.t = 0; for (auto& u : ult) u = -9999; rel = 0; marcosZera(); }
 static const u32 CORSUB[12] = { 0xf0c878, 0x9ad0b8, 0xb4c074, 0xa8d0d8, 0xe8b080, 0xb8dcf4, 0xf0a078, 0xd0b0f4, 0xb4bccc, 0xa4d078, 0xc8e0f0, 0xf08098 };
 static void avisa(float dt) {
     rel += dt; if (av.t > 0) { av.t -= dt; if (G.bannerT > 0) av.t = std::min(av.t, .35f); } Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); if (!l.in(x, z)) return; const int s = l.flag[l.idx(x, z)] & CF_SAFE ? 0 : sub(l, x, z); if (s != av.cand) { av.cand = s; av.quanto = 0; } else av.quanto += dt;
@@ -40,7 +40,7 @@ void painel() {
     gradH(x - m, y - 2, m, 21, Col(8, 5, 8, 0), Col(8, 5, 8, (int)(96 * a))); gradH(x, y - 2, m, 21, Col(8, 5, 8, (int)(96 * a)), Col(8, 5, 8, 0)); text(x, y, n, withA(c, (int)(240 * a)), F_HEAD, 1); const float lw = (w * .5f + 20) * k; gradH(x - lw, y + 17, lw - 4, 1, withA(c, 0), withA(c, (int)(170 * a))); gradH(x + 5, y + 17, lw - 4, 1, withA(c, (int)(170 * a)), withA(c, 0)); rect(x, y + 15, 1, 5, withA(c, (int)(220 * a))); rect(x - 1, y + 16, 3, 3, withA(c, (int)(220 * a))); rect(x - 2, y + 17, 5, 1, withA(c, (int)(220 * a)));
     if (av.nova) text(x, y + 22, regionName(subReg(av.sub)), withA(hex(0xc8bcb0), (int)(190 * a)), F_SMALL, 1);
 }
-void quadro(float dt) { if (!E.novo || !G.cur || G.cur->id != LID_SURF) { if (av.t > 0) av.t = std::min(av.t - dt, .3f); return; } vida(dt); avisa(dt); }
+void quadro(float dt) { if (!E.novo || !G.cur || G.cur->id != LID_SURF) { if (av.t > 0) av.t = std::min(av.t - dt, .3f); return; } vida(dt); marcosQuadro(dt); avisa(dt); }
 // ---------- marcos de divisa ----------
 string em(int reg) { const string n = regionName(reg), p = n.substr(0, n.find(' ')); const size_t k = p.size(); return string(k > 2 && p[k - 1] == 's' ? p[k - 2] == 'a' ? "nas " : "nos " : k && p[k - 1] == 'a' ? "na " : "no ") + n; }
 static const char* LEMA[12] = { "Perigo baixo, pão bom. Não se acostume.", "As árvores escutam. Fale bem delas.", "Se o chão se mexer, não era chão.", "A maré leva. Às vezes devolve.", "Água: não. Sombra: também não.", "Quem escorregar primeiro abre caminho.", "Proibido acender fogo. Tarde demais.", "Não toque. Não lamba. Já perguntaram.", "O rei ainda recebe visitas. Esse é o problema.", "Tudo aqui é maior que você. Inclusive a fome.", "Olhe para a frente. Para baixo, nunca.", "As rosas são lindas. E estão com sede." };
