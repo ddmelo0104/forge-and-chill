@@ -53,6 +53,14 @@ const vector<ParDef>& pares() {
         par(11, "Melissa Pólen", "Apicultora", true, { 0xf0c49c,0xb07428,0xf0b850,0xa86a20,0xa07028,0xe0d4b8,0xe0b040,0xf0b030 }, CB_CACHOS, TJ_CORPETE, 0, 1, AC_SARDAS | AC_FLORES),
         par(11, "Ravi Musgoso", "Domador de cervos", false, { 0x7a4a2e,0x2c1e18,0x5a4a30,0x70a848,0x44583a,0x7a6440,0xb89858,0x90c850 }, CB_DREADS, TJ_FOLHAS, 0, 4, AC_GALHADA | AC_PINTURA),
         par(11, "Elói Penumbra", "Músico dos vaga-lumes", false, { 0xe0b894,0x4a4030,0x8a8050,0xd0d060,0x3a4a44,0xcabda4,0xc8b060,0xc8e060 }, CB_LISO, TJ_MUSICO, 0, 4, AC_BRINCO | AC_FOLHAS),
+        par(12, "Amélia Asa-Longa", "Piloto de barco-nuvem", true, { 0xb87c50,0xccb488,0xfaf0cc,0x4ab8b8,0x2e5a62,0xd8ccb0,0xc8844a,0x60d0d8 }, CB_PIXIE, TJ_CASACO, 0, 1, AC_LENTES | AC_ARGOLA | AC_SARDAS),
+        par(12, "Clarice Campanário", "Sineira da torre", true, { 0xf0ccb2,0xa04a24,0xe08848,0x6a98c0,0x46587e,0xe0d8c8,0xd0a050,0x70b0d8 }, CB_MEIO, TJ_CORPETE, 0, 0, AC_FITA | AC_BRINCO | AC_SARDAS),
+        par(12, "Ícaro Pena-Clara", "Inventor de asas", false, { 0x7a4a30,0x20161a,0x5a3a34,0xc08a30,0x7a5c3c,0xd8ccb0,0xc8844a,0x60c8c0 }, CB_CACHEADO, TJ_OFICINA, 1, 4, AC_OCULOS),
+        par(12, "Zéfiro Duarte", "Mensageiro das ilhas", false, { 0xd8a47c,0x6a4a2c,0xc09858,0x50a890,0x2e6a6a,0xd8ccb0,0xd0a050,0xf0c050 }, CB_SOLTO, TJ_COURO, 0, 1, AC_ARGOLA | AC_PENAS),
+        par(13, "Lucrécia Candelária", "Acendedora das lanternas", true, { 0x8e5836,0x2a1216,0x7a2c30,0xd08a30,0x6a2430,0xd8b890,0xd8a048,0xf0a040 }, CB_CACHOS, TJ_CORPETE, 0, 1, AC_FLOR | AC_BRINCO),
+        par(13, "Isaura Rubi", "Condessa sem castelo", true, { 0xe6d6da,0x161018,0x6a1c38,0xd02c48,0x2a1420,0x8a1830,0xc8a860,0xe02848 }, CB_ONDAS, TJ_GOTICO, 0, 2, AC_TIARA | AC_BRINCO | AC_PINTA),
+        par(13, "Dário Meia-Noite", "Alfaiate da madrugada", false, { 0xd8b49c,0x2c2430,0x6a5a70,0x7a6ab0,0x34304e,0xb0283c,0xc8b078,0x5a80e0 }, CB_BAIXO, TJ_NOBRE, 0, 4, AC_OCULOS | AC_BRINCO),
+        par(13, "Tomás Espinheiro", "Jardineiro das sebes", false, { 0xa86c44,0x2a1c18,0x6a4a34,0x6aa050,0x4a3830,0x8a2834,0xa88a58,0xc83048 }, CB_TOPETE, TJ_COURO, 2, 3, AC_CICATRIZ),
     };
     return v;
 }

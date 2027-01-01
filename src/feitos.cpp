@@ -61,6 +61,9 @@ const vector<Feito>& feitos() {
         { 2, "X marca o lugar", "Desenterrar %d tesouros", "Desenterrar um tesouro com um mapa", { 1,10,40 }, ct<7>, "mapa_tesouro", { "mapa_tesouro","gema_bruta","estrela" }, { 2,6,5 } },
         { 2, "Boa companhia", "Seguir %d enxames de vaga-lumes até o fim", "Seguir um enxame de vaga-lumes até o fim", { 1,4,12 }, ct<8>, "po_astral", { "po_astral","essencia","estrela" }, { 4,10,2 } },
         { 2, "Volta olímpica", "Ganhar ouro na corrida de %d cidades", "Ganhar ouro na corrida de uma cidade", { 1,5,11 }, [] { return corridaOuros(); }, "monta_cavalo", { "pocao_pressa","essencia","estrela" }, { 4,10,3 } },
+        { 2, "Carona no vento", "Voar %d vezes pelas bocas de vento", "Voar por uma boca de vento", { 1,30,150 }, [] { return G.novas[0]; }, "pluma_vento", { "pluma_vento","min_ventalita","min_nimbita" }, { 5,10,12 } },
+        { 1, "Buquê de batalha", "Colher %d rosas que nascem da luta", "Colher uma rosa nascida da luta", { 1,40,200 }, [] { return G.novas[1]; }, "petala_rubra", { "petala_rubra","min_rosalia","min_vampirita" }, { 6,10,12 } },
+        { 1, "Convidado de honra", "Vencer Vharok e Valdoren", "Vencer o grifo ou o conde", { 1,2,0 }, [] { return (int)(matou("grifo") > 0) + (int)(matou("conde_rosas") > 0); }, "convite_rubro", { "essencia","coracao","" }, { 8,3,0 } },
     };
     return F;
 }
@@ -69,6 +72,7 @@ int feitoNivel(int i) { const Feito& f = feitos()[i]; const int v = f.val(), m =
 int feitoPego(int i) { return G.feito[i] & 15; }
 int feitoMoedas(int i, int k) { return feitoDegraus(i) == 1 ? 1500 : MOEDAS[clampT(k, 0, 2)]; }
 int feitosProntos() { return prontos; }
+bool feitoVale(int i) { return i < 40 || (int)G.W.towns.size() > 12 || G.feito[i]; }
 static void conta() { prontos = 0; for (int i = 0; i < (int)feitos().size(); i++) prontos += feitoNivel(i) > feitoPego(i); }
 int renome() { int p = 0; for (int i = 0; i < (int)feitos().size(); i++) for (int k = 0; k < feitoPego(i); k++) p += feitoDegraus(i) == 1 ? 4 : PONTOS[clampT(k, 0, 2)]; return p; }
 int renomeMeta(int n) { return RENOME[clampT(n, 0, 7)]; }
