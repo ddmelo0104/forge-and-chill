@@ -38,3 +38,5 @@ float paginaTesouros(float x, float y, float w, float h); void encaixes(float x,
 }
 struct Loot;
 namespace saque { void tampaMexe(int camada, int x, int z); void caiDoCeu(int camada, int x, int z); int raroChao(const Item& it, Col& c); void feixe(const Loot& l, int ra, Col c); MB fechado(int b); bool mobDeBau(Mob& m); extern bool g_nomes; }
+namespace saque { bool perigo(); string rotuloPedestal(int x, int z); bool usaPedestal(int x, int z); void fechoZera(); void abreAchado(const string& titulo, const string& lugar, const vector<Item>& v, int moedas); void relDica(const Item& it, vector<std::pair<string, Col>>& L); }
+namespace ui { void tipDoca(int lado, float teto, float chao); } // ui.cpp: lado -1 esquerda, 1 direita; a dica fica entre teto e chao
