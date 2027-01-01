@@ -10,6 +10,7 @@ bool golpeTiro(int t, const Item& it, V3 o, int el, float W, Col c);            
 bool golpeCarrega(int t, bool pode, bool seg, bool esq, float dt); bool golpeTensa(); float golpePasso(); // segurar o botao direito; enquanto arma, o heroi anda mais devagar
 void golpeTick(float dt); void golpeZera(); void golpeRolou(); void golpePassoTeste(int t, int n); void golpePainel(); void golpeDesenha(); void golpeAmortece(float& d, V3 from, Mob* src);
 void golpeRastro(const AnimIn& a, const HRig& rg, V3 p, float esc, const M4& mao, int malha); // rastro da lamina, chamado por quem desenha o heroi
+void armaViva(const Item& it, const M4& h, int malha); // enfeite.cpp: brasa, chama e forma desperta na mao
 void golpeIcone(int ak, float x, float y, Col c, bool fim); void golpeIcones(int t, float x, float y); // desenho pequeno de cada golpe
 bool golpeFim(); bool golpeCheio(); int golpeDado(); /* 0 comum, 1 arrancada, 2 ultimo, 3 carregado */ void golpeNota(); bool golpeFora(int mesh); float golpeMul(const Mob& m); bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c);
 // armas.cpp: pecas que os golpes usam
