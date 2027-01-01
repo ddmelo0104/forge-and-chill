@@ -29,7 +29,7 @@ static bool cozinhar(int tipo, const vector<int>& ids) {
     size_t k = 0; while (k < G.receitas.size() && !mesmoPrato(G.receitas[k].it, it)) k++; Receita r; if (k < G.receitas.size()) { r = G.receitas[k]; G.receitas.erase(G.receitas.begin() + k); fg.fim = .85f; } else { fg.nova = true; r.it = it; r.it.n = 1; } r.n++; G.receitas.push_back(r); // a ultima feita vai para o fim: o caderno mostra de tras para a frente
     if (G.receitas.size() > 400) for (size_t i = 0; i < G.receitas.size(); i++) if (!G.receitas[i].fav) { G.receitas.erase(G.receitas.begin() + i); break; }
     if (p.combo >= 0 && !(G.combos >> p.combo & 1)) { G.combos |= 1 << p.combo; fg.comboNovo = true; } give(it, true); gainXp(SK_COZINHA, 4 + p.estrelas * 2.5f + (fg.nova ? 6 : 0) + (fg.comboNovo ? 30 : 0)); G.stats[11]++; G.conta[13] = std::max(G.conta[13], p.estrelas); snd::ui("steam", .7f); return true; }
-static void tiraPrato(const Item& it) { for (auto& q : P.inv) if (q.ok() && mesmoPrato(q, it) && !q.type) { if (--q.n <= 0) q = Item(); return; } }
+static void tiraPrato(const Item& it) { for (auto& q : P.inv) if (q.ok() && mesmoPrato(q, it) && !q.type) { if (--q.n <= 0) q = Item(); return; } for (size_t i = 0; i < G.loots.size(); i++) { Item& q = G.loots[i].it; /* mochila cheia: o prato caiu no chao */ if (!G.loots[i].coin && q.ok() && !q.type && mesmoPrato(q, it)) { if (--q.n <= 0) G.loots.erase(G.loots.begin() + i); return; } } }
 // ---------- a panela no fogo e o prato pronto ----------
 static void fogo() {
     tipZera(); const float dt = std::min(.05f, G.dt > 0 ? G.dt : .016f); fg.t += dt; const Prato p = pratoDe(fg.it); rect(0, 0, VW, VH, Col(8, 4, 8, 165)); const float X = VW / 2;

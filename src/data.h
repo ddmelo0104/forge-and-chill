@@ -40,7 +40,7 @@ extern vector<ItemDef> items; int itemId(const string& key); const ItemDef& item
 inline Item mk(int id, int n = 1) { Item i; i.id = (u16)id; i.n = n; return i; } inline Item mk(const string& k, int n = 1) { return mk(itemId(k), n); }
 // equipamento modular
 Item makeEquip(int type, int m1, int m2, int gem, int quality, u32 seed); void computeEquip(Item& it); string equipName(const Item& it); string itemName(const Item& it); Col itemCol(const Item& it); int itemRarity(const Item& it); int itemValue(const Item& it); int equipTier(const Item& it);
-bool ingrediente(int id); bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item it, int slots); int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
+bool ingrediente(int id); bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item& it, int slots); /* no que nao couber, "it" fica com a sobra */ inline bool addItem(vector<Item>& v, Item&& it, int slots) { return addItem(v, it, slots); } int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
 struct FuseResult { Item it; vector<int> newSyn; int cost = 0; int ess = 0; }; FuseResult fuseItems(const Item& base, const Item& cat); bool canFuse(const Item& a, const Item& b, string* why = nullptr); vector<string> nomesDaPeca(const Item& it, u32 seed, int n); // nomes.cpp: nomes de RPG pelo tipo e pelo metal da base
 int traitLv(const Item& it, int t); void addTrait(Item& it, int t, int lv); vector<int> itemSyns(const Item& it); string traitText(int t, int lv, int slot); // slot 0 arma 1 armadura 2 ferramenta
 WLook equipLook(const Item& it); int equipMesh(const Item& it); // malha em cache
