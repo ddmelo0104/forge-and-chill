@@ -5,7 +5,7 @@ namespace art { namespace mp {
 // obra de pedra
 MB parapeito(int k); MB lampiaoPonte(); MB pegao(); MB pilone(); MB bancoPedra(); MB arcoTunel(); MB divisa(int ix); MB murinho(int k);
 // plantas, pedras e enfeites das sub-regioes. k = variacao
-MB planta(const string& nome, int k);
+MB planta(const string& nome, int k); MB pedraMato(const string& nome, int k); // planta() procura nas duas listas
 // marcos: ix na ordem de regIx
 MB marco(int ix);
 // pecas de uso geral nos dois arquivos
