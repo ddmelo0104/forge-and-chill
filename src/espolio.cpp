@@ -11,6 +11,8 @@ void espolioDe(Mob& m, size_t antes) { // recolhe o que onKill acabou de soltar 
     espolio(m, v, (int)std::min<i64>(mo, 8000000));
 }
 
+Item pedestal(Item velho, int lugar, int grau, int nivel, int reg, Rng& r) { if (lugar != 2) return velho; const int bau = grau >= 3 ? REAL : grau == 2 ? OURO : tema(reg, r.f()); if (r.chance(.55f)) { const int q = relSorteia(reg, bau, r, true, grau >= 2 ? 1 : 0); if (q >= 0) return mk(relItem(q)); } const int k = conjSorteia(reg, bau, r, true); return k >= 0 ? conjPeca(k, -1, clampT(1 + (nivel - 1) / 3 + (grau > 1), 1, 10), r) : velho; }
+
 // ---------- o que cada criatura levava ----------
 struct Levava { const char* mon,* item; float p; int a, b; const char* frase; };
 static const Levava LV[] = {
