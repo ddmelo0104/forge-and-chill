@@ -92,7 +92,7 @@ void drawTip() {
     tOn = false; tipLine.clear(); tDoca = 0;
 }
 void dicaItem(const Item& it, float x, float y, float w, float h, float k) { // as linhas da dica dentro de uma caixa (cartas de "leve um destes")
-    vector<TL> v, u; if (it.type) equipLines(v, it, (int)w); else itemLines(v, it, (int)w); for (auto& l : v) if (l.f != F_SMALL) u.push_back(l); const float p = 11.5f; const int mx = std::max(1, (int)(h / p)); if ((int)u.size() > mx) { u.resize(mx); u.back() = { "...", cD, F_BODY, 0, "", Col() }; } for (size_t i = 0; i < u.size(); i++) { const float ty = std::floor(y + i * p); text(x + u[i].ind, ty, fit(u[i].s, (int)w - u[i].ind), withA(u[i].c, (int)(255 * k)), F_BODY); if (!u[i].r.empty()) text(x + w, ty, u[i].r, withA(u[i].rc, (int)(255 * k)), F_BODY, 2); }
+    vector<TL> v, u; if (it.type) equipLines(v, it, (int)w); else itemLines(v, it, (int)w); for (auto& l : v) if (l.f != F_SMALL) u.push_back(l); const float p = 11.5f; const int mx = std::max(1, (int)(h / p)); if ((int)u.size() > mx) { u.resize(mx); u.back() = { "...", cD, F_BODY, 0, "", Col() }; } for (size_t i = 0; i < u.size(); i++) { const float ty = std::floor(y + i * p); { const size_t q = u[i].s.find(" por segundo"); if (q != string::npos) u[i].s.replace(q, 12, "/s"); } const int rw = u[i].r.empty() ? 0 : textW(u[i].r) + 6; text(x + u[i].ind, ty, fit(u[i].s, (int)w - u[i].ind - rw), withA(u[i].c, (int)(255 * k)), F_BODY); if (!u[i].r.empty()) text(x + w, ty, u[i].r, withA(u[i].rc, (int)(255 * k)), F_BODY, 2); }
 }
 // ---------- abrir e fechar ----------
 static int chU = -1; static void anvZera() { chU = -1; } // arma de chefe escolhida na bigorna
