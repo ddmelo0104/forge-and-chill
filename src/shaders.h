@@ -240,11 +240,11 @@ void main(){
 }
 )GLSL";
 static const char* VS_WATER = R"GLSL(
-layout(location=0) in vec3 aPos; layout(location=1) in vec2 aFlow; layout(location=2) in uvec4 aK; out vec3 vW; out vec2 vF; flat out uvec4 vK; out float vShore;
-void main(){ vW=aPos; vF=aFlow; vK=aK; vShore=float(aK.z)/255.; gl_Position=uVP*vec4(aPos,1.); }
+layout(location=0) in vec3 aPos; layout(location=1) in vec2 aFlow; layout(location=2) in uvec4 aK; out vec3 vW; out vec2 vF; flat out uvec4 vK; out float vShore; out float vTom;
+void main(){ vW=aPos; vF=aFlow; vK=aK; vShore=float(aK.z)/255.; vTom=float(aK.w)/255.; gl_Position=uVP*vec4(aPos,1.); }
 )GLSL";
 static const char* FS_WATER = R"GLSL(
-in vec3 vW; in vec2 vF; flat in uvec4 vK; in float vShore; out vec4 o; uniform sampler2D uScene,uDepth,uLight; uniform vec3 uSky,uDeep,uSunCol,uAmbS,uSun; uniform float uNight,uRain; uniform vec2 uWindV; uniform vec4 uRip[24]; uniform int uNRip;
+in vec3 vW; in vec2 vF; flat in uvec4 vK; in float vShore; in float vTom; out vec4 o; uniform sampler2D uScene,uDepth,uLight; uniform vec3 uSky,uDeep,uSunCol,uAmbS,uSun; uniform float uNight,uRain; uniform vec2 uWindV; uniform vec4 uRip[24]; uniform int uNRip;
 float S(ivec2 p){ return sOf(texelFetch(uDepth,p,0).r); }
 void main(){
   ivec2 px=ivec2(gl_FragCoord.xy); float sw=dot(vW,uF)+vW.y; float sd=S(px); if(sd>sw+.02) discard;
@@ -263,7 +263,7 @@ void main(){
   float rip=0.; for(int i=0;i<uNRip;i++){ float l=length(q-uRip[i].xy); float w=uRip[i].z*2.2; if(l<w+.2){ rip+=smoothstep(.14,.0,abs(l-w))*(1.-uRip[i].z)*uRip[i].w; } }
   if(uRain>0.){ vec2 cc=floor(q*1.7); float ph=h21(cc)*7.; float tt=fract(t*.9+ph); vec2 ce=(cc+.3+.4*vec2(h21(cc+3.),h21(cc+5.)))/1.7; float l=length(q-ce); rip+=smoothstep(.09,.0,abs(l-tt*.42))*(1.-tt)*uRain; }
   ivec2 of=ivec2(round(vec2(r*2.6+rip*2.,b*1.4-.7))); ivec2 qx=clamp(px+of,ivec2(0),ivec2(uCam.zw)-1); if(S(qx)>sw+.02) qx=px; vec3 un=texelFetch(uScene,qx,0).rgb;
-  vec3 deep=uDeep; float ab=1.35; if(kd==2u){ deep=vec3(.10,.13,.05); ab=4.; } else if(kd==3u){ deep=vec3(.13,.05,.28); ab=2.; } else if(kd==4u){ deep=vec3(.30,.03,.05); ab=4.; }
+  vec3 deep=uDeep; float ab=1.35; if(kd==2u){ deep=vec3(.10,.13,.05); ab=4.; } else if(kd==3u){ deep=vec3(.13,.05,.28); ab=2.; } else if(kd==4u){ deep=vec3(.30,.03,.05); ab=4.; } float tom=kd>1u?smoothstep(0.,1.,vTom+(vn(q*.9)-.5)*.5*(1.-abs(vTom*2.-1.))):1.; deep=mix(uDeep,deep,tom); ab=mix(1.35,ab,tom);
   vec3 body=deep*(amb*1.35+li*.6); float dk=1.-exp(-th*ab); vec3 c=mix(un*mix(vec3(1.),vec3(.72,.95,1.02),min(th*2.,1.)),body,clamp(dk,0.,.93));
   // reflexo em espaco de tela
   vec3 rf=uSky*(amb*.75+.06); float hit=0.; int ox=int(round(r*2.2+rip*3.)); for(int i=1;i<=46;i++){ ivec2 k=px+ivec2(ox,i*3+int(bayer(gl_FragCoord.xy)*2.)); if(k.y>=int(uCam.w)||k.x<0||k.x>=int(uCam.z)) break; float sk=S(k); if(sk>sw+.04){ if(sk<sw+7.){ rf=texelFetch(uScene,k,0).rgb*.86; hit=1.; } break; } }
@@ -271,8 +271,8 @@ void main(){
   // cristas, brilho e espuma
   float cr=step(.44,r); c+=cr*uSky*amb*.16; float gl=step(.985,h21(floor(q*vec2(16.,12.)/vec2(2.,1.))+floor(t*3.)))*step(.12,r); c+=gl*(uSunCol*1.1+uSky*uNight*.35);
   c+=rip*(amb*.45+.06); float fw=vShore+(.5-vn(q*3.1+vec2(t*.35,-t*.2)))*.34+sin(t*1.1+vn(q*.7)*6.)*.05; float fe=smoothstep(.98,1.02,fw), fl2=smoothstep(.84,.88,fw)*step(.50,vn(q*vec2(5.3,7.1)+vec2(-t*.45,t*.3))), f2=smoothstep(.70,.72,fw)*(1.-smoothstep(.76,.78,fw)); if(kd==0u) c=mix(c,vec3(.72,.84,.88)*min(amb*.92+li*.6,vec3(1.02)),max(max(fe*.62,fl2*.34),f2*.20));
-  if(kd==3u){ float st=step(.992,h21(floor(q*vec2(16.,12.)))); c+=st*vec3(.8,.7,1.2)*(.6+.6*sin(t*2.+q.x*9.)); }
-  if(kd==2u){ float bb=vn(q*2.7+vec2(t*.05)); c=mix(c,vec3(.20,.27,.08)*(amb+li*.6),step(.66,bb)*.75); }
+  if(kd==3u){ float st=step(.992,h21(floor(q*vec2(16.,12.)))); c+=tom*st*vec3(.8,.7,1.2)*(.6+.6*sin(t*2.+q.x*9.)); }
+  if(kd==2u){ float bb=vn(q*2.7+vec2(t*.05)); c=mix(c,vec3(.20,.27,.08)*(amb+li*.6),step(.66,bb)*.75*tom); }
   o=vec4(c,1.);
 }
 )GLSL";
