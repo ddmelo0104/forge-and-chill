@@ -1,5 +1,5 @@
 #include "gen.h"
-#include "mundo.h"
+#include "mapa_est.h"
 #include "frentes.h"
 #include <thread>
 #include <memory>
@@ -64,6 +64,7 @@ struct Planta; struct Gen {
     // ---------- relevo ----------
     // terreno da 2.0 (gen_mundo.inl, com o desenho grosso de mundo.h)
     std::unique_ptr<Mundo> mu; vector<u8> rm /* regiao do mato e do chao: nas divisas suaves as duas se misturam */, sb /* sub-regiao */, srr /* 1 serra de divisa, 2 serra de dentro, 3 rochedo, 5 tunel */, pnt /* 1 ponte sobre terra, 2 sobre agua */, gL, gF; vector<float> gD; float fendas[4] = {};
+    struct MI { u16 id; u8 modo; float p0, p1; }; vector<vector<MI>> mI; void mato(); bool matoSub(int q, int x, int z, u32 h); // gen_mato.inl
     void base(); void grandes(); void tuneis(); void pontes(); void divisas(); void rampas();
     void catmull(const vector<V2>& p, float step, std::function<void(V2, V2, float)> f) { int n = (int)p.size(); for (int i = 0; i + 1 < n; i++) { V2 a = p[std::max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[std::min(i + 2, n - 1)]; float L = std::max(1.f, len(c - b)); for (float t = 0; t < 1; t += step / L) { float t2 = t * t, t3 = t2 * t; V2 q = (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t2 + (b * 3 - a - c * 3 + d) * t3) * .5f; V2 v = ((c - a) + (a * 2 - b * 5 + c * 4 - d) * (2 * t) + (b * 3 - a - c * 3 + d) * (3 * t2)) * .5f; f(q, v, i + t); } } }
     // ---------- rios ----------
@@ -100,6 +101,7 @@ struct Planta; struct Gen {
     bool perKarak(int x, int z, float pad) const; void cave(int d); bool cavePoi(Layer& l, int d, const string& k, int x, int z, Rng& g); void karak(); void caves();
 };
 #include "gen_mundo.inl"
+#include "gen_mato.inl"
 #include "gen_ceu.inl"
 #include "gen_town.inl"
 #include "gen_wild.inl"
