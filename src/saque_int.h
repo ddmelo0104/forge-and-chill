@@ -17,8 +17,8 @@ void abreBau(Layer& l, int x, int z, TileEnt& e, const Arca& a); void acordaVigi
 bool desenhaBau(Layer& l, int x, int z, const ObjDef& d, TileEnt& e, V3 p, float yw, float s, bool foco, float shake, float flash, float noite); void mundoQuadro(float dt); void mundoDesenha(); void nomesNoChao(); void mundoZera();
 int moedasDe(int fonte, int bau, int nivel, Rng& r); vector<Item> rolaCom(int fonte, int bau, int nivel, int reg, Rng& r, float sorte, int garante, bool principal); void ordena(vector<Item>& v); void junta(vector<Item>& v); float peso(const Item& it); // garante: 0 nada, 1 raro ou melhor, 2 reliquia
 void espolio(Mob& m, vector<Item>& v, int moedas); // elite e chefe
-bool cabe(const Item& it); int quantoCabe(const Item& it); void recebe(const Item& it); // recebe: reliquia vai para a colecao, o resto para a mochila
-string tipoItem(const Item& it); int melhora(const Item& it, int& pct); extern const char* RARO[6]; extern const u32 RCOR[6]; void somRaro(int ra, float vol = 1);
+bool cabe(const Item& it); int quantoCabe(const Item& it); void recebe(const Item& it, bool quieto = false); // recebe: reliquia vai para a colecao, o resto para a mochila
+bool ehTumba(const string& chave); string tipoItem(const Item& it); int melhora(const Item& it, int& pct); extern const char* RARO[6]; extern const u32 RCOR[6]; void somRaro(int ra, float vol = 1);
 // ---------- o que vai para a gravacao ----------
 struct Espera { string titulo; vector<Item> op; int camada = 0, x = 0, z = 0; };
 constexpr int RELS = 64, CONJ = 16;
