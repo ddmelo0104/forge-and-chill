@@ -28,6 +28,7 @@ int tintaReg(const Layer& l, int x, int z);         // tinta geral da regiao (0 
 Col tinge(const Layer& l, int x, int z, Col c);     // a mesma tinta numa cor solta (capim da regiao)
 bool mato(const Layer& l, int x, int z, const Capim& G); // rasteiras da sub-regiao; false = usa as da regiao
 V3 olhar();                                         // quanto a camera se deixa puxar pelo marco gigante mais perto
+bool vazio(const Layer& l, int x, int z);            // celula da pegada de um marco gigante onde nao ha obra no chao
 void ar(float dt);                                  // ar, nevoa e luz da sub-regiao (gfx::env)
 bool novo();                                        // jornada da 2.0 em diante
 int sub(const Layer& l, int x, int z);  // sub-regiao da celula; SUB_NADA fora da superficie e em jornada antiga. Barato: pode chamar a cada quadro
