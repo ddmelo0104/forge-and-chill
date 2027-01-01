@@ -1,4 +1,5 @@
-#include "chars.h"
+#include "enfeite.h"
+#include "data.h"
 // punho na origem, lamina em +y, fio para +x (a pose gira a peca para o fio ir na frente: HPose::giro); ~1 unidade de comprimento
 MB weaponMesh(const WLook& w) {
     MB m; Col a = w.m1, hi = w.type >= W_PICARETA && w.type < W_BACAMARTE ? mix(w.m1, w.h1, .62f) : w.h1, b = w.m2; int f = w.fancy; float ge = w.glow; Col wood = hex(0x5a3a28), grip = hex(0x3c2a2a);
@@ -8,7 +9,8 @@ MB weaponMesh(const WLook& w) {
     auto swordGrip = [&](float L, float gw, bool curved) { m.mat(MC_DEFAULT).tex(MT_CLOTH).col(grip).cyl({ 0,-L,0 }, { 0,.06f,0 }, .032f, .034f, 7); m.tex(0); gold().ell({ 0,-L - .03f,0 }, { .055f,.055f,.05f }, 7, 5); if (curved) m.torus({ 0,.08f,0 }, { 0,1,0 }, .07f, .02f, 10, 4); else { m.box({ 0,.08f,0 }, { gw,.06f,.08f }, .015f); if (f >= 1) for (int s = -1; s <= 1; s += 2) m.crystal({ s * gw * .45f,.08f,0 }, { (float)s,.7f + (f > 2),0 }, .10f + f * .03f, .03f, 5, .8f); } gem({ 0,.08f,.03f }, .05f); if (w.hasGem) m.tex(0).mat(MC_CRYSTAL).col(w.gem, .75f).ell({ 0,.08f,0 }, { .045f,.045f,.06f }, 7, 5); };
     Col pau = w.k1 ? mix(hex(0x7e5438), a, .22f) : hex(0x7e5438), couro = hex(0x4c3028); /* ferramentas: cabo grosso e torto, couro na pega, ponteira; cabecas cheias, que se leem em poucos pixels */
     auto cabo = [&](float y0, float y1, float r) { float L = y1 - y0; m.mat(MC_DEFAULT).tex(MT_PLANK).col(pau).tube({ {0,y0,0},{.014f,y0 + L * .30f,0},{-.010f,y0 + L * .65f,0},{0,y1,0} }, { r * 1.10f,r * .96f,r * .92f,r * 1.02f }, 7); m.tex(MT_CLOTH); for (int i = 0; i < 3; i++) { float y = -.07f + i * .066f; m.col(i & 1 ? shade(couro, .25f) : couro).cyl({ .006f,y - .034f,0 }, { .006f,y + .034f,0 }, r * 1.20f, r * 1.20f, 7); } m.tex(0); if (f >= 1) gold().cyl({ 0,y0 - .03f,0 }, { 0,y0 + .05f,0 }, r * 1.45f, r * 1.25f, 7); else m.col(shade(pau, -.22f)).ell({ 0,y0,0 }, { r * 1.40f,r * 1.05f,r * 1.40f }, 7, 5); };
-    switch (w.type) {
+    MoldeArma F; if (isWeaponT(w.type)) F.a = anc(w.type); const bool nobre = isWeaponT(w.type) && w.faixa && !w.tema && !enfeiteOff && armaNobre(m, w, F); // metal de nivel 4 para cima: laminas.cpp
+    if (!nobre) switch (w.type) {
     case W_ESPADA: { swordGrip(.13f, .30f, false); blade(); vector<V2> p = { {-.070f,.10f},{.070f,.10f},{.064f,.66f},{0,.88f},{-.064f,.66f} }; if (f >= 3) p = { {-.060f,.10f},{.060f,.10f},{.090f,.22f},{.056f,.32f},{.070f,.66f},{0,.94f},{-.070f,.66f},{-.056f,.32f},{-.090f,.22f} }; m.extrudeBevel(p, .030f, .010f); edge().box({ 0,.40f,0 }, { .028f,.52f,.066f }); rune(.18f, .62f, .026f); break; }
     case W_ESPADAO: { swordGrip(.26f, .46f, false); blade(); vector<V2> p = { {-.095f,.10f},{.095f,.10f},{.105f,.95f},{.03f,1.22f},{-.105f,1.02f} }; if (f >= 2) p = { {-.075f,.10f},{.075f,.10f},{.13f,.24f},{.085f,.34f},{.11f,.98f},{.02f,1.28f},{-.11f,1.04f},{-.085f,.34f},{-.13f,.24f} }; m.extrudeBevel(p, .034f, .008f); edge().box({ 0,.55f,0 }, { .035f,.78f,.076f }); rune(.24f, .95f, .036f); break; }
     case W_ADAGA: { swordGrip(.09f, .18f, false); blade(); m.extrudeBevel({ {-.052f,.10f},{.060f,.10f},{.055f,.33f},{.0f,.51f},{-.045f,.33f} }, .026f, .008f); edge().box({ 0,.25f,0 }, { .022f,.24f,.056f }); rune(.14f, .34f, .022f); break; }
@@ -55,5 +57,5 @@ MB weaponMesh(const WLook& w) {
     case W_BORDAO: { m.mat(MC_DEFAULT).tex(MT_BARK).col(0x8a6440).tube({ {.012f,-.60f,0},{-.018f,-.15f,0},{.016f,.30f,0},{-.004f,.62f,0},{.05f,.76f,.0f},{.13f,.79f,0},{.17f,.71f,0} }, { .036f,.040f,.040f,.042f,.040f,.034f,.022f }, 7); m.tex(MT_CLOTH).col(0xa8483a).cyl({ 0,.40f,0 }, { 0,.50f,0 }, .056f, .056f, 7); m.mat(MC_SOFT).crystal({ .03f,.42f,0 }, { .5f,-1,0 }, .20f, .040f, 4, .8f); break; }
     case W_ALAUDE: { m.mat(MC_DEFAULT).tex(MT_PLANK).col(0xa8683a).ell({ 0,0,0 }, { .165f,.205f,.095f }, 10, 7); m.col(0xd8a060).box({ 0,0,.078f }, { .215f,.285f,.03f }, .06f); m.tex(0).col(0x2a1a18).ell({ 0,.02f,.092f }, { .050f,.050f,.012f }, 8, 4); m.tex(MT_PLANK).col(0x6a4028).box({ 0,.36f,.055f }, { .060f,.38f,.050f }, .01f).push().T(0, .56f, .045f).RX(-.7f).box({ 0,.05f,0 }, { .085f,.13f,.045f }, .01f).pop(); m.tex(0).col(0xf0e6cc, .1f).box({ -.014f,.20f,.098f }, { .009f,.66f,.010f }).box({ .014f,.20f,.098f }, { .009f,.66f,.010f }); break; }
     default: m.col(0xff00ff).box({ 0,.2f,0 }, { .1f,.4f,.1f }); }
-    if (w.tema) temaEnfeita(m, w); m.mat(MC_DEFAULT).tex(0); return m;
+    armaEnfeita(m, w, F); if (w.tema) temaEnfeita(m, w); m.mat(MC_DEFAULT).tex(0); return m;
 }

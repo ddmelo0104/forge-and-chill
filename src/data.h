@@ -44,7 +44,7 @@ Item makeEquip(int type, int m1, int m2, int gem, int quality, u32 seed); void c
 bool ingrediente(int id); bool stackable(const Item& a, const Item& b); bool addItem(vector<Item>& v, Item& it, int slots); /* no que nao couber, "it" fica com a sobra */ inline bool addItem(vector<Item>& v, Item&& it, int slots) { return addItem(v, it, slots); } int countItem(const vector<Item>& v, int id); bool takeItem(vector<Item>& v, int id, int n);
 struct FuseResult { Item it; vector<int> newSyn; int cost = 0; int ess = 0; }; FuseResult fuseItems(const Item& base, const Item& cat); bool canFuse(const Item& a, const Item& b, string* why = nullptr); vector<string> nomesDaPeca(const Item& it, u32 seed, int n); // nomes.cpp: nomes de RPG pelo tipo e pelo metal da base
 int traitLv(const Item& it, int t); void addTrait(Item& it, int t, int lv); vector<int> itemSyns(const Item& it); string traitText(int t, int lv, int slot); // slot 0 arma 1 armadura 2 ferramenta
-WLook equipLook(const Item& it); int equipMesh(const Item& it); // malha em cache
+WLook equipLook(const Item& it); int equipMesh(const Item& it, bool desperta = false); // malha em cache
 struct Unique { const char* key, * name; u8 type; u8 m1, m2, gem; vector<TraitLv> tr; float pow; const char* lore; int tier; int tema = 0; }; extern vector<Unique> uniques; Item makeUnique(int i, float scale = 1);
 struct Chefao { const char* mon, * mat, * nome; u8 icon; u32 c, c2; int val; const char* desc; }; const vector<Chefao>& chefoes(); // quem solta o que; a posicao + 1 e o tema das armas
 int temaDe(const Item& it); int temaDoMat(int id); int temaDoMonstro(int def); vector<int> armasDoTema(int tema); Item forjaChefe(int u, int m1, int m2, int gem, int quality, u32 seed);
