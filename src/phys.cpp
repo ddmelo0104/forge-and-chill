@@ -3,7 +3,7 @@
 #include <queue>
 // ---------- o que barra: a forma vem do desenho de cada objeto (corpos.cpp) ----------
 struct Toca { const Corpo* c; float x, z, s, co, si, r; u32 dono; /* com corpo, r > 0 limita a sobra a essa roda */ float ate(float X, float Z) const { const float dx = X - x, dz = Z - z, d = c->dist((co * dx - si * dz) / s, (si * dx + co * dz) / s) * s; return r > 0 ? std::max(d, std::sqrt(dx * dx + dz * dz) - r) : d; } }; // c nulo = roda de raio r (gente, bicho grande, carroca)
-static float g_climb = 1.05f; static bool g_swim = true; static bool g_fly = false; static const float VIZ = 2.3f; // nenhum corpo passa mais que isto da propria celula (fora o colosso)
+static float g_climb = 1.05f; static bool g_swim = true; static bool g_fly = false; static int g_nuvem = 0; /* montaria que corre na nuvem: 1 pode entrar, 2 esta sobre ela e sobe em qualquer beirada */ static const float VIZ = 2.3f; // nenhum corpo passa mais que isto da propria celula (fora o colosso)
 static void toca(const Layer& l, int X, int Z, int o, vector<Toca>& T, bool alto) {
     const ObjDef& d = objDef(o); if (!temCorpo(d)) return; if (alto && (d.rnd ? d.r < .6f : d.fw < 2 && d.fd < 2 && !d.firme)) return; const Corpo* c = corpoDe(d, d.mesh.size() > 1 && d.inter != IN_PLANTER ? hash2(X, Z, 20) % d.mesh.size() : 0); if (!c->w || (alto && c->alto < 1.7f)) return;
     const V3 p = objPos(l, X, Z, d); const float a = objYaw(l, X, Z, d); const float e = objScale(l, X, Z, d); const bool aperto = !l.finos.empty() && l.finos.count(l.idx(X, Z)); /* a ponta desta pedra fecharia o corredor */ T.push_back({ c, p.x, p.z, e, std::cos(a), std::sin(a), aperto ? d.r * e : 0.f, 0 });
@@ -15,7 +15,7 @@ static void junta(const Layer& l, float x, float z, float R, vector<Toca>& T, bo
 }
 float ateObjeto(const Layer& l, int X, int Z, float x, float z) { static vector<Toca> T; T.clear(); if (!objOrigin(l, X, Z)) return 9; toca(l, X, Z, l.o(X, Z), T, false); return T.empty() ? 9 : T[0].ate(x, z); } // distancia ate o corpo do objeto daquela celula
 float floorAt(const Layer& l, float x, float z) { return groundY(l, ifloor(x), ifloor(z)); }
-static bool celBarra(const Layer& l, int X, int Z, float y, bool fly) { if (X < 1 || Z < 1 || X >= l.w - 1 || Z >= l.h - 1) return true; const u32 i = l.idx(X, Z); if (l.blk[i]) return true; const int g = l.gnd[i]; const float gy = l.lvl[i]; if (fly) return gy - y > 2.2f; return g == G_VOID || gy - y > g_climb || y - gy > 2.3f || (!g_swim && (g == G_DEEPBED || g == G_LAVABED)); }
+static bool celBarra(const Layer& l, int X, int Z, float y, bool fly) { if (X < 1 || Z < 1 || X >= l.w - 1 || Z >= l.h - 1) return true; const u32 i = l.idx(X, Z); if (l.blk[i]) return true; const int g = l.gnd[i]; const float gy = l.lvl[i]; if (fly) return gy - y > 2.2f; if (g_nuvem && (g == G_VOID || g_nuvem == 2)) return false; return g == G_VOID || gy - y > g_climb || y - gy > 2.3f || (!g_swim && (g == G_DEEPBED || g == G_LAVABED)); }
 struct Fundo { float p = 0, nx = 0, nz = 0; u32 dono = 0; }; // quanto entrou no que barra, e para que lado sai
 static Fundo fundo(const Layer& l, const vector<Toca>& T, float x, float z, float y, float r, bool fly, bool ghost) {
     Fundo f; const int x0 = ifloor(x - r), x1 = ifloor(x + r), z0 = ifloor(z - r), z1 = ifloor(z + r); if (ghost) { if (x0 < 1 || z0 < 1 || x1 >= l.w - 1 || z1 >= l.h - 1) { f.p = 1; const V3 c = norm(V3(l.w * .5f - x, 0, l.h * .5f - z)); f.nx = c.x; f.nz = c.z; } return f; }
@@ -24,7 +24,7 @@ static Fundo fundo(const Layer& l, const vector<Toca>& T, float x, float z, floa
         const float p = r - t.ate(x, z); if (p <= f.p) continue; const float h = .05f; float gx = t.ate(x + h, z) - t.ate(x - h, z), gz = t.ate(x, z + h) - t.ate(x, z - h); float L = std::hypot(gx, gz); if (L < .01f || L > 5) { gx = dx; gz = dz; L = std::hypot(gx, gz); if (L < .01f) { gx = 0; gz = L = 1; } } f.p = p; f.nx = gx / L; f.nz = gz / L; f.dono = 0; }
     return f;
 }
-bool solidAt(const Layer& l, float x, float z, float y, float r, bool fly, bool ghost) { g_climb = 1.05f; g_swim = true; static vector<Toca> T; T.clear(); if (!fly && !ghost) junta(l, x, z, r, T); return fundo(l, T, x, z, y, r, fly, ghost).p > .002f; }
+bool solidAt(const Layer& l, float x, float z, float y, float r, bool fly, bool ghost) { g_climb = 1.05f; g_swim = true; g_nuvem = 0; static vector<Toca> T; T.clear(); if (!fly && !ghost) junta(l, x, z, r, T); return fundo(l, T, x, z, y, r, fly, ghost).p > .002f; }
 // ---------- gente, bicho grande e carroca tambem seguram o heroi ----------
 static u32 g_npcSolto = 0; static float g_npcAte = 0, g_npcIns = 0, g_npcUlt = 0; // quem insiste contra um morador pede licenca: ele deixa passar
 static void juntaVivos(vector<Toca>& T, float R) {
@@ -36,8 +36,8 @@ static void juntaVivos(vector<Toca>& T, float R) {
 static bool heroiSolto() { return P.montou && montariaVoando(); }
 static bool anda(Layer& l, V3& p, float r, float dx, float dz, float climb, bool fly, bool ghost, bool swim, bool heroi, float solta) {
     static vector<Toca> T; T.clear(); const float L = std::sqrt(dx * dx + dz * dz); if (!ghost) { if (!fly) junta(l, p.x, p.z, r + L + .4f, T); else if (heroi) junta(l, p.x, p.z, r + L + .4f, T, true); if (heroi && !fly) juntaVivos(T, r + L + .4f); }
-    g_climb = climb; g_swim = swim; const int n = std::max(1, (int)std::ceil(L / .10f)); dx /= n; dz /= n; const float s = L / n; const V3 ini = p; const float ux = L > 0 ? dx / s : 0, uz = L > 0 ? dz / s : 0; u32 dono = 0;
-    for (int i = 0; i < n; i++) { const float y = fly ? p.y : l.L(ifloor(p.x), ifloor(p.z)); auto F = [&](float X, float Z) { return fundo(l, T, X, Z, y, r, fly, ghost); };
+    g_climb = climb; g_swim = swim; g_nuvem = heroi && !fly && montariaNuvem() ? 1 : 0; const int n = std::max(1, (int)std::ceil(L / .10f)); dx /= n; dz /= n; const float s = L / n; const V3 ini = p; const float ux = L > 0 ? dx / s : 0, uz = L > 0 ? dz / s : 0; u32 dono = 0;
+    for (int i = 0; i < n; i++) { if (g_nuvem) g_nuvem = nuvem(l, ifloor(p.x), ifloor(p.z)) ? 2 : 1; const float y = fly ? p.y : l.L(ifloor(p.x), ifloor(p.z)); auto F = [&](float X, float Z) { return fundo(l, T, X, Z, y, r, fly, ghost); };
         const float p0 = F(p.x, p.z).p, deixa = std::max(0.f, p0 - solta); /* quem ja esta dentro so pode sair, um pouco por passo */ float x = p.x + dx, z = p.z + dz; Fundo f = F(x, z); if (f.p <= deixa + .001f) { p.x = x; p.z = z; continue; }
         dono = f.dono; bool ok = false; for (int k = 0; k < 6; k++) { x += f.nx * (f.p - deixa); z += f.nz * (f.p - deixa); f = F(x, z); if (f.p <= deixa + .003f) { ok = true; break; } } const float mx = x - p.x, mz = z - p.z, m = std::hypot(mx, mz), lim = s + solta + .02f;
         if (ok && m <= lim) { const float av = mx * ux + mz * uz; if (p0 > .003f || av > -.002f) { p.x = x; p.z = z; } if (av > s * .3f) continue; } else if (p0 > .003f) { /* canto apertado: qualquer lado que nao afunde mais */ const Fundo g = F(p.x, p.z); const float q = std::min(solta, g.p); if (F(p.x + g.nx * q, p.z + g.nz * q).p <= p0) { p.x += g.nx * q; p.z += g.nz * q; } else if (F(p.x + dx, p.z + dz).p <= p0) { p.x += dx; p.z += dz; } continue; }
@@ -47,7 +47,7 @@ static bool anda(Layer& l, V3& p, float r, float dx, float dz, float climb, bool
     return av >= L * .45f;
 }
 bool moveBody(Layer& l, V3& p, float r, float dx, float dz, float climb, bool fly, bool ghost, bool swim) { const bool heroi = &p == &P.p; if (livre::on.fantasma && heroi) fly = ghost = true; if (dx * dx + dz * dz < 1e-12f) return true; return anda(l, p, r, dx, dz, climb, fly, ghost, swim, heroi, .03f); }
-float enfiado(float r, bool vivos) { static vector<Toca> T; T.clear(); junta(*G.cur, P.p.x, P.p.z, r, T); if (vivos) { T.clear(); juntaVivos(T, r); } g_climb = 9; g_swim = true; return fundo(*G.cur, T, P.p.x, P.p.z, G.cur->L(ifloor(P.p.x), ifloor(P.p.z)), r, false, false).p; } // para os testes
+float enfiado(float r, bool vivos) { static vector<Toca> T; T.clear(); junta(*G.cur, P.p.x, P.p.z, r, T); if (vivos) { T.clear(); juntaVivos(T, r); } g_climb = 9; g_swim = true; g_nuvem = 0; return fundo(*G.cur, T, P.p.x, P.p.z, G.cur->L(ifloor(P.p.x), ifloor(P.p.z)), r, false, false).p; } // para os testes
 bool tiraDeDentro(Layer& l, V3& p, float r, float dt) { // bem no miolo de alguma coisa (jornada antiga, porta que fechou): desliza ate o lugar livre mais perto
     static vector<Toca> T; T.clear(); junta(l, p.x, p.z, r, T); float e = 0; for (auto& t : T) e = std::max(e, r - t.ate(p.x, p.z)); if (e < .04f) return false; /* tambem o vao mais estreito que o corpo */ V3 q = p; if (!cabeEm(l, q, r)) return false; const float d = distXZ(p, q), k = d > .001f ? std::min(1.f, 4.5f * dt / d) : 1; p.x += (q.x - p.x) * k; p.z += (q.z - p.z) * k; return true; }
 void desencosta(float dt) { // nada fica por cima do heroi: porta que fecha, bicho que avanca, objeto posto em cima

@@ -101,8 +101,8 @@ void ground(int id, Tx& t) {
     case G_GRASS_DEAD: gGrass(t, 0x5c5a4c, s, .6f); break;
     case G_GRASS_ASTRAL: gGrass(t, 0x5a4c8c, s, .6f); glowPix(t, 0x9ad0ff, s, 6, 110); break;
     case G_GRASS_CEU: { gGrass(t, 0x587c70, s, .58f); Rng g(s + 2); for (int i = 0; i < 26; i++) { int x = g.i(0, 63), y = g.i(0, 47); t.set(x, y, mix(t.at(x, y), hex(0xd0b868), .55f)); } break; }
-    case G_GRASS_RUBRO: gGrass(t, 0x56222e, s, .66f); glowPix(t, 0xd03048, s, 3, 70); break;
-    case G_PETALA: { gGrass(t, 0x3a1e28, s, .55f, 40); Rng g(s); u32 L[] = { 0xa01e36, 0xc42c48, 0x74142a, 0xd24a64, 0x52101e }; for (int i = 0; i < 120; i++) { int x = g.i(0, 63), y = g.i(0, 47); Col k = hex(L[g.i(0, 4)]); t.set(x, y, k); if (g.chance(.6f)) t.set(x + 1, y, shade(k, -.18f)); if (g.chance(.35f)) t.set(x, y + 1, shade(k, -.35f)); } break; }
+    case G_GRASS_RUBRO: gGrass(t, 0x463647, s, .66f); { Rng g(s + 2); for (int i = 0; i < 20; i++) { int x = g.i(0, 63), y = g.i(0, 47); t.set(x, y, mix(t.at(x, y), hex(0xa8283e), .62f)); } } glowPix(t, 0xd03048, s, 3, 70); break;
+    case G_PETALA: { gGrass(t, 0x3a2c38, s, .55f, 40); Rng g(s); u32 L[] = { 0xa01e36, 0xc42c48, 0x74142a, 0xd24a64, 0x52101e }; for (int i = 0; i < 120; i++) { int x = g.i(0, 63), y = g.i(0, 47); Col k = hex(L[g.i(0, 4)]); t.set(x, y, k); if (g.chance(.6f)) t.set(x + 1, y, shade(k, -.18f)); if (g.chance(.35f)) t.set(x, y + 1, shade(k, -.35f)); } break; }
     case GC_CEU: gCave(t, 0x6a7482, s, .55f, 0x9ad0cc, 26, .08f); glowPix(t, 0x7ae0d8, s, 4, 90); break;
     case GC_RUBRO: gCave(t, 0x3a2026, s, .65f, 0x66303a, 34, .06f); glowPix(t, 0xff3048, s, 4, 120); break;
     case G_SNOW: { Ramp r = ramp(0xbdc7dc, .28f); for (int y = 0; y < t.h; y++) for (int x = 0; x < t.w; x++) t.set(x, y, pickR(r, clampf((pfb(x, y, t.w, t.h, 5, s) - .25f) * 1.8f), x, y, .8f)); Rng g(s); for (int i = 0; i < 20; i++) t.set(g.i(0, 63), g.i(0, 47), Col(250, 252, 255)); break; }

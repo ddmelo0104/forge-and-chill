@@ -256,7 +256,7 @@ void main(){
   vec3 P0=worldPos(gl_FragCoord.xy,texelFetch(uDepth,px,0).r); float th=max(vW.y-P0.y,0.);
   if(kd==5u){ // mar de nuvens das Ilhas Partidas
     vec2 p=q*vec2(.105,.15)+uWindV*uTime*.016+vec2(uTime*.010,uTime*.003); float a0=fb(p*1.9-uTime*.014), n=fb(p+a0*.9), m=fb(p*3.1+vec2(-uTime*.026,uTime*.012)), n2=fb(p+vec2(-.07,.11)+a0*.9); float v=n*.78+m*.34; v=floor(v*9.+bayer(gl_FragCoord.xy)*.85)/9.;
-    vec3 c=mix(vec3(.060,.085,.165),vec3(.215,.285,.420),smoothstep(.34,.56,v)); c=mix(c,vec3(.560,.600,.680),smoothstep(.58,.80,v)); float bo=clamp((n-n2)*7.,-1.,1.); bo=floor(bo*3.+bayer(gl_FragCoord.xy)*.6)/3.; vec3 lz=amb*1.02+li*.55; c*=1.+bo*.26; c*=lz; c+=uSunCol*vec3(.40,.25,.10)*max(bo,0.)*smoothstep(.45,.7,v)*.55;
+    vec3 c=mix(vec3(.085,.125,.235),vec3(.330,.415,.555),smoothstep(.30,.48,v)); c=mix(c,vec3(.700,.735,.800),smoothstep(.47,.66,v)); float bo=clamp((n-n2)*7.,-1.,1.); bo=floor(bo*3.+bayer(gl_FragCoord.xy)*.6)/3.; vec3 lz=amb*1.02+li*.55; c*=1.+bo*.26; c*=lz; c+=uSunCol*vec3(.40,.25,.10)*max(bo,0.)*smoothstep(.40,.62,v)*.62;
     float nb=vShore+(m-.5)*.9; c=mix(c,vec3(.50,.55,.64)*lz,clamp(smoothstep(.55,1.05,nb)*.42,0.,1.)); float al=clamp(smoothstep(-.10,.85,th+(m-.5)*.8),.30,1.); c=mix(texelFetch(uScene,px,0).rgb,c,al); o=vec4(c,1.); return; }
   vec2 fl=vF; float t=uTime; vec2 mv=length(fl)>.01?fl*t*1.2:uWindV*t*.25;
   float a=vn(q*vec2(1.6,2.6)-mv*1.3+vec2(t*.21,0.)), b=vn(q*vec2(2.3,3.7)+vec2(-t*.33,t*.12)-mv), r=a+b-1.;
