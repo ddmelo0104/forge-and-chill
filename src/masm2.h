@@ -22,7 +22,7 @@ bool altarAcordado(Layer& l, u32 k); void altarDesenha(Layer& l); void altarQuad
 void bencaoAtributos(Stats& s); void bencaoAcertou(Mob& m, const Hit& h, float d, bool crit); void bencaoApanhou(float& d, Mob* q, int el); void bencaoRolou(bool perfeita); void bencaoMorreu(Mob& m);
 extern double medida[4]; bool emLuta(); // ha inimigo acordado por perto
 // ---------- estados no TileEnt (faixa 60 a 79, vao para o disco) ----------
-enum : int { TE_BENCAO = 60 /* a ordem, b sala (x | z<<10 | w<<20 | h<<25), c 0 dorme 1 acordado 2 usado, d trocas, s cartas */, TE_PLANTA = 61 /* canto do mapa: b salas vistas (bits), s "x z w h tipo;..." */, TE_SALA2 = 62 /* sala nova: a tipo, b c meia largura e altura, d estado, t relogio, s dados */, TE_PECA = 63 /* peca de sala nova: a qual, b celula da sala, c e d do jeito dela */ };
+enum : int { TE_BENCAO = 60 /* a ordem, b sala (x | z<<10 | w<<20 | h<<25), c 0 dorme 1 acordado 2 usado, d trocas, s cartas */, TE_PLANTA = 61 /* canto do mapa: b salas vistas (bits), s "x z w h tipo;..." */, TE_SALA2 = 62 /* sala nova: a tipo, b c meia largura e altura, d estado, t relogio, s dados */, TE_PECA = 63 /* peca de sala nova: a qual, b celula da sala, c e d do jeito dela */, TE_PERIGO = 64 /* perigo da casa: a tipo de masmorra, b direcao, c sorte */ };
 // ---------- salas novas ----------
 enum Sala2 : int { S2_NADA = 0, S2_LAMINAS, S2_SETAS, S2_PISO, S2_RITMO, S2_ESPELHOS, S2_SANTOS, S2_AMPULHETA, S2_IRMAOS, S2_ROLETA, S2_FORJA, S2_BANQUETE, S2_MERCADOR, S2_DESCANSO, S2_PRESO, S2_N }; // vai para o disco: so acrescente no fim
 struct Sala2Def { const char* chave,* nome,* dica,* feito; u32 cor; }; extern const Sala2Def S2D[S2_N]; extern int soSala; // soSala: cena de teste e menu livre pedem uma sala so
@@ -39,7 +39,7 @@ void dicaB(int b); void mapaZera(); void mapaEntrou(Layer& l); void mapaQuadro(f
 void salasEntrou(Layer& l); void salasQuadro(float dt); void salasDesenha(); void salasPainel(); bool salasUsa(Layer& l, int x, int z, int param, TileEnt& e); string salasRotulo(Layer& l, int x, int z, int param, TileEnt& e); void salasObjetos(); void salasZera();
 MB laminaM(); MB vigaM(); MB bocaM(); MB olhinhosM(); MB lajeM(int v); MB compassoM(int v); MB baseAlavM(); MB bracoM(); MB espelhoM(); MB olhoM(); MB florM(bool aberta); MB santoM(int i); MB joiaM(); MB placaM(); MB runaPlacaM(); MB recomecoM(); // art_masm.cpp
 inline int caixa(int x, int z, int w, int h) { return x | z << 10 | w << 20 | h << 25; }
-int tipoAqui(); /* tipo da masmorra em que o heroi esta, -1 fora */ float agora(); // dia + hora/24, o relogio das ninhadas
+const char* nomeLuz(int t); const char* nomePilar(int t); const char* nomePeca(int t); const char* nomePerigo(int t); void peleObjetos(); void perigoEntrou(Layer& l); void perigoQuadro(float dt); void perigoDesenha(); bool perigoQuebrou(Layer& l, int x, int z, const ObjDef& d); /* masm_perigo.cpp */ int tipoAqui(); /* tipo da masmorra em que o heroi esta, -1 fora */ float agora(); // dia + hora/24, o relogio das ninhadas
 // ---------- desenho ----------
 MB altarM(); MB lasca(); MB espinheiro(int v); MB planta(); MB cascaM(); MB almaM(); // art_masm.cpp
 }

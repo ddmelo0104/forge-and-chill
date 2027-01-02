@@ -5,7 +5,7 @@
 using namespace masm2; int bencaoDona();
 static void objetos() {
     { ObjDef& o = novoObj("altar_bencao", "Altar dos Esquecidos", { altarM() }, 1); o.r = .66f; o.inter = IN_MASM2; o.param = 1; o.shake = false; o.snd = "stone"; o.h16 = 10; }
-    salasObjetos(); grupoObjetos(); masmNovidades();
+    salasObjetos(); grupoObjetos(); peleObjetos(); masmNovidades();
 #ifndef SEM_TESTE
     grupoTestes();
 #endif
@@ -23,11 +23,12 @@ static void objetos() {
 }
 static void zera() { bencaoZera(); salasZera(); mapaZera(); }
 static void io(Ar& a) { bencaoIo(a); }
-static void entrou(Layer& l) { salasEntrou(l); mapaEntrou(l); const bool ab = l.kind == LK_ABYSS; if (quantasB()) { const int d = bencaoDona(); if (!(ehMasm(l.id) && d == l.id) && !(ab && d == (int)LID_ABYSS)) soltaB(true); } }
-static void quadro(float dt) { bencaoQuadro(dt); altarQuadro(dt); if (G.cur && ehMasm(G.cur->id)) salasQuadro(dt); mapaQuadro(dt); }
-static void desenha() { if (!G.cur) return; if (ehMasm(G.cur->id) || G.cur->kind == LK_ABYSS) altarDesenha(*G.cur); if (ehMasm(G.cur->id)) salasDesenha(); grupoAmigos(); bencaoDesenha(); }
+static void quebrou(Layer& l, int x, int z, const ObjDef& d) { if (ehMasm(l.id)) perigoQuebrou(l, x, z, d); }
+static void entrou(Layer& l) { salasEntrou(l); perigoEntrou(l); mapaEntrou(l); const bool ab = l.kind == LK_ABYSS; if (quantasB()) { const int d = bencaoDona(); if (!(ehMasm(l.id) && d == l.id) && !(ab && d == (int)LID_ABYSS)) soltaB(true); } }
+static void quadro(float dt) { bencaoQuadro(dt); altarQuadro(dt); if (G.cur && ehMasm(G.cur->id)) salasQuadro(dt), perigoQuadro(dt); mapaQuadro(dt); }
+static void desenha() { if (!G.cur) return; if (ehMasm(G.cur->id) || G.cur->kind == LK_ABYSS) altarDesenha(*G.cur); if (ehMasm(G.cur->id)) salasDesenha(), perigoDesenha(); grupoAmigos(); bencaoDesenha(); }
 static void painel() { bencaoPainel(); mapaPainel(); salasPainel(); grupoPainel(); }
 static bool tela(int sc) { if (sc == SC_MASM) return forjaAberta() ? telaForja() : telaBencao(); if (sc == SC_MASM2) return telaPlanta(); return false; }
 static string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return ""; switch (d.param) { case 1: return altarRotulo(l, x, z, *e); default: return salasRotulo(l, x, z, d.param, *e); } }
 static bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return false; switch (d.param) { case 1: return altarUsa(l, x, z, *e); default: return salasUsa(l, x, z, d.param, *e); } }
-Frente frenteMasm() { Frente f; f.nome = "masm"; f.objetos = objetos; f.zera = zera; f.io = io; f.entrou = entrou; f.quadro = quadro; f.desenha = desenha; f.painel = painel; f.tela = tela; f.rotulo = rotulo; f.usa = usa; f.atributos = bencaoAtributos; f.acertou = bencaoAcertou; f.apanhou = bencaoApanhou; f.rolou = bencaoRolou; f.morreu = bencaoMorreu; return f; }
+Frente frenteMasm() { Frente f; f.nome = "masm"; f.objetos = objetos; f.zera = zera; f.io = io; f.entrou = entrou; f.quadro = quadro; f.desenha = desenha; f.painel = painel; f.tela = tela; f.rotulo = rotulo; f.usa = usa; f.atributos = bencaoAtributos; f.acertou = bencaoAcertou; f.apanhou = bencaoApanhou; f.rolou = bencaoRolou; f.morreu = bencaoMorreu; f.quebrou = quebrou; return f; }
