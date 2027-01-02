@@ -1,6 +1,7 @@
 #include "gen.h"
 #include "mapa_est.h"
 #include "frentes.h"
+#include "minas.h"
 #include <thread>
 #include <memory>
 #include <unordered_map>
@@ -111,14 +112,16 @@ struct Planta; struct Gen {
 #include "gen_inner.inl"
 #include "gen_masm.inl"
 #include "gen_ruina.inl"
+Layer& genSup(Gen& g) { return g.S; } WorldInfo& genMundo(Gen& g) { return g.W; } // frente vida
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w) {
     double t0 = nowSec(); w.seed = seed; w.towns.clear(); w.houses.clear(); w.pois.clear(); w.masm.clear(); static const char* nm[4] = { "Superfície","Cavernas Rasas","Galerias Profundas","O Breu" }; for (int i = 0; i < 4; i++) { L[i]->init(N, N); L[i]->id = i; L[i]->kind = i ? LK_CAVE : LK_SURFACE; L[i]->depth = i; L[i]->name = nm[i]; L[i]->seed = seed + i; L[i]->ambient = i ? .05f - i * .01f : 1; }
     Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); g.tuneis(); g.pontes(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); g.ilhas(); st(3, .34f); g.towns(); g.ligaIlhas(); g.divisas(); st(4, .44f); g.marcos(); frentes::gera(g, 0); g.wild(); frentes::gera(g, 1); genRuinas(*L[0], w, seed + 4141, false, V3()); g.rampas(); for (int k = 0; k < TW_COUNT; k++) if (g.ct[k].ok) { const auto& c = g.ct[k]; const int R = (int)std::max(c.rx, c.rz) + 8; for (int z = c.z - R; z <= c.z + R; z += 2) for (int x = c.x - R; x <= c.x + R; x += 2) if (x > 0 && z > 0 && x < N && z < N && g.beira(k, x, z) < 5) g.mu->sub[Mundo::at(x / Mundo::K, z / Mundo::K)] = 0; } g.centros(); mapa::recebe(*g.mu); st(5, .62f); g.caves(); frentes::gera(g, 2); g.voltas(); st(6, 1.f);
 }
 // ---------- mapa de conferencia ----------
 #include "raylib.h"
+void genPartes(Gen& g, Layer**& L, WorldInfo*& W, u32& s) { L = g.L; W = &g.W; s = g.s; } // para as frentes que semeiam o proprio conteudo (gancho gera)
 void genMapPng(Layer& l, const WorldInfo& w, const string& file, int step) {
-    int W = l.w / step, H = l.h / step; vector<u8> px(W * H * 3); for (int z = 0; z < H; z++) for (int x = 0; x < W; x++) { u32 i = l.idx(x * step, z * step); Col c = l.blk[i] ? mulc(blockColor(l.blk[i]), l.id ? .35f : .8f) : groundColor(l.gnd[i]); if (isWater(l.gnd[i]) && !l.blk[i]) c = l.gnd[i] == G_DEEPBED ? hex(0x24506a) : hex(0x3a7a94); if (l.gnd[i] == G_LAVABED && !l.blk[i]) c = hex(0xff7a20); if (!l.id && l.gnd[i] == G_VOID) c = hex(0x46587c); if (!l.blk[i]) { float k = .80f + l.lvl[i] * .035f; c = mulc(c, k); int o = l.obj[i]; if (o && o != O_REF && objDef(o).tool == TL_AXE && objDef(o).hp >= 4) c = mix(c, hex(0x2a4420), .55f); } else if (l.obj[i] && l.id == 0) c = mix(c, hex(0xffe080), .5f); if (l.flag[i] & CF_ROAD) c = hex(0xe8d090); if (l.obj[i] == O_REF) c = hex(0xb04030); px[(z * W + x) * 3] = c.r; px[(z * W + x) * 3 + 1] = c.g; px[(z * W + x) * 3 + 2] = c.b; }
+    int W = l.w / step, H = l.h / step; vector<u8> px(W * H * 3); for (int z = 0; z < H; z++) for (int x = 0; x < W; x++) { u32 i = l.idx(x * step, z * step); Col c = l.blk[i] ? mulc(blockColor(l.blk[i]), l.id ? .35f : .8f) : minas::corChao(l, x * step, z * step, groundColor(l.gnd[i])); if (isWater(l.gnd[i]) && !l.blk[i]) c = l.gnd[i] == G_DEEPBED ? hex(0x24506a) : hex(0x3a7a94); if (l.gnd[i] == G_LAVABED && !l.blk[i]) c = hex(0xff7a20); if (!l.id && l.gnd[i] == G_VOID) c = hex(0x46587c); if (!l.blk[i]) { float k = .80f + l.lvl[i] * .035f; c = mulc(c, k); int o = l.obj[i]; if (o && o != O_REF && objDef(o).tool == TL_AXE && objDef(o).hp >= 4) c = mix(c, hex(0x2a4420), .55f); } else if (l.obj[i] && l.id == 0) c = mix(c, hex(0xffe080), .5f); if (l.flag[i] & CF_ROAD) c = hex(0xe8d090); if (l.obj[i] == O_REF) c = hex(0xb04030); px[(z * W + x) * 3] = c.r; px[(z * W + x) * 3 + 1] = c.g; px[(z * W + x) * 3 + 2] = c.b; }
     auto dot = [&](int x, int z, Col c, int r) { for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int X = x / step + i, Z = z / step + j; if (X < 0 || Z < 0 || X >= W || Z >= H) continue; u8* p = &px[(Z * W + X) * 3]; p[0] = c.r; p[1] = c.g; p[2] = c.b; } }; for (auto& p : w.pois) if (p.layer == l.id) dot(p.x, p.z, p.key.find("covil") == 0 && p.key.size() < 7 ? hex(0xff2020) : p.key == "mina" || p.key == "descida" ? hex(0x20e0ff) : p.a ? hex(0xff40ff) : hex(0xffffff), 1); for (int z = 0; z < l.h; z++) for (int x = 0; x < l.w; x++) { const int o = l.obj[l.idx(x, z)]; if (o && o != O_REF && !objDef(o).key.compare(0, 4, "rui_")) dot(x, z, hex(0xff8020), 0); } for (auto& m : w.masm) if (m.layer == l.id) dot(m.x, m.z, hex(0x40ff60), 2); for (auto& t : w.towns) if (t.layer == l.id) dot(t.x, t.z, hex(0xffff00), 5);
     Image im = { px.data(), W, H, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8 }; ExportImage(im, file.c_str());
 }

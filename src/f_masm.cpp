@@ -1,3 +1,29 @@
-// Masmorras da 2.0: salas, desafios e escolhas novas
-#include "frentes.h"
-Frente frenteMasm() { Frente f; f.nome = "masm"; return f; }
+// Masmorras da 2.0: liga as bencaos, as salas novas e a planta ao resto do jogo
+#include "masm2.h"
+#include "uikit.h"
+#include "raylib.h"
+using namespace masm2; int bencaoDona();
+static void objetos() {
+    { ObjDef& o = novoObj("altar_bencao", "Altar dos Esquecidos", { altarM() }, 1); o.r = .66f; o.inter = IN_MASM2; o.param = 1; o.shake = false; o.snd = "stone"; o.h16 = 10; }
+    salasObjetos(); grupoObjetos(); masmNovidades();
+#ifndef SEM_TESTE
+    grupoTestes();
+#endif
+#ifndef SEM_TESTE
+    auto N = [](const vector<string>& a, size_t i, int d) { return i < a.size() ? std::atoi(a[i].c_str()) : d; };
+    comandosDev()["bencao"] = [](const vector<string>& a) { /* bencao <chave|todas|nada> ... */ for (size_t i = 1; i < a.size(); i++) { if (a[i] == "nada") { soltaB(false); continue; } for (int b = 0; b < B_N; b++) if (a[i] == BE[b].chave || a[i] == "todas") ganhaB(b, true); } logf("bencaos: %d | vida %.0f/%.0f dano %.1f ritmo %.2f crit %.2f", quantasB(), P.hp, P.st.mhp, weaponDmg(), P.st.aspd, P.st.crit); };
+    comandosDev()["folhaemb"] = [](const vector<string>& a) { const int S = 128, C = 11, nl = (B_N + C - 1) / C; Image im = GenImageColor(S * C, S * nl, Color{ 26, 20, 28, 255 }); ImageFormat(&im, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8); u8* D = (u8*)im.data; for (int b = 0; b < B_N; b++) for (int g = 0; g < 2; g++) { const int n = g ? 16 : 32, k = g ? 2 : 3, ox = b % C * S + (g ? 92 : 2), oy = b / C * S + (g ? 92 : 2); vector<u8> px; emblemaPx(b, n, px); for (int y = 0; y < n * k; y++) for (int x = 0; x < n * k; x++) { const u8* q = &px[((y / k) * n + x / k) * 4]; if (q[3] && ox + x < S * C && oy + y < S * nl) memcpy(D + ((oy + y) * S * C + ox + x) * 4, q, 4); } } ExportImage(im, a.size() > 1 ? a[1].c_str() : "emb.png"); UnloadImage(im); };
+    comandosDev()["logx"] = [](const vector<string>& a) { string s; for (size_t i = 1; i < a.size(); i++) s += a[i] + " "; logf("logx %s", s.c_str()); };
+    comandosDev()["altar"] = [](const vector<string>&) { /* vai ao altar mais perto, acorda e abre */ Layer& l = *G.cur; float bd = 1e9f; u32 k = 0; for (auto& q : l.ents) if (q.second.kind == TE_BENCAO && q.second.c != 2) { const float d = std::hypot(q.first % l.w - P.p.x, q.first / l.w - P.p.z); if (d < bd) { bd = d; k = q.first; } } if (bd > 1e8f) { logf("altar: nenhum"); return; } const int x = k % l.w, z = k / l.w; P.p = V3(x + .5f, l.lvl[k], z + 1.9f); l.ents[k].c = 1; interact(x, z); logf("altar %d em %d,%d cartas %s", l.ents[k].a, x, z, l.ents[k].s.c_str()); };
+#endif
+}
+static void zera() { bencaoZera(); salasZera(); mapaZera(); }
+static void io(Ar& a) { bencaoIo(a); }
+static void entrou(Layer& l) { salasEntrou(l); mapaEntrou(l); const bool ab = l.kind == LK_ABYSS; if (quantasB()) { const int d = bencaoDona(); if (!(ehMasm(l.id) && d == l.id) && !(ab && d == (int)LID_ABYSS)) soltaB(true); } }
+static void quadro(float dt) { bencaoQuadro(dt); altarQuadro(dt); if (G.cur && ehMasm(G.cur->id)) salasQuadro(dt); mapaQuadro(dt); }
+static void desenha() { if (!G.cur) return; if (ehMasm(G.cur->id) || G.cur->kind == LK_ABYSS) altarDesenha(*G.cur); if (ehMasm(G.cur->id)) salasDesenha(); grupoAmigos(); bencaoDesenha(); }
+static void painel() { bencaoPainel(); mapaPainel(); salasPainel(); grupoPainel(); }
+static bool tela(int sc) { if (sc == SC_MASM) return forjaAberta() ? telaForja() : telaBencao(); if (sc == SC_MASM2) return telaPlanta(); return false; }
+static string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return ""; switch (d.param) { case 1: return altarRotulo(l, x, z, *e); default: return salasRotulo(l, x, z, d.param, *e); } }
+static bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return false; switch (d.param) { case 1: return altarUsa(l, x, z, *e); default: return salasUsa(l, x, z, d.param, *e); } }
+Frente frenteMasm() { Frente f; f.nome = "masm"; f.objetos = objetos; f.zera = zera; f.io = io; f.entrou = entrou; f.quadro = quadro; f.desenha = desenha; f.painel = painel; f.tela = tela; f.rotulo = rotulo; f.usa = usa; f.atributos = bencaoAtributos; f.acertou = bencaoAcertou; f.apanhou = bencaoApanhou; f.rolou = bencaoRolou; f.morreu = bencaoMorreu; return f; }
