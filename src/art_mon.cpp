@@ -5,7 +5,9 @@ static QP quadP(int v) { switch (v) { // comprimento, raio, pernas, raio perna, 
     case QV_WOLF: return { .62f,.205f,.40f,.072f,.26f,.75f,.175f,.20f,.44f,.092f,1,0,true,1 }; case QV_BOAR: return { .66f,.28f,.28f,.076f,.20f,.25f,.22f,.21f,.20f,.036f,2,3,true,1 }; case QV_DEER: return { .62f,.185f,.58f,.054f,.42f,1.15f,.14f,.15f,.12f,.06f,3,1,false,1 }; case QV_BEAR: return { .80f,.36f,.36f,.12f,.24f,.45f,.26f,.17f,.08f,.05f,4,0,false,1.15f }; case QV_BUNNY: return { .22f,.155f,.12f,.055f,.10f,.9f,.14f,.05f,.06f,.075f,5,0,false,.9f }; case QV_FOX: return { .44f,.14f,.28f,.050f,.18f,.75f,.14f,.15f,.46f,.105f,1,0,false,.9f }; case QV_CAT: return { .32f,.112f,.20f,.044f,.12f,.9f,.13f,.05f,.40f,.044f,1,0,false,.85f }; case QV_DOG: return { .42f,.15f,.28f,.055f,.18f,.9f,.15f,.13f,.28f,.050f,6,0,false,.9f };
     case QV_HYENA: return { .60f,.215f,.44f,.068f,.34f,.65f,.18f,.18f,.26f,.060f,4,0,true,1 }; case QV_SHEEP: return { .46f,.30f,.26f,.060f,.16f,.7f,.14f,.10f,.08f,.07f,6,4,false,1 }; case QV_COW: return { .78f,.30f,.40f,.070f,.26f,.6f,.18f,.17f,.36f,.022f,6,2,false,1.1f }; case QV_PIG: return { .50f,.25f,.20f,.055f,.12f,.4f,.17f,.10f,.10f,.02f,2,0,false,.95f }; case QV_RAT: return { .36f,.155f,.11f,.048f,.10f,.4f,.13f,.13f,.52f,.040f,4,0,false,.95f }; case QV_LIZARD: return { .70f,.20f,.16f,.070f,.20f,.35f,.19f,.22f,.75f,.13f,0,5,false,1 }; case QV_GOAT: return { .48f,.19f,.36f,.060f,.26f,.95f,.14f,.13f,.10f,.055f,6,4,false,.95f }; case QV_HORSE: return { .80f,.24f,.62f,.070f,.50f,1.0f,.17f,.22f,.48f,.080f,1,0,true,1.1f }; default: return { .46f,.20f,.16f,.055f,.14f,.4f,.15f,.13f,.18f,.05f,4,0,false,.95f }; } }
 void corpoQuad(int var, float& R, float& L, float& s) { const QP q = quadP(var); R = q.R; L = q.L; s = q.s; }
+MB faunaMalha(const CLook& k); int faunaOssos(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o); // fauna_arte.cpp
 MB creatureMesh(const CLook& k) {
+    if (k.rig == RG_VIDA) return faunaMalha(k);
     MB m; Rng g(k.seed * 7 + 3); m.rng = Rng(k.seed); Col a = k.a, b = k.b, c = k.c, d = k.d; float gl = k.glow;
     switch (k.rig) {
     case RG_HUM: return humanoidMesh(k.hum, k.hr);
@@ -89,6 +91,7 @@ MB creatureMesh(const CLook& k) {
 }
 float pernaQuad(int var) { return quadP(var).H; }
 int creatureBones(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o) {
+    if (k.rig == RG_VIDA) return faunaOssos(k, a, pos, yaw, sc, o);
     if (k.rig == RG_HUM) { AnimIn q = a; q.wtype = k.wtype; if (!q.jeito) q.jeito = jeitoDe(k); humanoidBones(k.hr, humanoidPose(q), pos, yaw, sc, o); return HB_N; }
     const float t = a.t + a.phase, w = a.walk, u = w / TAU, sp = clampf(a.spd), dead = clampf(a.dead), voa = a.air > 0 ? 1.f : 0.f, vy = a.vy * voa;
     // golpe em tres tempos: recua (bk), solta (go) e volta; o dano sai em .48
