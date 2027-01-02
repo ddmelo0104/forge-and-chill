@@ -17,8 +17,8 @@ int sub(const Layer& l, int x, int z) { if (!E.novo || l.id != LID_SURF || !l.in
 bool novo() { return E.novo != 0; }
 static void io(Ar& a) { a & E.novo; a & E.semente; a & E.lado; a & E.vistas; // a grade vai comprimida: (quantas casas iguais, qual)
     if (a.wr) { vector<u16> n; vector<u8> v; for (size_t i = 0; i < E.grade.size();) { size_t j = i; while (j < E.grade.size() && E.grade[j] == E.grade[i] && j - i < 65000) j++; n.push_back((u16)(j - i)); v.push_back(E.grade[i]); i = j; } a.pod(n); a.pod(v); } else { vector<u16> n; vector<u8> v; a.pod(n); a.pod(v); E.grade.clear(); for (size_t i = 0; i < n.size() && i < v.size(); i++) E.grade.insert(E.grade.end(), n[i], v[i]); if (E.grade.size() != (size_t)Mundo::M * Mundo::M) { E.grade.clear(); E.novo = 0; } }
-    a.vec(E.marcos, [&](Marco& m) { a & m.x; a & m.z; a & m.reg; a & m.visto; a & m.feito; }); a.vec(E.lugares, [&](Lugar& m) { a & m.x; a & m.z; a & m.tipo; a & m.nome; }); a.raw(E.cen, sizeof E.cen); }
-static void zera() { E = Est(); borda(); vidaZera(); } static void pronto() { if (temGer && GER.semente == G.seed) E = GER; GER = Est(); temGer = false; borda(); leTela(); } // zera() passa de novo entre o gerador e pronto(): o que ele entregou fica a espera
+    a.vec(E.marcos, [&](Marco& m) { a & m.x; a & m.z; a & m.reg; a & m.visto; a & m.feito; }); a.vec(E.lugares, [&](Lugar& m) { a & m.x; a & m.z; a & m.tipo; a & m.nome; }); a.raw(E.cen, sizeof E.cen); u32 f = a.wr ? filtroTela() : ~0u; a & f; filtroTela() = f; } // f: o que a legenda mostra; jornada de antes abre com tudo aceso
+static void zera() { E = Est(); filtroTela() = ~0u; borda(); vidaZera(); } static void pronto() { if (temGer && GER.semente == G.seed) E = GER; GER = Est(); temGer = false; borda(); leTela(); } // zera() passa de novo entre o gerador e pronto(): o que ele entregou fica a espera
 #ifndef SEM_TESTE
 }
 #include "raylib.h"
