@@ -2,7 +2,7 @@
 #pragma once
 #include "vida.h"
 #include "mapa.h"
-namespace lug {
+namespace lug { int tipoDe(const char* chave); /* numero do lugar pela chave, -1 se nao ha */
 MB arte(const string& k, int v = 0); MB copia(const char* k, float dx, float dy, float dz, float rx, float ry, float rz, int var = 0); // modelo novo | modelo do jogo posto de outro jeito
 void objetos(); void semeia(Layer& l, WorldInfo& w, u32 seed, bool antiga); // espalha pelo mundo pronto; antiga: so onde ninguem passou
 string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); void quadro(float dt); void desenha(); void zera();

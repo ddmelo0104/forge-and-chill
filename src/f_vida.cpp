@@ -6,6 +6,7 @@
 #include "viajantes.h"
 #include "folhas.h"
 #include "colheita.h"
+#include "ambiente.h"
 #include "ar.h"
 Layer& genSup(Gen& g); WorldInfo& genMundo(Gen& g); // gen.cpp
 namespace fauna { bool naTela(); }
@@ -14,11 +15,11 @@ static vector<int> N, U; int& conta(int i) { if ((int)N.size() <= i) N.resize(i 
 void usou(int t, V3 p) { usos(t)++; folha::talvez(p, .2f); }
 bool algoVivo() { return fauna::naTela() || cena::ativa(); } int cenasVistas() { return cena::vistas(); } void zeraConta() { cena::zeraVistas(); } string resumo() { return cena::diz(); }
 static void io(Ar& a) { auto v = [&](vector<int>& q) { a.vec(q, [&](int& x) { a& x; }); }; v(N); v(U); viaj::io(a); folha::io(a); }
-static void zera() { N.clear(); U.clear(); lug::zera(); fauna::zera(); cena::zera(); viaj::zera(); folha::zera(); }
-static void quadro(float dt) { provaQuadro(dt); if (!G.cur) return; lug::quadro(dt); fauna::quadro(dt); cena::quadro(dt); viaj::quadro(dt); folha::quadro(dt); colhe::quadro(dt); }
-static void desenha() { lug::desenha(); fauna::desenha(); cena::desenha(); viaj::desenha(); folha::desenha(); }
+static void zera() { N.clear(); U.clear(); lug::zera(); fauna::zera(); cena::zera(); viaj::zera(); folha::zera(); amb::zera(); }
+static void quadro(float dt) { provaQuadro(dt); if (!G.cur) return; lug::quadro(dt); fauna::quadro(dt); cena::quadro(dt); viaj::quadro(dt); folha::quadro(dt); colhe::quadro(dt); amb::quadro(dt); }
+static void desenha() { lug::desenha(); fauna::desenha(); cena::desenha(); viaj::desenha(); folha::desenha(); amb::desenha(); }
 static bool tela(int sc) { return sc == SC_VIDA && folha::tela(); }
-static void botoes(); static void objetos() { lug::objetos(); folha::objetos(); colhe::objetos(); provaComandos(); viaj::comandos(); folha::comandos(); colhe::comandos(); }
+static void botoes(); static void objetos() { lug::objetos(); folha::objetos(); colhe::objetos(); provaComandos(); viaj::comandos(); folha::comandos(); colhe::comandos(); amb::comandos(); }
 static void criaturas() { fauna::criaturas(); botoes(); }
 static void naFrente(const std::function<bool(V3)>& f, const char* nao) { ui::close(); if (!G.cur || G.cur->id != LID_SURF) { toast("Isso só existe na superfície"); return; } const V3 d = fwd(P.yaw); for (float r = 4; r < 9; r += .8f) for (int k = 0; k < 7; k++) { const float a = (k & 1 ? 1 : -1) * ((k + 1) / 2) * .42f; const V3 q = P.p + V3(d.x * std::cos(a) - d.z * std::sin(a), 0, d.x * std::sin(a) + d.z * std::cos(a)) * r; if (G.cur->in(ifloor(q.x), ifloor(q.z)) && f(V3(q.x, floorAt(*G.cur, q.x, q.z), q.z))) return; } toast(nao); }
 static void botoes() {
@@ -32,6 +33,7 @@ static void botoes() {
     ajudas().push_back({ "Beira de caminho", "O mapa guarda lugares pequenos entre uma cidade e outra. Cada um pede um gesto só, e quase todos devolvem algo. Uns recompensam quem volta outro dia." });
     ajudas().push_back({ "Bichos mansos", "Segure a comida de que o bicho gosta e fique parado: ele vem. Depois de comer ele anda com você um tempo e acha coisas no chão. Ninguém precisa matar bicho manso para nada." });
     bt("Mundo vivo: folhas", "Folha ao vento", "Uma folha passa voando. Corra atrás.", [] { naFrente([&](V3 q) { folha::solta(q + V3(0, 1.2f, 0)); return true; }, "Aqui não cabe"); }); bt("Mundo vivo: folhas", "Achar uma folha", "A próxima folha de diário.", [] { ui::close(); if (!folha::da(P.p)) toast("Você já tem todas"); }); bt("Mundo vivo: folhas", "Todas as folhas", "As quarenta e quatro, para ler no diário.", [] { ui::close(); folha::todas(); toast("Todas as folhas estão no diário, na página Folhas"); });
+    bt("Mundo vivo: ambiente", "Sombra passando", "O bicho que voa nesta região.", [] { ui::close(); amb::sombra(); }); bt("Mundo vivo: ambiente", "Sombra de dragão", "Só a sombra. Só.", [] { ui::close(); amb::sombra(4); }); bt("Mundo vivo: ambiente", "Sombra de baleia", "Ela se perdeu.", [] { ui::close(); amb::sombra(3); }); bt("Mundo vivo: ambiente", "Rajada de vento", "Nos Ermos vem com bola de capim.", [] { ui::close(); amb::rajada(); }); bt("Mundo vivo: ambiente", "Pegadas", "Um rastro que leva a algum lugar.", [] { naFrente([&](V3 q) { return amb::pegadas(q); }, "Aqui não dá para seguir nada"); });
     bt("Mundo vivo: colheita", "Plantas daqui", "As que só crescem nesta região.", [] { naFrente([&](V3 q) { const int r = curReg(); int n = 0; for (int i = 0; i < 6; i++) { const int k = colhe::daRegiao(r, i % 3); if (k < 0) continue; V3 v; if (nearFree(*G.cur, q, 0, 3.5f, grng, v)) { colhe::planta(k, v); n++; } } return n > 0; }, "Aqui não nasce nada"); }); bt("Mundo vivo: colheita", "Uma de cada", "As dezenove plantas, direto na mochila.", [] { ui::close(); for (int i = 0; i < colhe::tipos(); i++) colhe::daMochila(i); toast("Dezenove plantas na mochila. Cabe numa panela"); });
     ajudas().push_back({ "Colheita", "Cada região tem plantas que só crescem ali. Chegue perto e aperte E. Na panela, cada uma tem um efeito; na bancada de alquimia, viram poção. Elas brotam de novo em dois dias." });
     ajudas().push_back({ "Folhas de diário", "Gente que passou por aqui deixou folhas para trás: nos lugares da beira do caminho e, às vezes, voando. Cada série completa rende um enfeite para a casa. Leia tudo na página Folhas." });

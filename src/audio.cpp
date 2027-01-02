@@ -53,6 +53,7 @@ static void make() {
     S("power", .74f, [](Sy& s) { s.tone(0, .42f, 58, 170, 1, 0, .22f, .5f).noise(0, .42f, 500, 4600, .5f, 1, 1.4f, .26f, .4f).tone(.40f, .7f, 150, 34, 1.5f).noise(.40f, .6f, 3200, 180, 1.1f, 0, .8f, .003f, 3.4f); static const float n[] = { 880,1318.5f,1760,2637 }; for (int i = 0; i < 4; i++) s.ring(.42f + i * .05f, n[i], { 1,2.01f }, 1.2f, .28f); s.drive(1.3f); });
     S("jewel", .56f, [](Sy& s) { static const float n[] = { 880,1108.7f,1318.5f,1760,2217.5f }; for (int i = 0; i < 5; i++) s.ring(i * .055f, n[i], { 1,2,3.01f }, .9f, .5f); });
 #include "saque_sons.inl"
+#include "vida_sons.inl"
     ready = true;
 }
 // ---------- reverberacao ----------

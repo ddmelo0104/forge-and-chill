@@ -99,6 +99,7 @@ bool monta(Layer& l, int t, int x, int z, u32 h, int reg) {
     }
     return ok;
 }
+int tipoDe(const char* k) { for (int i = 0; i < L_N; i++) if (!strcmp(T[i].k, k)) return i; return -1; }
 void semeia(Layer& l, WorldInfo& w, u32 seed, bool antiga) {
     const double t0 = nowSec(); const int B = 32, M = l.w / B + 2; vector<vector<V2>> q(M * M); auto marca = [&](float x, float z) { if (x >= 0 && z >= 0 && x < l.w && z < l.h) q[((int)z / B) * M + (int)x / B].push_back(V2(x, z)); }; auto perto = [&](int x, int z, float r) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const int bx = x / B + i, bz = z / B + j; if (bx < 0 || bz < 0 || bx >= M || bz >= M) continue; for (auto& p : q[bz * M + bx]) if (std::fabs(p.x - x) < r && std::fabs(p.y - z) < r) return true; } return false; };
     for (auto& p : w.pois) if (p.layer == l.id) marca((float)p.x, (float)p.z); for (auto& m : w.masm) if (m.layer == l.id) marca((float)m.x, (float)m.z); for (auto& e : l.ents) { const int k = e.second.kind; if (k == TE_LUGAR || k == TE_STAIRS || k == TE_ALTAR || k == TE_CHEST || k == TE_SHRINE || k == TE_VENTO || k == TE_WAY || k == TE_SPAWN) marca((float)(e.first % l.w), (float)(e.first / l.w)); } for (int z = 0; z < l.h; z++) for (int x = 0; x < l.w; x++) { const int o = l.obj[l.idx(x, z)]; if (o && o != O_REF) { const ObjDef& d = objDef(o); if (!d.key.compare(0, 4, "rui_") || d.fw > 3 || d.fd > 3) marca((float)x, (float)z); } }
