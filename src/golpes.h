@@ -2,7 +2,7 @@
 #pragma once
 #include "game.h"
 struct PassoG { const char* n; u8 ak; signed char lado; float t, R, A, m, k; }; // nome, pose, lado (1 da direita, 0 da esquerda, -1 tanto faz), tempo, alcance, arco em radianos (0 = o da arma), dano, empurrao
-struct Estilo { const char* jeito; const char* l1, * l2, * l3; /* as tres linhas que explicam */ int n; PassoG s[4], arr, carga; float eq; /* acerto de equilibrio */ int peso; /* 0 leve, 1 media, 2 pesada */ };
+struct Estilo { const char* jeito; const char* l1, * l2, * l3; /* as tres linhas que explicam */ int n; PassoG s[4], arr, carga; int peso; /* 0 leve, 1 media, 2 pesada */ }; /* dica: linha "\3" + letra do tipo vira a fila de desenhos da sequencia */
 const Estilo& estiloDe(int t); int armaIdx(int t); /* 0 a 25, ou -1 */ int armaTipoDe(int idx); inline bool deLutaT(int t) { return armaIdx(t) >= 0; }
 void golpeComeca(int t, bool rolou); float golpeTempo(); // escolhe o golpe da vez; tempo e o multiplicador da duracao
 int golpeMelee(int t, const Item& it, V3 o, int el, float W, Col c, float& R, float& A); // golpe de perto: devolve quantos acertou
@@ -12,7 +12,8 @@ void golpeTick(float dt); void golpeZera(); void golpeRolou(); void golpePassoTe
 void golpeRastro(const AnimIn& a, const HRig& rg, V3 p, float esc, const M4& mao, int malha); // rastro da lamina, chamado por quem desenha o heroi
 void armaViva(const Item& it, const M4& h, int malha); // enfeite.cpp: brasa, chama e forma desperta na mao
 void golpeIcone(int ak, float x, float y, Col c, bool fim); void golpeIcones(int t, float x, float y); // desenho pequeno de cada golpe
-bool golpeFim(); bool golpeCheio(); int golpeDado(); /* 0 comum, 1 arrancada, 2 ultimo, 3 carregado */ void golpeNota(); bool golpeFora(int mesh); float golpeMul(const Mob& m); bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c);
+std::string nomeAdj(int t, const char* m, const char* f); /* nomes.cpp: genero e numero do prefixo */ std::string golpePeso(int t); std::string golpeResumo(int t); std::string golpeMaestria(int t); void mestreDa(int t, int nivel); /* t < 0: todas */ // maestria.cpp: as duas linhas da dica da arma e o menu livre
+bool golpeFim(); bool golpeCheio(); int golpeDado(); /* 0 comum, 1 arrancada, 2 ultimo, 3 carregado */ void golpeNota(); bool golpeFora(int mesh); float golpeMul(const Mob& m, const Hit& h); void golpeEq(int i, float eq, float gr); /* so nos testes */ bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c);
 // armas.cpp: pecas que os golpes usam
 void armaNota(V3 p, Col c, float som); void tufaoSolto(V3 p, V3 v, float r, float dur, float W, int el, Col c); void armaMarca(u32 id, float t, float k);
 // lendas.cpp: as doze lendarias de saque da 2.0
