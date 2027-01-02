@@ -14,7 +14,7 @@ static void treinoBate(float d) { if (tr.mudo > 3.f) { tr.q.clear(); tr.ini = tr
 static void treinoQuadro(float dt) { tr.t += dt; tr.mudo += dt; while (!tr.q.empty() && tr.q.front().first < tr.t - 5.f) tr.q.pop_front(); }
 static void treinoPainel() {
     if (G.scr != SC_NONE || G.cena || P.dead >= 0) return; const Mob* b = umBoneco(); if (!b) return; using namespace ui; double s = 0; for (auto& q : tr.q) s += q.second; const float dur = clampf(tr.t - tr.ini, 1.f, 5.f); const bool on = tr.mudo < 3.f && !tr.q.empty();
-    const V2 q = gfx::toScreen(b->p + V3(0, 1.75f, 0)); const string l2 = tr.maior > 0 ? fmt("último %.0f, maior %.0f", tr.ult, tr.maior) : string("Bata para medir"); const float w = std::max(118, textW(l2) + 18), h = 36, x = clampf(std::floor(q.x / S - w / 2), 4.f, VW - w - 4), y = clampf(std::floor(q.y / S - h - 16), 40.f, VH - 90.f); panel(x, y, w, h, P_TIP, Col(255, 255, 255, 225));
+    const string l2 = tr.maior > 0 ? fmt("último %.0f, maior %.0f", tr.ult, tr.maior) : string("Bata para medir"); const float w = std::max(118, textW(l2) + 18), h = 36, x = 8, y = VH - h - 8; /* no canto livre da tela, para nao cobrir a luta */ panel(x, y, w, h, P_TIP, Col(255, 255, 255, 225));
     if (!on && tr.maior <= 0) { text(x + w / 2, y + 4, "Boneco de treino", hex(0xffd878), F_BODY, 1); text(x + w / 2, y + 17, l2, hex(0xc8b8a4), F_BODY, 1); return; }
     text(x + w / 2, y + 4, fmt(on ? "%.0f por segundo" : "média de %.0f por segundo", on ? s / dur : tr.tot / std::max(1.f, tr.fim - tr.ini)), on ? hex(0xffd878) : hex(0xc8b090), F_BODY, 1); text(x + w / 2, y + 17, l2, hex(0xc8b8a4), F_BODY, 1);
 }
@@ -35,6 +35,7 @@ static void comandosA() {
         for (auto& m : G.mobs) if (hostile(m)) { m.hp = 0; m.dead = 9; m.gone = true; } G.projs.clear(); P.p = G.cam = meio; P.yaw = 0; P.push = V3(); P.atkT = -1; P.hp = P.st.mhp; G.play = 1; };
     c["clareira"] = [=](const vector<string>& a) { /* tira arvore e mato em volta: campo limpo para medir e fotografar */ Layer& l = *G.cur; const int R = (int)N(a, 1, 7), X = ifloor(P.p.x), Z = ifloor(P.p.z); for (int z = Z - R; z <= Z + R; z++) for (int x = X - R; x <= X + R; x++) if (l.in(x, z) && l.obj[l.idx(x, z)]) { l.obj[l.idx(x, z)] = 0; l.touch(x, z, 3); } };
     c["eq"] = [=](const vector<string>& a) { /* eq i dano grupo: troca o acerto do tipo de indice i (0 a 25) so nesta rodada */ golpeEq((int)N(a, 1), (float)N(a, 2, 1), (float)N(a, 3, 1)); };
+    c["plurais"] = [=](const vector<string>&) { /* nome de cada prefixo em peca de nome plural, feminino e masculino */ for (int t : { (int)E_BOTAS, (int)W_GEMEAS, (int)W_ADAGA, (int)E_ELMO }) { string s; for (int p = 1; p < PREFIXES; p++) { Item it = makeEquip(t, metalId("grafita"), metalId("grafita"), -1, 1, 1); it.prefix = (u8)p; s += equipName(it) + "; "; } logf("plurais %s", s.c_str()); } };
     c["passo"] = [=](const vector<string>& a) { /* o proximo golpe e o de numero n da sequencia */ golpePassoTeste(held().type - 1, (int)N(a, 1)); };
     c["aprende"] = [=](const vector<string>& a) { /* aprende x: experiencia na arma da mao, com o aviso de subida */ void mestreGanha(float); mestreGanha((float)N(a, 1, 50)); };
     c["mestre"] = [=](const vector<string>& a) { mestreTeste((int)N(a, 1, 10)); };

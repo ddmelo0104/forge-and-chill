@@ -42,7 +42,7 @@ static const Mest MS[N] = {
 };
 string golpePeso(int t) { static const char* P3[3] = { "Leve", "Média", "Pesada" }; return P3[estiloDe(t).peso]; } string golpeResumo(int t) { return string("Carregado: ") + estiloDe(t).carga.n; }
 string golpeMaestria(int t) { return fmt("Maestria %d", maestria(t)); }
-void mestreDa(int t, int n) { for (int i = 0; i < N; i++) if (t < 0 || i == armaIdx(t)) M.xp[i] = XPN[clampT(n, 1, 10)]; recalcStats(); }
+void mestreDa(int t, int n) { nivelTeste = 0; for (int i = 0; i < N; i++) if (t < 0 || i == armaIdx(t)) M.xp[i] = XPN[clampT(n, 1, 10)]; recalcStats(); }
 struct Degrau { const char* n, * d; };
 static Degrau degrau(int t, int n) { const int i = std::max(0, armaIdx(t)); switch (n) { case 1: return { "Jeito próprio", "A sequência da arma e o golpe de arrancada." }; case 2: return { "Golpe carregado", "Segure o botão direito, espere brilhar e solte." }; case 3: return { "Mão firme", "5% a mais de dano, e a arrancada faz cambalear." }; case 4: return { "Último golpe II", MS[i].ult }; case 5: return { "Fôlego", "5% a mais de ritmo, e a sequência espera o dobro por você." }; case 6: return { "Duas lições", "Escolha uma variação da habilidade. Pode trocar quando quiser." }; case 7: return { "Braço pronto", "O carregado fica pronto 25% mais depressa." }; case 8: return { MS[i].pn, MS[i].pd }; case 9: return { "Mão de mestre", "7% a mais de dano, e o carregado cheio é sempre crítico." }; default: return { "Forma desperta", "A arma acorda: muda de forma, e o último golpe ecoa." }; } }
 // ---------- momento ----------

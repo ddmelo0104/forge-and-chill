@@ -109,6 +109,22 @@ static const NMetal nMetais[] = {
     { "gaiana", "Gaia", "Telúrico/Telúrica|Pulsante/Pulsante", "do Coração da Terra|da Montanha Viva|da Mãe Pedra" },
     { "singularita", "Singu", "Impossível/Impossível|Faminto/Faminta", "do Ponto Sem Volta|da Luz Engolida|do Fim do Mapa" },
     { "eternium", "Eterni", "Eterno/Eterna|Infinito/Infinita", "do Último Metal|da Eternidade|do Fim e do Começo" },
+    { "mica", "Mici", "Folheado/Folheada|Quebradiço/Quebradiça", "do Livro Inacabado|das Mil Folhas|da Página Solta" },
+    { "hematita", "Hemati", "Ferruginoso/Ferruginosa|Rabiscado/Rabiscada", "da Tinta Vermelha|do Risco Rubro|da Carta sem Resposta" },
+    { "chumbo", "Plumbi", "Plúmbeo/Plúmbea|Rabugento/Rabugenta", "do Pé Pesado|da Segunda-Feira|do Telhado Velho" },
+    { "olivina", "Olivi", "Oliváceo/Olivácea|Enjoado/Enjoada", "do Vulcão Enjoado|da Praia Verde|da Azeitona Perdida" },
+    { "granada", "Grani", "Encarnado/Encarnada|Impaciente/Impaciente", "do Pino Solto|da Dúvida Cruel|da Romã Partida" },
+    { "selenita", "Seleni", "Pálido/Pálida|Rancoroso/Rancorosa", "da Lua Ofendida|do Luar Guardado|da Vela Fria" },
+    { "ventalita", "Venti", "Ventoso/Ventosa|Leve/Leve", "da Janela Aberta|do Sopro Longo|da Pipa Perdida" },
+    { "nimbita", "Nimbi", "Nublado/Nublada|Chuvoso/Chuvosa", "do Temporal Adormecido|da Nuvem de Pedra|da Goteira Eterna" },
+    { "labradorita", "Labradi", "Cintilante/Cintilante|Dissimulado/Dissimulada", "da Segunda Olhada|do Brilho Tímido|do Lago Virado" },
+    { "platina", "Plati", "Platinado/Platinada|Altivo/Altiva", "do Ferreiro Calado|da Coroa Recusada|do Rei Exigente" },
+    { "osmio", "Osmi", "Maciço/Maciça|Inabalável/Inabalável", "da Mesa Quebrada|do Fundo do Poço|do Último Degrau" },
+    { "rosalia", "Rosali", "Espinhoso/Espinhosa|Florescente/Florescente", "da Roseira Paciente|do Jardim Carmesim|do Último Espinho" },
+    { "vampirita", "Vampi", "Vampírico/Vampírica|Insaciável/Insaciável", "do Pescoço Distraído|da Visita Noturna|do Conde Ausente" },
+    { "eclipsita", "Eclipsi", "Eclipsado/Eclipsada|Obscuro/Obscura", "do Meio-Dia Escuro|da Coroa de Fogo|do Sol Mordido" },
+    { "quasarita", "Quasa", "Estelar/Estelar|Longínquo/Longínqua", "da Luz Atrasada|do Farol Distante|do Clarão Antigo" },
+    { "cosmita", "Cosmi", "Cósmico/Cósmica|Desmedido/Desmedida", "dos Planetas Pequenos|do Quintal do Céu|da Órbita Torta" },
 };
 static const char* nGerais = "fPromessa|mJuramento|mLamento|fVigília|fHerança|fFúria|mSussurro|fSaudade|fRuína|mPresságio|fCanção|mDestino|fPalavra|mSegredo|fVingança|mPranto|fMisericórdia|mOrgulho|fTormenta|fMemória";
 
