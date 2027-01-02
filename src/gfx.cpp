@@ -11,7 +11,7 @@ struct Prog { GLuint id = 0; std::unordered_map<string, GLint> loc; GLint u(cons
 static Prog pProp, pPropS, pSkin, pSkinS, pTerr, pTerrS, pGrass, pSun, pLight, pBlob, pRes, pWater, pPart, pFx, pBloom, pFinal, pIcon;
 static GLuint vaoPool, vboPool, vaoSkin, vaoEmpty, vboQuad, vaoPart, vboPart, vaoFx, vboFx, vboInst;
 static GLuint fboG, tG0, tG1, tDepth, fboL, tLight, fboS, tSh, fboA, tA, fboB, tB, fboBl[3][2], tBl[3][2]; static int shSize = 0, bw[3], bh[3];
-static GLuint texMat, texTile, texCard, texCell; static float ranks[64];
+static GLuint texMat, texTile, texCard, texCell; static float ranks[176];
 static vector<Vtx> pool; static size_t gpuPool = 0, gpuCap = 0; static vector<MeshInfo> meshes;
 static vector<vector<Inst>> ibm; static vector<int> active;
 struct SkinDraw { int mesh, n; float b[32 * 12]; V3 tint; float flash, fade, em, freeze; bool ghost; };
@@ -76,7 +76,7 @@ static void texArr(GLuint& t, int w, int h, int n, const vector<u8>& d) { if (!t
 void setMaterialTex(int s, int n, const vector<u8>& d) { texArr(texMat, s, s, n, d); } void setTileTex(int w, int h, int n, const vector<u8>& d) { texArr(texTile, w, h, n, d); }
 void setCardTex(int s, const vector<u8>& d) { if (texCard) glDeleteTextures(1, &texCard); texCard = tex2(GL_RGBA8, s, s, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST, d.data()); }
 void setCells(const vector<u8>& d) { glBindTexture(GL_TEXTURE_2D, texCell); glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 128, 128, GL_RGBA, GL_UNSIGNED_BYTE, d.data()); }
-void setRanks(const vector<float>& r) { for (size_t i = 0; i < r.size() && i < 64; i++) ranks[i] = r[i]; }
+void setRanks(const vector<float>& r) { for (size_t i = 0; i < r.size() && i < 176; i++) ranks[i] = r[i]; }
 
 void begin(V3 target, float y, float dt) {
     time += dt; if (time > 3600.f) time -= 3600.f; yaw = y; camTarget = target; R = V3(std::cos(y), 0, -std::sin(y)); F = V3(std::sin(y), 0, std::cos(y)); UP = V3(-F.x, 1, -F.z) * (16.f / 24.f);
@@ -152,7 +152,7 @@ bool skip = false; void render() { if (skip) return;
     // --- G-buffer
     glBindFramebuffer(GL_FRAMEBUFFER, fboG); glViewport(0, 0, W, H); glEnable(GL_DEPTH_TEST); glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     float ccx = 16 * dot(cutP, R) - ur + W / 2.f, ccy = H - (12 * (dot(cutP, F) - cutP.y - 1.15f) - vr + H / 2.f), ct = dot(cutP, F) + cutP.y; auto cutU = [&](Prog& p, float k = 1) { glUniform4f(p.u("uCut"), ccx, ccy, cutR * k > 3 ? cutR * k : 0, ct); glUniform1f(p.u("uCutY"), cutP.y); };
-    common(pTerr, VP, R, UP); terrU(pTerr); cutU(pTerr, cutT); glUniform1fv(pTerr.u("uRank"), 64, ranks); glUniform3fv(pTerr.u("uTinta"), 64, mapa::tintas()); glUniform1f(pTerr.u("uSnow"), env.snow); glUniform1f(pTerr.u("uWet"), env.wet); drawTerr();
+    common(pTerr, VP, R, UP); terrU(pTerr); cutU(pTerr, cutT); glUniform1fv(pTerr.u("uRank"), 176, ranks); glUniform3fv(pTerr.u("uTinta"), 64, mapa::tintas()); glUniform1f(pTerr.u("uSnow"), env.snow); glUniform1f(pTerr.u("uWet"), env.wet); drawTerr();
     float pu[64]; for (int i = 0; i < nPush; i++) { pu[i * 4] = pushP[i].x; pu[i * 4 + 1] = pushP[i].y; pu[i * 4 + 2] = pushP[i].z; pu[i * 4 + 3] = pushR[i]; }
     common(pGrass, VP, R, UP); windU(pGrass); bind(pGrass, "uCards", 2, GL_TEXTURE_2D, texCard); glUniform1f(pGrass.u("uSnow"), env.snow); glUniform1i(pGrass.u("uNPush"), nPush); if (nPush) glUniform4fv(pGrass.u("uPush"), nPush, pu);
     for (auto* c : chunks) if (c->nG) { glBindVertexArray(c->vaoG); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, c->nG); stats.draws++; stats.tris += c->nG * 2; }
