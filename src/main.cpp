@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
 #else
     while (!G.quit || devKeep()) {
 #endif
-        if (WindowShouldClose()) { if (G.state == GS_PLAY) { ui::close(); /* o que esta no cursor, na bigorna ou na fusao volta para a mochila */ saveGame(true); } break; } if (IsWindowMinimized() && !test) { BeginDrawing(); EndDrawing(); WaitTime(.05); continue; } float dt = clampf(GetFrameTime(), .0005f, .05f); if (test) dt = 1 / 60.f; if (GetScreenWidth() != gfx::winW || GetScreenHeight() != gfx::winH) gfx::setWindow(GetScreenWidth(), GetScreenHeight(), gfx::px); int tp = std::max(2, (int)std::lround(gfx::winH / 270.f)); if (G.state != GS_PLAY && gfx::px != tp) gfx::setWindow(gfx::winW, gfx::winH, tp);
+        if (WindowShouldClose()) { if (G.state == GS_PLAY) { ui::close(); /* o que esta no cursor, na bigorna ou na fusao volta para a mochila */ saveGame(true); } break; } if (IsWindowMinimized() && !test) { BeginDrawing(); EndDrawing(); WaitTime(.05); continue; } float dt = clampf(GetFrameTime(), .0005f, .05f); if (test) dt = 1 / 60.f; if (GetScreenWidth() != gfx::winW || GetScreenHeight() != gfx::winH) gfx::setWindow(GetScreenWidth(), GetScreenHeight(), gfx::px); int tp = std::max(2, (int)std::lround(gfx::winH / 270.f)); if (G.state != GS_PLAY && (gfx::px != tp || gfx::pm != tp)) gfx::setWindow(gfx::winW, gfx::winH, tp);
         double fT0 = nowSec(); gfx::bright = G.set.bright; readInput(); if (G.state == GS_LOADING && wState == 2) finishLoad();
 #ifndef SEM_TESTE
         if (test && wState == 0) { if (!devInput()) break; } if (test) gfx::skip = !devWants();
