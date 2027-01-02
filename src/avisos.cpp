@@ -18,10 +18,13 @@ bool vez(int c) {
 }
 bool calmo() { if (dono >= 0 || folga > 0) return false; for (float q : pediu) if (rel - q < .12f) return false; return true; }
 // ---------- letreiro ----------
-struct Faixa { string a, b; Col c; float t; }; static vector<Faixa> fx_; static float fT = 4.2f;
-float faixaT() { return fT; } static void poeFaixa(const Faixa& q) { G.banner = q.a; G.bannerSub = q.b; G.bannerC = q.c; fT = clampf((letras(q.a) + letras(q.b)) / 15.f + 1.7f, fx_.empty() ? 3.4f : 2.8f, 6.5f); G.bannerT = fT; }
-void faixaJa(const string& a, const string& b, Col c) { if (G.bannerT > 1.f && fT - G.bannerT < 1.6f && G.banner != a) fx_.insert(fx_.begin(), { G.banner, G.bannerSub, G.bannerC, 0 }); poeFaixa({ a, b, c, 0 }); dono = LETREIRO; pediu[LETREIRO] = rel; }
-void faixa(const string& a, const string& b, Col c, bool ja) { if (ja) { faixaJa(a, b, c); return; } if (G.bannerT > .6f && G.banner == a) return; for (auto& q : fx_) if (q.a == a) return; /* o mesmo nome duas vezes vira um */ fx_.push_back({ a, b, c, 0 }); }
+struct Faixa { string a, b; Col c; float t; bool lugar = false; }; static vector<Faixa> fx_; static float fT = 4.2f; static bool fL = false;
+float faixaT() { return fT; } static void poeFaixa(const Faixa& q) { G.banner = q.a; G.bannerSub = q.b; G.bannerC = q.c; fL = q.lugar; fT = clampf((letras(q.a) + letras(q.b)) / 15.f + 1.7f, fx_.empty() ? 3.4f : 2.8f, 6.5f); G.bannerT = fT; }
+void faixaJa(const string& a, const string& b, Col c) { if (G.bannerT > 1.f && fT - G.bannerT < 1.6f && G.banner != a) fx_.insert(fx_.begin(), { G.banner, G.bannerSub, G.bannerC, 0, fL }); poeFaixa({ a, b, c, 0, false }); dono = LETREIRO; pediu[LETREIRO] = rel; }
+void faixa(const string& a, const string& b, Col c, bool ja) { if (ja) { faixaJa(a, b, c); return; } if (G.bannerT > .6f && G.banner == a) return; for (auto& q : fx_) if (q.a == a) return; /* o mesmo nome duas vezes vira um */ fx_.push_back({ a, b, c, 0, false }); }
+static void tiraLugar() { for (size_t i = 0; i < fx_.size();) if (fx_[i].lugar) fx_.erase(fx_.begin() + i); else i++; }
+void faixaLugar(const string& a, const string& b, Col c) { tiraLugar(); if (G.bannerT > .6f && G.banner == a) return; if (fL && fT - G.bannerT > 1.2f) G.bannerT = std::min(G.bannerT, .35f); for (auto& q : fx_) if (q.a == a) return; fx_.push_back({ a, b, c, 0, true }); pedido(LETREIRO, a); }
+void calaLugar() { tiraLugar(); if (fL || fT - G.bannerT > 1.4f) G.bannerT = std::min(G.bannerT, .25f); }
 void calaFaixa() { fx_.clear(); G.bannerT = 0; }
 // ---------- aviso curto ----------
 struct Curto { string s; int k; float t, ate; }; static vector<Curto> cs; static int noAr = -1; static float cT = 3.2f; static float curtoDur(const string& s) { return clampf(letras(s) / 17.f + 1.3f, 2.4f, 6.5f); }
@@ -48,8 +51,9 @@ void visto(int c, const string& s, float x, float y, float w, float h) { for (au
 void pedido(int c, const string&) { nPed[c]++; } void som(const char* n) { sons[n]++; }
 static void fecha(const Visto& v) { if (v.c < FALA && v.t < precisa(v.s) * .8f) { nCorta++; linhas.push_back(fmt("%s %.1fs de %.1fs: %s", CN[v.c], v.t, precisa(v.s), v.s.c_str())); } }
 void olha(float dt) {
-    if (G.state != GS_PLAY || !G.cur) return; if (G.scr == SC_NONE) seg += dt; int n = 0; const V2 a = gfx::toScreen(P.p + V3(0, 1.3f, 0)), b = gfx::toScreen(P.p); const float S = (float)ui::S, hx = a.x / S - 6, hy = a.y / S + 1, hw = 12, hh = (b.y - a.y) / S - 3; auto bate = [](float x, float y, float w, float h, const Visto& v) { return x < v.x + v.w && v.x < x + w && y < v.y + v.h && v.y < y + h; };
+    if (G.state != GS_PLAY || !G.cur) return; if (G.scr == SC_NONE) seg += dt; int n = 0; const V2 a = gfx::toScreen(P.p + V3(0, 1.65f, 0)), b = gfx::toScreen(P.p); const float S = (float)ui::S, hx = a.x / S - 6, hy = a.y / S + 1, hw = 12, hh = (b.y - a.y) / S - 3; auto bate = [](float x, float y, float w, float h, const Visto& v) { return x < v.x + v.w && v.x < x + w && y < v.y + v.h && v.y < y + h; };
     for (size_t i = 0; i < vivos.size();) { Visto& v = vivos[i]; if (!v.on) { fecha(v); vivos.erase(vivos.begin() + i); continue; } v.t += dt; n += v.c < FALA; if (P.dead < 0 && G.scr == SC_NONE && bate(hx, hy, hw, hh, v)) cob[CANAIS][v.c] += dt; for (size_t j = 0; j < i; j++) if (bate(v.x, v.y, v.w, v.h, vivos[j])) cob[std::min(v.c, vivos[j].c)][std::max(v.c, vivos[j].c)] += dt; i++; }
+    if (diz) { static int du = -9; if (du != dono) { du = dono; static const char* DN[FILAS] = { "letreiro","mundo","cartao","maestria","lugar","gigante","entrada","dica","-","-","novidade","lembrete" }; logf("   (%.1f vez de %s%s)", seg, dono < 0 ? "ninguem" : DN[dono], briga > 0 ? ", briga" : ""); } }
     for (auto& v : vivos) v.on = false; maxJ = std::max(maxJ, n); if (n > 1) seg2 += dt; if (n > 2) seg3 += dt;
 }
 static void zeraConta() { vivos.clear(); linhas.clear(); for (int i = 0; i < CANAIS; i++) { nEv[i] = nPed[i] = 0; for (int j = 0; j <= CANAIS; j++) cob[j][i] = 0; } nCorta = nTot = maxJ = 0; seg = seg2 = seg3 = 0; sons.clear(); quando.clear(); }
