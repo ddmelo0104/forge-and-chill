@@ -27,18 +27,18 @@ void faixaLugar(const string& a, const string& b, Col c) { tiraLugar(); if (G.ba
 void calaLugar() { tiraLugar(); if (fL || fT - G.bannerT > fT * .6f) G.bannerT = std::min(G.bannerT, .25f); }
 void calaFaixa() { fx_.clear(); G.bannerT = 0; }
 // ---------- aviso curto ----------
-struct Curto { string s; int k; float t, ate; }; static vector<Curto> cs; static int noAr = -1; static float cT = 3.2f; static float curtoDur(const string& s) { return clampf(letras(s) / 17.f + 1.3f, 2.4f, 6.5f); }
-static void poeCurto(const string& s, int k) { G.toast = s; G.toastT = cT = curtoDur(s); noAr = k; }
+struct Curto { string s; int k; float t, ate; }; static vector<Curto> cs; static int noAr = -1; static bool resp = false; /* o que esta no ar responde a uma tecla */ static float cT = 3.2f; static float curtoDur(const string& s) { return clampf(letras(s) / 17.f + 1.3f, 2.4f, 6.5f); }
+static void poeCurto(const string& s, int k, bool r = false) { resp = r; G.toast = s; G.toastT = cT = curtoDur(s); noAr = k; }
 static void enfila(const string& s, int k, float ate) { if (s.empty() || (G.toastT > 0 && G.toast == s)) return; for (auto& q : cs) if (q.s == s) return; size_t i = cs.size(); while (i > 0 && PR[cs[i - 1].k] > PR[k]) i--; cs.insert(cs.begin() + i, { s, k, 0, ate }); }
 void curto(const string& s) { // resposta a uma tecla, tela aberta ou briga: na hora. O resto espera a vez
-    if (G.state == GS_PLAY && tecla > .7f && G.scr == SC_NONE && briga <= 0) { enfila(s, AVISO, 7); return; } if (G.toastT > 0 && noAr != AVISO && G.toast != s && cT - G.toastT < curtoDur(G.toast) * .6f) cs.insert(cs.begin(), { G.toast, noAr, 0, 40 }); poeCurto(s, AVISO); }
+    if (G.state == GS_PLAY && tecla > .7f && G.scr == SC_NONE && briga <= 0) { enfila(s, AVISO, 7); return; } if (G.toastT > 0 && noAr >= 0 && !resp && G.toast != s && cT - G.toastT < cT * .6f) cs.insert(cs.begin(), { G.toast, noAr, 0, noAr == AVISO ? 15.f : 40.f }); /* noticia interrompida antes de ser lida volta depois */ poeCurto(s, AVISO, tecla <= .7f || G.scr != SC_NONE); }
 void noticia(const string& s) { enfila(s, NOTICIA, 60); } void dica(const string& s) { enfila(s, LEMBRETE, 240); }
 // ---------- relogio ----------
 void quadro(float dt) {
     rel += dt; folga = std::max(0.f, folga - dt); tecla = In.use || In.heal || In.craft || In.monta ? 0 : tecla + dt; if (dono == DICA || dono == LEMBRETE) semDica = 0; else semDica += dt;
     static float ve = 0; if ((ve -= dt) <= 0) { ve = .2f; briga = saque::perigo() ? 1.2f : std::max(0.f, briga - .2f); } calma = briga > 0 ? calma + dt : 0; if (dono >= 0 && rel - pediu[dono] > .12f) { dono = -1; folga = .55f; }
     if (G.bannerT > 0) { G.bannerT -= dt; vez(LETREIRO); } else if (!fx_.empty()) { for (size_t i = 0; i < fx_.size();) if ((fx_[i].t += dt) > 30) fx_.erase(fx_.begin() + i); else i++; if (!fx_.empty() && vez(LETREIRO)) { const Faixa q = fx_[0]; fx_.erase(fx_.begin()); poeFaixa(q); } }
-    for (size_t i = 0; i < cs.size();) if ((cs[i].t += dt) > cs[i].ate) cs.erase(cs.begin() + i); else i++; if (G.toastT > 0) { G.toastT -= dt; if (noAr != AVISO || dono == AVISO) vez(noAr); } else if (!cs.empty() && vez(cs[0].k)) { const Curto q = cs[0]; cs.erase(cs.begin()); poeCurto(q.s, q.k); }
+    for (size_t i = 0; i < cs.size();) if ((cs[i].t += dt) > cs[i].ate) cs.erase(cs.begin() + i); else i++; if (G.toastT > 0) { G.toastT -= dt; if (noAr >= 0 && (noAr != AVISO || dono == AVISO)) vez(noAr); } else if (!cs.empty() && vez(cs[0].k)) { const Curto q = cs[0]; cs.erase(cs.begin()); poeCurto(q.s, q.k); }
 }
 void parado(float dt) { if (G.toastT > 0 && noAr == AVISO && G.scr != SC_DIALOG) G.toastT -= dt; /* na conversa o aviso fica escondido: espera ela acabar */ if (G.bannerT > 0 && fT - G.bannerT > 1.4f) G.bannerT -= dt; } /* quem ja abriu conversa ou tela leu o letreiro: ele nao volta depois */
 void zera() { fx_.clear(); cs.clear(); dono = noAr = -1; folga = briga = calma = 0; tecla = 9; semDica = 99; for (auto& q : pediu) q = rel - 9; }
