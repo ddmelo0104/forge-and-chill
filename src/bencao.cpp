@@ -69,7 +69,7 @@ void bencaoAcertou(Mob& m, const Hit& h, float d, bool crit) {
     if (on(B_ESTILHACO) && grng.chance(.30f)) applyStatus(m.s, S_SLOW, 2.2f);
     if (on(B_VAPOR)) { const bool q = m.s.on(S_BURN), f = m.s.on(S_SLOW) || m.s.on(S_FREEZE); if (q && f && cd[B_VAPOR] <= 0) { agiu(B_VAPOR, 1.1f); m.s.t[S_BURN] = m.s.t[S_SLOW] = 0; area(p, 2.5f, .75f, EL_WATER, .06f, 3, .25f, hex(0xe0f4ff), 2); fx::smoke(p + V3(0, .5f, 0), 10, 1.3f); snd::play("steam", p, .8f); } else if ((++conta[B_VAPOR]) & 1) queima(m, 3, .12f); else applyStatus(m.s, S_SLOW, 2.5f); }
 }
-void bencaoApanhou(float& d, Mob* q, int) {
+void bencaoApanhou(float& d, Mob* q, int) { apanhado[0] += d; apanhado[1]++;
     if (!G.cur || !M.dona || M.tem.empty()) return; if (on(B_CASCA) && cd[B_CASCA] <= 0 && d > 2) { d *= .5f; agiu(B_CASCA, 10); fx::burst(P.p + V3(0, .9f, 0), 16, hex(0xb07a48), hex(0x5c3a24), 3.6f, 5, .7f, PT_SQ, false, 2, 9); fx::ring(P.p + V3(0, .5f, 0), 1.3f, hex(0x86d860), .35f, .12f); snd::play("woodbreak", P.p, .8f, .9f); }
     if (on(B_RAIZ) && parado > 1) { d *= .80f; agiu(B_RAIZ); } if (on(B_FOLE) && conta[B_FOLE]) { conta[B_FOLE] = 0; recalcStats(); }
     if (on(B_TROCO) && q && serve(*q)) { agiu(B_TROCO); bate(q->id, std::min(std::max(d * .8f, W() * .35f), W() * 1.1f), EL_EARTH, .05f, 1); applyStatus(q->s, S_SLOW, 2); moita(q->p, .7f, 1.6f, false); fx::burst(q->p + V3(0, .7f, 0), 10, hex(0xff6078), hex(0x8c182c), 3, 4, .6f, PT_PETAL, false, 1, 3); }
