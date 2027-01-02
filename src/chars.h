@@ -44,7 +44,7 @@ enum Jeito { J_NORMAL, J_MORTO, J_OSSO, J_PEDRA, J_GOBLIN, J_MANTO, J_PLACA, J_C
 void pisada(float u, float d, float& z, float& y); void dobra(float L, float h, float z, float y, float s, float& a, float& b); HPose misturaPose(const HPose& a, const HPose& b, float t); float passadaHum(float spd); float ritmoHum(int jeito, float spd); inline int lado(int combo) { return combo & 1 ? 1 : -1; } // golpe de lado: 1 sai da direita para a esquerda (o primeiro de cada sequencia) // radianos do ciclo por casa andada
 
 // ---------- criaturas ----------
-enum Rig : u8 { RG_HUM = 0, RG_SLIME, RG_QUAD, RG_FLY, RG_SPIDER, RG_GHOST, RG_WORM, RG_EYE, RG_PLANT, RG_MIMIC, RG_JELLY, RG_DRAGON, RG_ELEM, RG_FROG, RG_HEN };
+enum Rig : u8 { RG_HUM = 0, RG_SLIME, RG_QUAD, RG_FLY, RG_SPIDER, RG_GHOST, RG_WORM, RG_EYE, RG_PLANT, RG_MIMIC, RG_JELLY, RG_DRAGON, RG_ELEM, RG_FROG, RG_HEN, RG_VIDA };
 struct CLook { int rig = RG_HUM; Col a = hex(0x7a7a7a), b = hex(0xb0b0b0), c = hex(0xffd040), d = hex(0xe8dcc0); float glow = 0; int var = 0; Look hum; HRig hr; int wtype = -1; WLook w; float size = 1; u32 seed = 1; };
 float passada(const CLook& c, float spd); float pernaQuad(int var); void corpoQuad(int var, float& R, float& L, float& s); int jeitoDe(const CLook& c); // radianos do ciclo por casa andada, no tamanho 1
 MB creatureMesh(const CLook& c); int creatureBones(const CLook& c, const AnimIn& a, V3 pos, float yaw, float scale, M4* out);

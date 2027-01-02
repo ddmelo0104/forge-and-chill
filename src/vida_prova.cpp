@@ -2,7 +2,9 @@
 #include "frentes.h"
 #include "mapa.h"
 #include "vida.h"
+#include <map>
 #include "lugares.h"
+#include "fauna.h"
 #ifndef SEM_TESTE
 #include <unordered_set>
 namespace {
@@ -38,6 +40,13 @@ void provaComandos() {
     // lugar n dx dz: monta o lugar n ali perto | vlugar n k: vai ao k-esimo lugar do tipo n do mundo | ulugar: usa o lugar que estiver a mao
     C["lugar"] = [=](const vector<string>& a) { Layer& l = *G.cur; const int x = ifloor(P.p.x) + (int)N(a, 2, 0), z = ifloor(P.p.z) + (int)N(a, 3, -3); printf("  lugar %s: %d\n", lug::chave((int)N(a, 1, 0)), (int)lug::monta(l, (int)N(a, 1, 0), x, z, (u32)N(a, 4, 5), l.reg(x, z))); };
     C["vlugar"] = [=](const vector<string>& a) { Layer& l = *G.cur; int k = (int)N(a, 2, 0); for (int z = 0; z < l.h; z++) for (int x = 0; x < l.w; x++) { auto* e = l.ent(x, z); if (e && e->kind == TE_LUGAR && e->a == (int)N(a, 1, 0) && k-- == 0) { V3 q(x + .5f, l.L(x, z), z + 2.4f); const float lx = (float)N(a, 3, 0), lz = (float)N(a, 4, 1.9); nearFree(l, V3(x + .5f + lx, l.L(x, z), z + lz), 0, 2.5f, grng, q); P.p = q; G.cam = q; P.yaw = PIF; printf("  achei %s em %d %d (%s)\n", lug::chave(e->a), x, z, regionName(l.reg(x, z))); return; } } printf("  nao achei\n"); };
+    // bicho k dx dz: cria o grupo k ali | pose k dx dz nome valor ...: um bicho parado na pose (spd walk sit work guarda chao swim roll air prep)
+    C["bicho"] = [=](const vector<string>& a) { V3 p = P.p + V3((float)N(a, 2, 0), 0, (float)N(a, 3, -4)); printf("  bicho %s: %d\n", a[1].c_str(), (int)fauna::prova(a[1], p)); };
+    C["pose"] = [=](const vector<string>& a) { const V3 p = P.p + V3((float)N(a, 2, 0), 0, (float)N(a, 3, -4)); Mob& m = spawnMob(monId(a[1]), p, 1); m.an.spawn = 1; m.yaw = (float)N(a, 4, .6); m.an.phase = 0; for (size_t i = 5; i + 1 < a.size(); i += 2) { const float v = (float)atof(a[i + 1].c_str()); const string& k = a[i]; if (k == "spd") m.an.spd = v; if (k == "walk") m.an.walk = v; if (k == "sit") m.an.sit = v; if (k == "work") m.an.work = v; if (k == "guarda") m.an.guarda = v; if (k == "chao") m.an.chao = v; if (k == "swim") m.an.swim = v; if (k == "roll") m.an.roll = v; if (k == "air") { m.an.air = 1; m.air = v; } if (k == "prep") m.an.prep = v; } };
+    // margem r k: vai para a k-esima beira de agua da regiao r | segura item: poe na mao | bichos: lista os vivos por especie
+    C["margem"] = [=](const vector<string>& a) { Layer& l = *G.cur; int k = (int)N(a, 2, 0); const int r = (int)N(a, 1, 0); for (int z = 60; z < l.h - 60; z += 9) for (int x = 60; x < l.w - 60; x += 9) { if (l.reg(x, z) != r || !freeSpot(l, x, z) || isLiquid(l.g(x, z)) || (l.flag[l.idx(x, z)] & CF_SAFE)) continue; int n = 0; for (int j = -9; j <= -2; j++) for (int i = -6; i <= 6; i++) n += isWater(l.g(x + i, z + j)); if (n < 60 || k-- > 0) continue; P.p = V3(x + .5f, (float)l.L(x, z), z + .5f); G.cam = P.p; P.yaw = PIF; printf("  margem em %d %d\n", x, z); return; } printf("  sem margem\n"); };
+    C["segura"] = [=](const vector<string>& a) { held() = mk(a[1], (int)N(a, 2, 5)); };
+    C["bichos"] = [=](const vector<string>&) { std::map<string, int> q; for (auto& m : G.mobs) if (m.dead < 0 && !m.gone && critter(m) && !m.stock) q[m.D().key]++; string s; for (auto& i : q) s += fmt("%s %d  ", i.first.c_str(), i.second); printf("  bichos %s: %s\n", regionName(curReg()), s.c_str()); };
     C["limpo"] = [=](const vector<string>& a) { livre::on.vazio = N(a, 1, 1) > 0; livre::on.limpa = N(a, 2, 0) > 0; for (auto& m : G.mobs) if (!m.pet) m.gone = true; G.bannerT = 0; G.toast.clear(); G.toastT = 0; };
     C["ulugar"] = [=](const vector<string>&) { Layer& l = *G.cur; int bx = -1, bz = 0; float b = 5; for (auto& e : l.ents) if (e.second.kind == TE_LUGAR) { const int x = e.first % l.w, z = e.first / l.w; const float d = std::hypot(x + .5f - P.p.x, z + .5f - P.p.z); if (d < b) { b = d; bx = x; bz = z; } } if (bx < 0) { printf("  nada perto\n"); return; } const ObjDef d = objDef(l.o(bx, bz)); auto* e = l.ent(bx, bz); const string r = lug::rotulo(l, bx, bz, d, e); const int t = e->a; G.toast.clear(); const bool u = interact(bx, bz); printf("  gesto %-11s [%s] %d | %s%s\n", lug::chave(t), r.c_str(), (int)u, G.toast.c_str(), G.scr == SC_DIALOG ? (" {" + dlg.text + "}").c_str() : ""); };
     C["objs"] = [=](const vector<string>& a) { string s; const string f = a.size() > 1 ? a[1] : ""; for (size_t i = 1; i < objs.size(); i++) if (f.empty() || objs[i].key.find(f) != string::npos) s += objs[i].key + " "; printf("%s\n", s.c_str()); };
