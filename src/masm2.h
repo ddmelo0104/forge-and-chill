@@ -20,7 +20,7 @@ bool tem(int b); int quantasB(); void ganhaB(int b, bool quieto = false); void p
 void emblema(int b, float x, float y, int lado, float alfa = 1); void emblemaPx(int b, int n, vector<u8>& px); // 2D, em pixels virtuais (lado multiplo de 32, ou 16)
 bool altarAcordado(Layer& l, u32 k); void altarDesenha(Layer& l); void altarQuadro(float dt); bool altarUsa(Layer& l, int x, int z, TileEnt& e); string altarRotulo(Layer& l, int x, int z, TileEnt& e); bool telaBencao(); void bencaoZera(); void bencaoIo(Ar& a); void bencaoQuadro(float dt); void bencaoDesenha(); void bencaoPainel();
 void bencaoAtributos(Stats& s); void bencaoAcertou(Mob& m, const Hit& h, float d, bool crit); void bencaoApanhou(float& d, Mob* q, int el); void bencaoRolou(bool perfeita); void bencaoMorreu(Mob& m);
-bool emLuta(); // ha inimigo acordado por perto
+extern double medida[4]; bool emLuta(); // ha inimigo acordado por perto
 // ---------- estados no TileEnt (faixa 60 a 79, vao para o disco) ----------
 enum : int { TE_BENCAO = 60 /* a ordem, b sala (x | z<<10 | w<<20 | h<<25), c 0 dorme 1 acordado 2 usado, d trocas, s cartas */, TE_PLANTA = 61 /* canto do mapa: b salas vistas (bits), s "x z w h tipo;..." */, TE_SALA2 = 62 /* sala nova: a tipo, b c meia largura e altura, d estado, t relogio, s dados */, TE_PECA = 63 /* peca de sala nova: a qual, b celula da sala, c e d do jeito dela */ };
 // ---------- salas novas ----------
