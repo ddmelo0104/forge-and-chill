@@ -6,6 +6,7 @@ struct MB; struct Item;
 struct Mob;
 namespace saque {
 void espolioDe(Mob& m, size_t antes); bool tesouroSobe(Layer& l, int x, int z, int tier, int reg); /* o bau do mapa do tesouro, ja sorteado */ void levavaMorreu(Mob& m); Item pedestal(Item velho, int lugar, int grau, int nivel, int reg, Rng& r); /* o terceiro pedestal da masmorra traz reliquia ou peca de conjunto da terra */ int levavaConfere(std::string& s); // espolio.cpp
+int premiosProntos(); // saque_diario.cpp: premios da pagina Tesouros esperando no diario
 // reliquias (reliquias.cpp): indice pelo item, -1 se nao e uma | raridade 3 a 5 | do chao vai para a colecao | modelo proprio | bandeja que abre sobre a grade da mochila
 int relDe(int itemId); int relRaro(int itemId); bool relPega(const Item& it); bool malhaPropria(const string& chave, MB& m); bool bandeja(float x, float y);
 enum Bau : u8 { MADEIRA = 0, FERRO, PRATA, OURO, OSSO, RAIZ, GELO, BRASA, RUNICO, MALDITO, REAL, BAUS };                       // aparencia e personalidade do bau; do mais pobre (MADEIRA) ao mais rico (REAL)
