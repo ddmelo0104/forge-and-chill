@@ -8,85 +8,96 @@ static float mira() { const V3 a = aimPoint(); const float dx = a.x - P.p.x, dz 
 static const Estilo EST[26] = {
     { "Serve para tudo", "Corte, volta e subida.", "O quarto golpe desce e solta uma meia-lua.", "Carregado: guarda alta. Apara de frente e devolve com juros.", 4,
       { { "corte", 0, 1, 1, 1, 0, 1, 1 }, { "volta", G_REVES, 0, .95f, 1, 0, 1, 1 }, { "subida", G_SOBE, 1, 1, 1.05f, 1.6f, 1.05f, 1.2f }, { "meia-lua", 1, -1, 1.25f, 1.1f, 1.7f, 1.4f, 1.9f } },
-      { "rasante", G_VARRE, 1, .9f, 1.15f, 2.4f, 1.25f, 1.5f }, { "guarda alta", G_RACHA, -1, 1.1f, 1.25f, 2.2f, 2.6f, 2.4f }, 1, 1 },
+      { "rasante", G_VARRE, 1, .9f, 1.15f, 2.4f, 1.25f, 1.5f }, { "guarda alta", G_RACHA, -1, 1.1f, 1.25f, 2.2f, 2.6f, 2.4f }, 1 },
     { "Largo e pesado", "Dois cortes de lado a lado.", "O terceiro gira o corpo inteiro e varre em volta.", "Carregado: desce a lâmina e abre o chão em linha.", 3,
       { { "largo", 0, 1, 1, 1, 0, 1, 1.6f }, { "volta", G_REVES, 0, 1, 1, 0, 1, 1.6f }, { "ciclone", G_GIRA, 1, 1.35f, 1.1f, VOLTA, 1.3f, 2.4f } },
-      { "salto", G_SALTO, -1, 1.0f, 1.1f, 2.0f, 1.35f, 2.4f }, { "abre-chão", G_RACHA, -1, 1.1f, 1.2f, 1.6f, 2.4f, 2.6f }, 1, 2 },
+      { "salto", G_SALTO, -1, 1.0f, 1.1f, 2.0f, 1.35f, 2.4f }, { "abre-chão", G_RACHA, -1, 1.1f, 1.2f, 1.6f, 2.4f, 2.6f }, 2 },
     { "Rápida e traiçoeira", "Furo, talho, furo.", "O quarto golpe passa para trás do alvo e acerta as costas.", "Carregado: um leque de facas.", 4,
       { { "furo", 2, -1, 1, 1, 0, 1, .7f }, { "talho", 0, 0, .9f, 1, 1.7f, .95f, .7f }, { "furo", 2, -1, .9f, 1, 0, 1, .7f }, { "pelas costas", G_REVES, 0, 1.3f, 1.25f, 2.4f, 1.9f, .5f } },
-      { "deslize", G_VARRE, 1, .9f, 1.35f, 2.2f, 1.35f, .6f }, { "leque de facas", 13, 1, 1, 1, 0, 1.9f, 1 }, 1, 0 },
+      { "deslize", G_VARRE, 1, .9f, 1.35f, 2.2f, 1.35f, .6f }, { "leque de facas", 13, 1, 1, 1, 0, 1.9f, 1 }, 0 },
     { "Crava e arranca", "Um de cima, um de lado.", "O terceiro crava e arranca: dois acertos e sangramento.", "Carregado: salta e derruba.", 3,
       { { "lenha", 1, -1, 1, 1, 1.5f, 1.05f, 1.2f }, { "galho", 0, 1, 1, 1, 0, 1, 1.2f }, { "crava", G_RACHA, -1, 1.35f, 1.1f, 1.5f, 1.05f, .4f } },
-      { "salto", G_SALTO, -1, 1, 1.15f, 1.9f, 1.3f, 2 }, { "derruba", G_SALTO, -1, 1.1f, 1.3f, 2.4f, 2.5f, 2.6f }, 1, 2 },
+      { "salto", G_SALTO, -1, 1, 1.15f, 1.9f, 1.3f, 2 }, { "derruba", G_SALTO, -1, 1.1f, 1.3f, 2.4f, 2.5f, 2.6f }, 2 },
     { "Racha o chão", "Prego e balanço.", "O terceiro racha o chão à frente e atordoa.", "Carregado: toca o sino. Treme tudo em volta.", 3,
       { { "prego", 1, -1, 1, 1, 1.6f, 1, 1.6f }, { "balanço", G_REVES, 0, 1, 1.05f, 2.2f, .95f, 2 }, { "racha-chão", G_RACHA, -1, 1.4f, 1.1f, 1.7f, 1.3f, 2.6f } },
-      { "salto", G_SALTO, -1, 1, 1.15f, 2.2f, 1.3f, 2.6f }, { "sino", G_RACHA, -1, 1.15f, 1.15f, 2, 1.9f, 2.6f }, 1, 2 },
+      { "salto", G_SALTO, -1, 1, 1.15f, 2.2f, 1.3f, 2.6f }, { "sino", G_RACHA, -1, 1.15f, 1.15f, 2, 1.9f, 2.6f }, 2 },
     { "Ponta longe do corpo", "Duas estocadas e uma varrida de haste.", "A quarta atravessa todo mundo em linha.", "Carregado: arremessa. Ela volta, prometemos.", 4,
       { { "ponta", 2, -1, 1, 1, 0, 1, .9f }, { "ponta", 2, -1, .85f, 1, 0, .95f, .9f }, { "haste", 0, 1, 1, .9f, 2.5f, .9f, 1.9f }, { "atravessa", G_FUNDO, -1, 1.25f, 1.2f, .6f, 1.3f, 1.2f } },
-      { "investida", G_FUNDO, -1, .95f, 1.25f, .9f, 1.35f, 1.8f }, { "arremesso", 6, -1, 1, 1, 0, 2.5f, 1.6f }, 1, 1 },
+      { "investida", G_FUNDO, -1, .95f, 1.25f, .9f, 1.35f, 1.8f }, { "arremesso", 6, -1, 1, 1, 0, 2.5f, 1.6f }, 1 },
     { "Puxa para perto", "Duas ceifadas largas.", "A terceira engancha e puxa todos para você.", "Carregado: a lua deitada. Um giro enorme.", 3,
       { { "ceifa", 0, 1, 1, 1, 0, 1, .8f }, { "volta", G_REVES, 0, 1, 1, 2.8f, 1, .8f }, { "colheita", G_CEIFA, 1, 1.3f, 1.35f, 3.4f, 1.2f, 0 } },
-      { "rasteira", G_VARRE, 1, .95f, 1.1f, 3.4f, 1.25f, 1.2f }, { "lua deitada", G_GIRA, 1, 1.15f, 1.65f, VOLTA, 2.1f, 1.4f }, 1, 1 },
+      { "rasteira", G_VARRE, 1, .95f, 1.1f, 3.4f, 1.25f, 1.2f }, { "lua deitada", G_GIRA, 1, 1.15f, 1.65f, VOLTA, 2.1f, 1.4f }, 1 },
     { "Um risco e acabou", "Dois riscos e uma subida.", "O quarto é o saque: atravessa e o corte chega depois.", "Carregado: mil folhas. Passa por todos no caminho.", 4,
       { { "risco", 0, 1, 1, 1, 0, 1, .8f }, { "risco", G_REVES, 0, .9f, 1, 0, .95f, .8f }, { "subida", G_SOBE, 1, .95f, 1, 1.5f, 1, 1 }, { "saque", G_SACA, 0, 1.3f, 1.3f, 2.3f, 1.3f, .6f } },
-      { "saque", G_SACA, 0, .95f, 1.3f, 2.3f, 1.35f, .8f }, { "mil folhas", G_SACA, 0, 1.2f, 1.2f, 2, 1, .4f }, 1, 1 },
+      { "saque", G_SACA, 0, .95f, 1.3f, 2.3f, 1.35f, .8f }, { "mil folhas", G_SACA, 0, 1.2f, 1.2f, 2, 1, .4f }, 1 },
     { "A bola faz o que quer", "Roda para lá, roda para cá.", "No terceiro a bola solta e dá duas voltas, cada vez mais longe.", "Carregado: larga a bola para a frente. Estoura onde cair.", 3,
       { { "roda", 0, 1, 1, 1, 0, 1, 1.2f }, { "volta", G_REVES, 0, 1, 1, 0, 1, 1.2f }, { "bola solta", G_GIRA, 1, 1.35f, 1, VOLTA, .8f, 1.4f } },
-      { "de cima", 1, -1, .95f, 1.15f, 1.8f, 1.35f, 2.2f }, { "larga a bola", 6, -1, 1, 1, 0, 2.3f, 2.4f }, 1, 2 },
+      { "de cima", 1, -1, .95f, 1.15f, 1.8f, 1.35f, 2.2f }, { "larga a bola", 6, -1, 1, 1, 0, 2.3f, 2.4f }, 2 },
     { "Três é o número", "Flecha, flecha.", "O terceiro tiro solta três de uma vez.", "Carregado: flecha pesada. Fura a fila inteira.", 3,
       { { "flecha", 3, -1, 1, 1, 0, 1, 1 }, { "flecha", 3, -1, .92f, 1, 0, 1, 1 }, { "trio", G_TRIPLO, -1, 1.2f, 1, 0, .75f, 1.2f } },
-      { "de joelho", G_TRIPLO, -1, .8f, .7f, 0, .62f, 1.4f }, { "flecha pesada", 3, -1, 1, 1.5f, 0, 2.5f, 2.4f }, 1, 0 },
+      { "de joelho", G_TRIPLO, -1, .8f, .7f, 0, .62f, 1.4f }, { "flecha pesada", 3, -1, 1, 1.5f, 0, 2.5f, 2.4f }, 0 },
     { "Coice de mula", "Virote, virote.", "O terceiro fura tudo, e o coice joga você para trás.", "Carregado: virote-arpão. Traz o alvo na corda.", 3,
       { { "virote", 3, -1, 1, 1, 0, 1, 1.8f }, { "virote", 3, -1, 1, 1, 0, 1, 1.8f }, { "coice", G_COICE, -1, 1.25f, 1.3f, 0, 1.55f, 2.8f } },
-      { "à queima-roupa", G_COICE, -1, .85f, .5f, 0, 1.3f, 3.2f }, { "virote-arpão", G_COICE, -1, 1, 1.1f, 0, 2.2f, 0 }, 1, 1 },
+      { "à queima-roupa", G_COICE, -1, .85f, .5f, 0, 1.3f, 3.2f }, { "virote-arpão", G_COICE, -1, 1, 1.1f, 0, 2.2f, 0 }, 1 },
     { "O orbe engorda", "Dois orbes que procuram.", "O terceiro cresce no caminho e estoura.", "Carregado: um raio contínuo, em linha.", 3,
       { { "orbe", 4, -1, 1, 1, 0, 1, 1 }, { "orbe", 4, -1, .95f, 1, 0, 1, 1 }, { "orbe gordo", G_ORBE, -1, 1.3f, 1, 0, 1.35f, 1.8f } },
-      { "rebate", G_FINCA, -1, .9f, 1, 0, 1.1f, 2.4f }, { "raio", G_ORBE, -1, 1.3f, 1, 0, .5f, .3f }, 1, 1 },
+      { "rebate", G_FINCA, -1, .9f, 1, 0, 1.1f, 2.4f }, { "raio", G_ORBE, -1, 1.3f, 1, 0, .5f, .3f }, 1 },
     { "Páginas com opinião", "Duas folhas por vez.", "O terceiro abre o capítulo: cinco folhas que rodam e mergulham.", "Carregado: marca o chão. A página vira em meio segundo.", 3,
       { { "folhas", 4, -1, 1, 1, 0, .6f, .6f }, { "folhas", 4, -1, .95f, 1, 0, .6f, .6f }, { "capítulo", G_FOLHAS, -1, 1.25f, 1, 0, .42f, .6f } },
-      { "vento de papel", G_FOLHAS, -1, .9f, 1, 0, .95f, 2.2f }, { "página marcada", G_FOLHAS, -1, 1, 1, 0, 2.1f, 1.6f }, 1, 0 },
+      { "vento de papel", G_FOLHAS, -1, .9f, 1, 0, .95f, 2.2f }, { "página marcada", G_FOLHAS, -1, 1, 1, 0, 2.1f, 1.6f }, 0 },
     { "Vai e volta", "Disco, disco.", "No terceiro vão dois, um por cada lado.", "Carregado: pião. Fica girando onde você mirou.", 3,
       { { "disco", 6, -1, 1, 1, 0, 1, .8f }, { "disco", 6, -1, .95f, 1, 0, 1, .8f }, { "par", G_ABRE, -1, 1.2f, 1, 0, .75f, 1 } },
-      { "roda curta", G_GIRA, 1, .9f, 1, VOLTA, 1.2f, 1.4f }, { "pião", G_ABRE, -1, 1, 1, 0, .42f, .2f }, 1, 0 },
+      { "roda curta", G_GIRA, 1, .9f, 1, VOLTA, 1.2f, 1.4f }, { "pião", G_ABRE, -1, 1, 1, 0, .42f, .2f }, 0 },
     { "Não para de bater", "Direto, cruzado, gancho.", "O quarto é uma rajada de cinco e um empurrão.", "Carregado: soco-foguete.", 4,
       { { "direto", 5, 1, 1, 1, 0, 1, .6f }, { "cruzado", 5, 0, .9f, 1, 0, 1, .6f }, { "gancho", G_GANCHO, 1, 1, 1, 0, 1.2f, 1.5f }, { "rajada", G_RAJADA, -1, 2.3f, 1.1f, 1.7f, .42f, .1f } },
-      { "ombrada", G_PALMA, -1, .9f, 1.2f, 1.9f, 1.5f, 2.6f }, { "soco-foguete", G_PALMA, -1, 1, 1.35f, 1.7f, 3.4f, 4.5f }, 1, 0 },
+      { "ombrada", G_PALMA, -1, .9f, 1.2f, 1.9f, 1.5f, 2.6f }, { "soco-foguete", G_PALMA, -1, 1, 1.35f, 1.7f, 3.4f, 4.5f }, 0 },
     { "Laça e traz", "Estalo, estalo.", "O terceiro enrola no alvo e traz para perto.", "Carregado: dá o nó. Prende todos em volta.", 3,
       { { "estalo", 6, -1, 1, 1, 0, 1, .9f }, { "estalo", 6, -1, .92f, 1, 0, 1, .9f }, { "laço", G_LACO, -1, 1.25f, 1.25f, 1, 1.25f, 0 } },
-      { "rasteira", G_VARRE, 1, .95f, .8f, 2.6f, 1.2f, .6f }, { "nó", G_GIRA, 1, 1.15f, 1.15f, VOLTA, 1.7f, .2f }, 1, 1 },
+      { "rasteira", G_VARRE, 1, .95f, .8f, 2.6f, 1.2f, .6f }, { "nó", G_GIRA, 1, 1.15f, 1.15f, VOLTA, 1.7f, .2f }, 1 },
     { "Duas de cada vez", "Abre, fecha, xis.", "O quarto é um redemoinho com as duas.", "Carregado: a tesoura. Dois cortes que voam cruzados.", 4,
       { { "abre", 9, 1, 1, 1, 0, 1, .7f }, { "fecha", 9, 0, .92f, 1, 0, 1, .7f }, { "xis", G_XIS, 1, 1.05f, 1.05f, 1.7f, 1.15f, 1.2f }, { "redemoinho", G_GIRA, 1, 1.4f, 1.2f, VOLTA, .95f, .5f } },
-      { "xis corrido", G_XIS, 1, .95f, 1.2f, 2, 1.3f, 1.4f }, { "tesoura", G_XIS, 1, 1.1f, 1.1f, 2, 1.2f, 1 }, 1, 0 },
+      { "xis corrido", G_XIS, 1, .95f, 1.2f, 2, 1.3f, 1.4f }, { "tesoura", G_XIS, 1, 1.1f, 1.1f, 2, 1.2f, 1 }, 0 },
     { "Juiz e carrasco", "Meia-volta e ponta.", "O terceiro é a sentença: quem está mal leva muito mais.", "Carregado: dois giros com o cabo inteiro.", 3,
       { { "meia-volta", 0, 1, 1, 1, 0, 1, 1.3f }, { "ponta", 2, -1, .95f, 1.22f, .55f, 1.05f, 1 }, { "sentença", G_RACHA, -1, 1.35f, 1.08f, 1.1f, 1.5f, 2.4f } },
-      { "investida", G_FUNDO, -1, .95f, 1.3f, .8f, 1.3f, 1.8f }, { "gira-mundo", G_GIRA, 1, 1.25f, 1.25f, VOLTA, 1.15f, 1.4f }, 1, 2 },
+      { "investida", G_FUNDO, -1, .95f, 1.3f, .8f, 1.3f, 1.8f }, { "gira-mundo", G_GIRA, 1, 1.25f, 1.25f, VOLTA, 1.15f, 1.4f }, 2 },
     { "Três dedos de aço", "Toque, toque e chicotada.", "O quarto é uma salva: três pontas, a última não erra.", "Carregado: a agulha. Um só, longe e certeiro.", 4,
       { { "toque", 10, -1, 1, 1, 0, 1, .6f }, { "toque", 10, -1, .9f, 1, 0, 1, .6f }, { "chicotada", G_REVES, 0, .95f, .85f, 1.9f, .95f, .8f }, { "salva", 10, -1, 1.45f, 1.1f, .7f, .68f, .4f } },
-      { "passo fundo", G_FUNDO, -1, .9f, 1.35f, .7f, 1.35f, 1.2f }, { "agulha", G_FUNDO, -1, 1.05f, 2, .5f, 2.5f, 1.6f }, 1, 0 },
+      { "passo fundo", G_FUNDO, -1, .9f, 1.35f, .7f, 1.35f, 1.2f }, { "agulha", G_FUNDO, -1, 1.05f, 2, .5f, 2.5f, 1.6f }, 0 },
     { "Parede que anda", "Trombada e bordada.", "O terceiro investe e leva tudo na frente.", "Carregado: muralha. Guarda o que apanhar e devolve.", 3,
       { { "trombada", 11, -1, 1, 1, 0, 1.05f, 2.1f }, { "bordada", G_BORDA, 1, .9f, 1.05f, 2.4f, 1, 1 }, { "investida", G_INVESTE, -1, 1.4f, 1.15f, 2, 1.3f, 3 } },
-      { "encontrão", G_INVESTE, -1, 1, 1.15f, 2, 1.25f, 3 }, { "muralha", 11, -1, 1.1f, 1.4f, 2.4f, 1.9f, 3.2f }, 1, 1 },
+      { "encontrão", G_INVESTE, -1, 1, 1.15f, 2, 1.25f, 3 }, { "muralha", 11, -1, 1.1f, 1.4f, 2.4f, 1.9f, 3.2f }, 1 },
     { "Empurra os dois lados", "Chumbo, chumbo.", "O terceiro são os dois canos. Segure o chapéu.", "Carregado: chumbo grosso. Fechado e longe.", 3,
       { { "chumbo", 3, -1, 1, 1, 0, 1, .8f }, { "chumbo", 3, -1, 1, 1, 0, 1, .8f }, { "dois canos", G_COICE, -1, 1.3f, 1.1f, 0, 1, 1.8f } },
-      { "de quadril", G_COICE, -1, .85f, .8f, 0, 1.1f, 1.6f }, { "chumbo grosso", G_COICE, -1, 1, 2.1f, 0, 1.05f, 1 }, 1, 2 },
+      { "de quadril", G_COICE, -1, .85f, .8f, 0, 1.1f, 1.6f }, { "chumbo grosso", G_COICE, -1, 1, 2.1f, 0, 1.05f, 1 }, 2 },
     { "A música soma", "Nota, nota, nota.", "O quarto é o acorde: mais forte a cada nota que acertou.", "Carregado: fermata. Cura você, dói neles.", 4,
       { { "nota", 12, 1, 1, 1, 0, 1, .5f }, { "nota", 12, 0, .92f, 1, 0, 1, .5f }, { "nota", 12, 1, .92f, 1, 0, 1, .5f }, { "acorde", G_ACORDE, -1, 1.35f, 1, 0, .7f, 1.6f } },
-      { "de ouvido", G_ACORDE, -1, .9f, 1, 0, 1.1f, 1.8f }, { "fermata", G_ACORDE, -1, 1.15f, 1, 0, 1.5f, .8f }, 1, 0 },
+      { "de ouvido", G_ACORDE, -1, .9f, 1, 0, 1.1f, 1.8f }, { "fermata", G_ACORDE, -1, 1.15f, 1, 0, 1.5f, .8f }, 0 },
     { "O mar vem junto", "Queda e arrasto.", "O terceiro cai e levanta uma onda.", "Carregado: lança a âncora e puxa a corrente.", 3,
       { { "queda", 1, -1, 1, 1, 0, 1, 2.4f }, { "arrasto", 0, 1, 1, 1.05f, 2.3f, .95f, 2 }, { "ressaca", G_RACHA, -1, 1.35f, 1.1f, 1.7f, 1.15f, 2.6f } },
-      { "salto", G_SALTO, -1, 1, 1.15f, 2.2f, 1.3f, 2.6f }, { "lança-âncora", 6, -1, 1, 1, 0, 2.3f, 0 }, 1, 2 },
+      { "salto", G_SALTO, -1, 1, 1.15f, 2.2f, 1.3f, 2.6f }, { "lança-âncora", 6, -1, 1, 1, 0, 2.3f, 0 }, 2 },
     { "Vento de bolso", "Sopro, sopro.", "O terceiro é um pé de vento que sai andando.", "Carregado: parede de ar. Empurra e devolve projétil.", 3,
       { { "sopro", 13, 1, 1, 1, 0, 1, .9f }, { "sopro", 13, 0, .92f, 1, 0, 1, .9f }, { "pé de vento", G_GIRA, 1, 1.3f, .55f, VOLTA, .6f, 1.4f } },
-      { "abanada", G_GIRA, 1, .9f, .6f, VOLTA, 1.2f, 2.4f }, { "parede de ar", 13, 1, 1.15f, 1, 0, 1.9f, 4 }, 1, 0 },
+      { "abanada", G_GIRA, 1, .9f, .6f, VOLTA, 1.2f, 2.4f }, { "parede de ar", 13, 1, 1.15f, 1, 0, 1.9f, 4 }, 0 },
     { "Cozinha de ação", "Pica, pica e fatia.", "O quarto bate o bife: amacia o alvo para o resto da briga.", "Carregado: desossa. Dói mais em quem já está mal.", 4,
       { { "pica", 1, -1, .92f, 1, 0, 1, .7f }, { "pica", 1, -1, .88f, 1, 0, 1, .7f }, { "fatia", G_REVES, 0, 1, 1.05f, 2.1f, 1, 1 }, { "bate o bife", G_RACHA, -1, 1.35f, 1.05f, 1.6f, 1.35f, 1.5f } },
-      { "fio rente", G_VARRE, 1, .9f, 1.2f, 2.2f, 1.3f, 1.2f }, { "desossa", G_RACHA, -1, 1.1f, 1.2f, 1.5f, 2.5f, 2 }, 1, 1 },
+      { "fio rente", G_VARRE, 1, .9f, 1.2f, 2.2f, 1.3f, 1.2f }, { "desossa", G_RACHA, -1, 1.1f, 1.2f, 1.5f, 2.5f, 2 }, 1 },
     { "Manda no pedaço", "Ponta, ponta e pano.", "O quarto finca o mastro: marca quem está perto e anima você.", "Carregado: avante! Corre com a bandeira na frente.", 4,
       { { "ponta", 2, -1, 1, 1, 0, 1, 1 }, { "ponta", 2, -1, .9f, 1, 0, 1, 1 }, { "pano", 0, 1, 1, .95f, 2.7f, 1, 1.6f }, { "fincada", G_FINCA, -1, 1.3f, .95f, VOLTA, 1.25f, 1.8f } },
-      { "avante", G_FUNDO, -1, .95f, 1.25f, .9f, 1.3f, 1.8f }, { "avante!", G_FUNDO, -1, 1.15f, 1.3f, 1.4f, 2.2f, 3 }, 1, 1 },
+      { "avante", G_FUNDO, -1, .95f, 1.25f, .9f, 1.3f, 1.8f }, { "avante!", G_FUNDO, -1, 1.15f, 1.3f, 1.4f, 2.2f, 3 }, 1 },
 };
 int armaIdx(int t) { return t >= 0 && t < 20 ? t : t >= W_BACAMARTE && t < W_FIM ? t - 30 : -1; } int armaTipoDe(int i) { return i < 20 ? i : i + 30; }
 const Estilo& estiloDe(int t) { return EST[std::max(0, armaIdx(t))]; }
+// acerto de equilibrio, medido com bonecos e duelos: dano do golpe, e a parte que leva quem nao esta na mira (o alvo da vez leva tudo)
+static float EQ[26][2] = {
+    /* Espada */ { 1, 1 }, /* Espadao */ { 1, 1 }, /* Adaga */ { 1, 1 }, /* Machado */ { 1, 1 }, /* Martelo */ { 1, 1 }, /* Lanca */ { 1, 1 }, /* Foice */ { 1, 1 },
+    /* Katana */ { 1, 1 }, /* Mangual */ { 1, 1 }, /* Arco */ { 1, 1 }, /* Besta */ { 1, 1 }, /* Cajado */ { 1, 1 }, /* Grimorio */ { 1, 1 }, /* Chakram */ { 1, 1 },
+    /* Manopla */ { 1, 1 }, /* Chicote */ { 1, 1 }, /* Gemeas */ { 1, 1 }, /* Alabarda */ { 1, 1 }, /* Florete */ { 1, 1 }, /* Escudo */ { 1, 1 },
+    /* Bacamarte */ { 1, 1 }, /* Lira */ { 1, 1 }, /* Ancora */ { 1, 1 }, /* Leque */ { 1, 1 }, /* Cutelo */ { 1, 1 }, /* Estandarte */ { 1, 1 },
+};
+static float eqDe(int t) { return EQ[std::max(0, armaIdx(t))][0]; }
+#ifndef SEM_TESTE
+void golpeEq(int i, float eq, float gr) { if (i >= 0 && i < 26) { EQ[i][0] = eq; EQ[i][1] = gr; } }
+#endif
 // ---------- estado ----------
 static struct { int tipo = -1, passo = 0; float volta = 0; bool fim = false, arr = false, carga = false; const PassoG* p = nullptr; u32 serie = 0; float rolou = 99; /* sequencia */
     float tensa = -1, seg = 0, forca = 1, guardou = 0, zumbe = 0; bool cheia = false; /* carregado */ int notas = 0; float notasT = 0, animo = 0, brilho = 0, pip = 0; bool avisou = false; V3 ponta; } S;
@@ -113,6 +124,8 @@ static void racha(V3 s, float yaw, float D, Col c, float lg = .16f, int ramos = 
 static void estrela(V3 p, int n, float R, float D, Col c) { const float a0 = grng.f(0, TAU); for (int i = 0; i < n; i++) racha(p + fwd(a0 + i * TAU / n) * (R * .1f), a0 + i * TAU / n + grng.f(-.2f, .2f), R * grng.f(.7f, 1.f), c, D, 0); } // rachaduras em roda
 template<class F> static void depois(float x, F f) { const u32 n = S.serie; later(std::max(.01f, x * P.atkDur), [=] { if (S.serie == n && P.atkT >= 0 && P.dead < 0) f(); }); } // x em fracao do golpe; rolar ou trocar de arma cancela
 static void avanca(float v) { const V3 f = fwd(P.yaw); if (Mob* m = alvoFrente(3.4f, .9f)) v = std::min(v, std::max(0.f, (distXZ(m->p, P.p) - m->r - .75f) * 7.f)); P.push += f * v; }
+static struct { u32 id = 0; float t = -9; } alvoT; // o alvo da vez: quem esta na mira quando o golpe sai
+static void miraAlvo(float R, float A) { if (Mob* m = alvoFrente(R, A)) alvoT = { m->id, (float)G.t }; }
 static void metalRastro(const Item& it, float yaw, float A, float R, int n) { if (!it.m1) return; for (int i = 0; i < n; i++) { const float a = yaw + grng.f(-.5f, .5f) * A, r = R * grng.f(.55f, 1.f); metalFx((i % 4 == 3 && it.m2 ? it.m2 : it.m1) - 1, P.p + V3(0, grng.f(.35f, .95f), 0) + fwd(a) * r, 1.1f, .08f, 1); } }
 static void para(float s) { G.hitstop = std::max(G.hitstop, s); }
 static void somGolpe(int t, int ak, int peso, bool fim) { const float v = grng.f(.94f, 1.07f); const char* n = "slash"; float vo = .62f, pi = 1; if (t == W_MANOPLA) n = "punch", vo = .7f, pi = fim ? .85f : 1.1f; else if (t == W_ESCUDO) n = "escudo", vo = .62f, pi = fim ? .8f : 1; else if (t == W_CHICOTE) n = "whip", vo = .75f; else if (peso == 2) n = "slash2", vo = .78f, pi = ak == G_GIRA ? .80f : .9f; else if (peso == 0) vo = .5f, pi = 1.32f; else if (t == W_CUTELO) n = "chop", vo = .5f, pi = 1.25f; if (fim) vo *= 1.15f, pi *= .93f; snd::play(n, P.p, vo, pi * v); if (peso == 2 || ak == G_RACHA || ak == G_GIRA) snd::play("vum", P.p, .5f, pi * v); }
@@ -147,7 +160,7 @@ static bool deCima(int ak) { return ak == 1 || ak == G_RACHA || ak == G_SALTO; }
 // ---------- golpe de perto ----------
 int golpeMelee(int t, const Item& it, V3 o, int el, float W, Col c, float& R, float& A) {
     const WeaponDef& w = wdef(t); const Estilo& e = estiloDe(t); const PassoG p = S.p && S.tipo == t ? *S.p : e.s[0]; const int ak = P.an.akind, dir = lado(P.combo), ms = maestria(t); const bool fim = S.fim, arr = S.arr, carga = S.carga, mais = fim && ms >= 4; const float ar = P.st.area;
-    R = w.range * P.st.range * p.R * (mais ? 1.12f : 1.f); A = std::min(VOLTA, (p.A > 0 ? p.A : w.arc) * ar); float D = W * e.eq * p.m * (mais ? 1.15f : 1.f) * (carga ? .4f + .6f * S.forca : 1.f); const float kn = p.k; V3 f = fwd(P.yaw); int n = 0; bool feito = false;
+    R = w.range * P.st.range * p.R * (mais ? 1.12f : 1.f); A = std::min(VOLTA, (p.A > 0 ? p.A : w.arc) * ar); float D = W * eqDe(t) * p.m * (mais ? 1.15f : 1.f) * (carga ? .4f + .6f * S.forca : 1.f); const float kn = p.k; V3 f = fwd(P.yaw); int n = 0; bool feito = false; miraAlvo(R + .5f, std::max(.5f, A * .5f));
     // antes do corte: quem muda de lugar muda primeiro
     if (t == W_ADAGA && fim) if (Mob* m = alvoFrente(3.3f, 1.2f)) { const V3 q = m->p - fwd(m->yaw) * (m->r + .72f); if (cabeA(q) && std::fabs(floorAt(*G.cur, q.x, q.z) - P.p.y) < 1.2f && sight(*G.cur, P.p + V3(0, .6f, 0), q + V3(0, .6f, 0))) { sombraDoHeroi(c); const V3 de = P.p; P.p = V3(q.x, floorAt(*G.cur, q.x, q.z), q.z); P.push = V3(); fx::beam(de + V3(0, .6f, 0), P.p + V3(0, .6f, 0), .07f, c, .2f); P.iframe = std::max(P.iframe, .18f); snd::play("dash", P.p, .5f, 1.3f); } P.yaw = std::atan2(m->p.x - P.p.x, m->p.z - P.p.z); f = fwd(P.yaw); o = P.p + V3(0, .75f, 0); }
     if (t == W_KATANA && ak == G_SACA && !carga) { const V3 de = P.p; sombraDoHeroi(c); V3 q = P.p; moveBody(*G.cur, q, .28f, f.x * (fim ? 2.1f : 1.5f), f.z * (fim ? 2.1f : 1.5f)); P.p = V3(q.x, floorAt(*G.cur, q.x, q.z), q.z); P.iframe = std::max(P.iframe, .2f); const float L = distXZ(de, P.p) + .9f, y0 = P.yaw; n = linha(de, y0, L, .9f * ar, D * .5f, kn, el); fx::beam(de + V3(0, .7f, 0), P.p + f * .6f + V3(0, .7f, 0), .10f, hex(0xffffff), .18f); corteFx(t, ak, o, f, R, A, c, dir, e.peso, fim); depois(.26f, [=] { const V3 g = fwd(y0); for (int i = 0; i < (mais ? 3 : 2); i++) fx::slash(de + g * (L * (.35f + .25f * i)), y0 + 1.1f - i * 1.2f, 2.3f, .3f, 1.5f, i & 1 ? c : mix(c, hex(0xffffff), .5f), .16f, i & 1 ? 1 : -1, .7f, .7f); if (linha(de, y0, L, 1.0f * ar, D * (mais ? .95f : .8f), .5f, el)) para(.04f); snd::play("slash", de, .6f, 1.5f); }); feito = true; }
@@ -191,7 +204,7 @@ int golpeMelee(int t, const Item& it, V3 o, int el, float W, Col c, float& R, fl
 // ---------- quem atira ----------
 static void clarao(V3 b, float yaw, int n, Col c, float ab, float v) { for (int i = 0; i < n; i++) { const V3 d = fwd(yaw + grng.f(-ab, ab)) * grng.f(v * .3f, v); auto& q = fx::add(b, d + V3(0, grng.f(0, v * .1f), 0), grng.f(.12f, .32f), 6, hex(0xffe9a0), hex(0xd04010), PT_SQ, true); q.drag = 3; } fx::smoke(b, n / 4, .8f); fx::flash(b, c, 3.f + n * .05f, .14f); }
 bool golpeTiro(int t, const Item& it, V3 o, int el, float W, Col c) {
-    if (!wdef(t).ranged) return false; if (S.fim && S.tipo == t) mestreFechou(t); const Estilo& e = estiloDe(t); const PassoG p = S.p && S.tipo == t ? *S.p : e.s[0]; const int ak = P.an.akind, dir = lado(P.combo); const bool fim = S.fim, arr = S.arr, carga = S.carga, mais = fim && maestria(t) >= 4; const float yaw = P.yaw, al = P.st.range * p.R, ar = P.st.area, D = W * e.eq * p.m * (mais ? 1.15f : 1.f) * (carga ? .4f + .6f * S.forca : 1.f), kn = p.k; const V3 f = fwd(yaw); const bool multi = P.tw[T_MULTI] && grng.chance(tvW(T_MULTI, P.tw[T_MULTI]) / 100); (void)it; (void)ak;
+    if (!wdef(t).ranged) return false; miraAlvo(9.5f, .45f); if (S.fim && S.tipo == t) mestreFechou(t); const Estilo& e = estiloDe(t); const PassoG p = S.p && S.tipo == t ? *S.p : e.s[0]; const int ak = P.an.akind, dir = lado(P.combo); const bool fim = S.fim, arr = S.arr, carga = S.carga, mais = fim && maestria(t) >= 4; const float yaw = P.yaw, al = P.st.range * p.R, ar = P.st.area, D = W * eqDe(t) * p.m * (mais ? 1.15f : 1.f) * (carga ? .4f + .6f * S.forca : 1.f), kn = p.k; const V3 f = fwd(yaw); const bool multi = P.tw[T_MULTI] && grng.chance(tvW(T_MULTI, P.tw[T_MULTI]) / 100); (void)it; (void)ak;
     switch (t) {
     case W_ARCO: { const int n = (fim || arr ? 3 : 1) + (carga ? 0 : multi + (P.tw[T_MULTI] >= 4)) + (mais ? 2 : 0); for (int i = 0; i < n; i++) { const float k = i - (n - 1) / 2.f; Proj& q = shoot(PJ_ARROW, o + f * .5f, fwd(yaw + k * (fim || arr ? .15f : .13f)) * (carga ? 27.f : 18.f), D, true, el); q.life = .85f * al; q.pierce = carga ? 99 : P.tw[T_PERFURA]; q.knock = kn; q.c = c; if (fim) q.home = std::fabs(k) > .2f ? 2.6f : 0.f; if (carga) { q.size = 2.1f; q.r = .5f; } } if (carga) { fx::beam(o + f * .5f, o + f * 4.f, .12f, c, .22f); fx::ring(P.p + f * .6f, .9f, c, .25f, .12f); fx::shake(.16f); P.push = f * -2.f; } snd::play("bow", P.p, fim || carga ? 1 : .8f, carga ? .75f : fim ? .9f : 1.05f); if (fim) snd::play("arrow", P.p, .6f, 1.2f); break; }
     case W_BESTA: { if (carga) { Voa v; v.tipo = 2; v.p = o + f * .6f; v.v = f * 24.f; v.ida = .40f * al; v.D = D; v.el = el; v.c = c; voam.push_back(v); P.push = f * -2.4f; snd::play("crossbow", P.p, 1, .85f); fx::shake(.16f); break; } const int n = (arr ? 3 : 1) + multi; for (int i = 0; i < n; i++) { Proj& q = shoot(PJ_BOLT, o + f * .5f, fwd(yaw + (i - (n - 1) / 2.f) * (arr ? .26f : .12f)) * 23.f, D * (arr ? .7f : 1.f), true, el); q.life = .7f * al; q.pierce = fim ? 99 : P.tw[T_PERFURA]; q.knock = kn; q.c = c; if (fim) { q.size = 1.7f; q.r = .42f; if (mais) { q.st = 22; } } } P.push = f * (fim ? -6.5f : arr ? -4.5f : -1.6f); if (fim || arr) { clarao(o + f * .9f, yaw, 12, c, .4f, 7); fx::shake(.16f); fx::dust(P.p, 5); } snd::play("crossbow", P.p, fim ? 1 : .85f, fim ? .78f : 1); break; }
@@ -217,7 +230,7 @@ bool golpeTiro(int t, const Item& it, V3 o, int el, float W, Col c) {
 }
 // carregados de arma de mao que atiram alguma coisa
 static bool cargaVoa(int t, const Item& it, V3 o, int el, float W, Col c) {
-    const Estilo& e = estiloDe(t); const float D = W * e.eq * e.carga.m * (.4f + .6f * S.forca); const V3 f = fwd(P.yaw); const float yaw = P.yaw;
+    const Estilo& e = estiloDe(t); const float D = W * eqDe(t) * e.carga.m * (.4f + .6f * S.forca); const V3 f = fwd(P.yaw); const float yaw = P.yaw; miraAlvo(7.f, .5f);
     if (t == W_LANCA || t == W_ANCORA) { Voa v; v.tipo = t == W_ANCORA; v.p = o + f * .5f; v.v = f * (t == W_LANCA ? 21.f : 15.f); v.ida = t == W_LANCA ? .46f * P.st.range : .40f * P.st.range; v.D = D * (t == W_LANCA ? .7f : .8f); v.kn = e.carga.k; v.mesh = equipMesh(it, mestreDesperta(it)); v.el = el; v.c = c; voam.push_back(v); snd::play("throw", P.p, .9f, t == W_LANCA ? 1.1f : .7f); snd::play("vum", P.p, .6f, t == W_LANCA ? 1.3f : .8f); return true; }
     if (t == W_ADAGA) { const int n = 5 + (P.tw[T_MULTI] > 0) * 2; for (int i = 0; i < n; i++) { Proj& q = shoot(PJ_SHARD, o + f * .4f, fwd(yaw + (i - (n - 1) / 2.f) * .15f) * 18.f, D * .42f, true, el); q.r = .3f; q.life = .42f * P.st.range; q.pierce = 1; q.knock = .5f; q.c = c; q.noproc = i % 2 == 1; q.size = 1.1f; } snd::play("throw", P.p, .8f, 1.5f); snd::play("slash", P.p, .5f, 1.6f); return true; }
     if (t == W_MANGUAL) { Proj& q = shoot(PJ_BALL, P.p + V3(0, 1, 0), f * 13.f + V3(0, .9f, 0), D, true, el); q.grav = 4.2f; q.life = .55f * P.st.range; q.expl = 2.1f * P.st.area; q.pierce = 99; q.st = 1; q.knock = e.carga.k; q.c = c; snd::play("throw", P.p, 1, .7f); snd::play("vum", P.p, .7f, .8f); return true; }
@@ -235,7 +248,7 @@ bool golpeCarrega(int t, bool pode, bool seg, bool esq, float dt) {
     if (S.tensa < 0) { if (S.seg > .20f && maestria(t) >= 2 && (P.atkT < 0 || (P.hitDone && !S.fim && !S.carga && P.atkT > golpeHora(P.an.akind) + .24f))) { S.tipo = t; S.serie++; S.p = &e.carga; S.tensa = 0; S.cheia = false; S.carga = false; S.fim = S.arr = false; S.guardou = 0; S.zumbe = 0; P.act = 0; P.combo++; P.an.akind = e.carga.ak; P.hitDone = false; P.atkT = golpeArma(e.carga.ak); snd::play("draw", P.p, .45f, .8f); } return S.tensa >= 0; }
     static const float tc[3] = { .62f, .78f, .95f }; S.tensa = std::min(1.f, S.tensa + dt * (maestria(t) >= 7 ? 1.25f : 1.f) * std::sqrt(std::max(.5f, P.st.aspd)) / tc[e.peso]); P.yaw = angDamp(P.yaw, mira(), 16, dt); P.atkT = golpeArma(e.carga.ak); S.volta = .7f;
     const Item& it = held(); const int el = weaponElem(it); const Col c = el ? elemCol(el) : hex(metals[std::max(0, it.m1 - 1)].h); if (grng.chance(dt * (14 + 30 * S.tensa))) { const V3 d = grng.inSphere() * (.9f + .4f * S.tensa); auto& q = fx::add(S.ponta + d, d * -2.6f, .32f, 3.4f, mix(c, hex(0xffffff), .3f), c, PT_SQ, true); q.drag = 0; } S.zumbe -= dt; if (S.zumbe <= 0) { S.zumbe = .16f; snd::play("tick", P.p, .10f + .10f * S.tensa, .7f + .9f * S.tensa); }
-    if (t == W_MANGUAL) { S.brilho += dt; if (S.brilho > .22f) { S.brilho = 0; fx::slash(P.p, G.t * 9, 4.8f, 1.1f, 1.9f, c, .22f, 1, 1.15f); anel(P.p, 1.75f * P.st.area, weaponDmg() * e.eq * .16f, .5f, el); snd::play("slash", P.p, .35f, .8f); } }
+    if (t == W_MANGUAL) { S.brilho += dt; if (S.brilho > .22f) { S.brilho = 0; fx::slash(P.p, G.t * 9, 4.8f, 1.1f, 1.9f, c, .22f, 1, 1.15f); anel(P.p, 1.75f * P.st.area, weaponDmg() * eqDe(t) * .16f, .5f, el); snd::play("slash", P.p, .35f, .8f); } }
     if (S.tensa >= 1 && !S.cheia) { S.cheia = true; brilhaPonta(c, 1.5f); fx::ring(P.p, 1.f, c, .3f, .10f); snd::play("brilho", P.p, .8f, 1.1f); } if (!seg || (S.cheia && esq)) { if (S.tensa < .28f) { S.tensa = -1; P.atkT = -1; S.cheia = false; } else soltaCarga(t); } return true;
 }
 bool golpeCargaVoa(int t, const Item& it, V3 o, int el, float W, Col c) { return S.carga && cargaVoa(t, it, o, el, W, c); }
@@ -272,7 +285,10 @@ void golpeDesenha() {
     if (S.tensa >= 0) { const Item& it = held(); const int el = weaponElem(it); const V3 c = toV3(el ? elemCol(el) : hex(metals[std::max(0, it.m1 - 1)].h)); const float k = S.tensa * (S.cheia ? .85f + .15f * std::sin(G.t * 18) : .7f); gfx::light(S.ponta, c * ((.65f - .25f * noite) * k), 1.6f + 1.f * k, false); gfx::part(S.ponta, 6 + 7 * k, el ? elemCol(el) : hex(0xfff0c8), PT_STAR, true, false, G.t * 5); }
 }
 bool golpeFora(int mesh) { for (auto& v : voam) if (v.tipo != 2 && v.mesh == mesh) return true; return false; }
-float golpeMul(const Mob&) { return S.animo > 0 ? (mestreMoral() ? 1.20f : 1.10f) : 1.f; }
+float golpeMul(const Mob& m, const Hit& h) {
+    const float k = S.animo > 0 ? (mestreMoral() ? 1.20f : 1.10f) : 1.f; const int i = armaIdx(held().type - 1); if (i < 0 || (h.abil && !S.carga)) return k;
+    if (alvoT.id != m.id) { const Mob* a = alvoT.id ? mobById(alvoT.id) : nullptr; if (a && a->dead < 0 && std::fabs(G.t - alvoT.t) < .9f) return k * EQ[i][1]; alvoT.id = m.id; } alvoT.t = (float)G.t; return k;
+}
 // ---------- a tela ----------
 void golpePainel() { // pontinhos da sequencia aos pes do heroi e a barra do carregado
     if (G.scr != SC_NONE || P.dead >= 0 || G.cena) return; const V2 q = gfx::toScreen(P.p + V3(0, -.05f, 0)); const float x = std::floor(q.x / ui::S), y = std::floor(q.y / ui::S) + 9; if (S.tensa >= 0) { const float w = 30; ui::rect(x - w / 2 - 1, y - 1, w + 2, 5, Col(20, 14, 18, 210)); const Col c = S.cheia ? (std::fmod(G.t, .2f) < .1f ? hex(0xfff6d0) : hex(0xffd060)) : hex(0xe08a40); ui::rect(x - w / 2, y, std::floor(w * S.tensa), 3, c); return; }

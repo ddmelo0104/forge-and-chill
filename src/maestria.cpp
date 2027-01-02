@@ -40,6 +40,9 @@ static const Mest MS[N] = {
     { "O bife amacia ainda mais.", { { "Faca afiada", "O Picadinho faz sangrar quem está por perto.", X_SANGRA }, { "Prova do chef", "O Picadinho cura 6% da sua vida.", X_CURA } }, "Provadinha", "Cada abate cura 3% da sua vida." },
     { "A fincada marca mais fundo.", { { "Bandeira de paz", "Fincar cura 6% da sua vida.", X_CURA }, { "Bandeira de guerra", "Fincar atordoa quem está perto.", X_TONTO } }, "Moral alta", "Os golpes depois da fincada batem 20% mais forte, não 10%." },
 };
+string golpePeso(int t) { static const char* P3[3] = { "Leve", "Média", "Pesada" }; return P3[estiloDe(t).peso]; } string golpeResumo(int t) { return string("Carregado: ") + estiloDe(t).carga.n; }
+string golpeMaestria(int t) { return fmt("Maestria %d", maestria(t)); }
+void mestreDa(int t, int n) { for (int i = 0; i < N; i++) if (t < 0 || i == armaIdx(t)) M.xp[i] = XPN[clampT(n, 1, 10)]; recalcStats(); }
 struct Degrau { const char* n, * d; };
 static Degrau degrau(int t, int n) { const int i = std::max(0, armaIdx(t)); switch (n) { case 1: return { "Jeito próprio", "A sequência da arma e o golpe de arrancada." }; case 2: return { "Golpe carregado", "Segure o botão direito, espere brilhar e solte." }; case 3: return { "Mão firme", "5% a mais de dano, e a arrancada faz cambalear." }; case 4: return { "Último golpe II", MS[i].ult }; case 5: return { "Fôlego", "5% a mais de ritmo, e a sequência espera o dobro por você." }; case 6: return { "Duas lições", "Escolha uma variação da habilidade. Pode trocar quando quiser." }; case 7: return { "Braço pronto", "O carregado fica pronto 25% mais depressa." }; case 8: return { MS[i].pn, MS[i].pd }; case 9: return { "Mão de mestre", "7% a mais de dano, e o carregado cheio é sempre crítico." }; default: return { "Forma desperta", "A arma acorda: muda de forma, e o último golpe ecoa." }; } }
 // ---------- momento ----------
@@ -60,6 +63,9 @@ void mestreFechou(int t) { if (maestria(t) < 8) return; if (t == W_ESPADA) E.emb
 static void ganha(int t, float x) {
     const int i = armaIdx(t); if (i < 0 || x <= 0) return; const int a = nivelDe(M.xp[i]); if (a >= 10) return; M.xp[i] += x; const int b = nivelDe(M.xp[i]); if (b <= a) return; for (int n = a + 1; n <= b; n++) cart.push_back({ t, n }); recalcStats();
 }
+#ifndef SEM_TESTE
+void mestreGanha(float x) { ganha(mao(), x); }
+#endif
 void mestreAcertou(Mob& m, const Hit& h, float d, bool crit) {
     const int t = mao(), i = armaIdx(t); if (i < 0 || h.noproc || !h.mine) return; (void)d; (void)crit; const bool boneco = m.D().key == "boneco_treino"; if (!boneco && !critter(m) && E.xpT <= 0) { E.xpT = .16f; ganha(t, golpeDado() == 2 ? 2.5f : golpeDado() == 3 ? 2.f : 1.f); }
     if (E.crits > 0) E.crits--; if (E.segT > 0 && E.alvo) E.seg = std::min(20, E.seg + 1); else E.seg = 1; E.alvo = m.id; E.segT = 2.2f; if (golpeDado() == 1 && maestria(t) >= 3 && !m.boss && !(m.D().fl & MF_BIG)) applyStatus(m.s, S_STUN, .3f); if (maestria(t) < 8) return;
@@ -89,12 +95,13 @@ static void comemora(const Cartao& c) { const Item& it = held(); const Col k = i
 void mestreTick(float dt) {
     auto dec = [&](float& t) { t = std::max(0.f, t - dt); }; dec(E.embalo); dec(E.vento); dec(E.punho); dec(E.costas); dec(E.xpT); dec(E.bate); dec(E.segT); if (E.segT <= 0) E.seg = 0; for (size_t i = 0; i < E.fraco.size();) { E.fraco[i].second -= dt; if (E.fraco[i].second <= 0) { E.fraco[i] = E.fraco.back(); E.fraco.pop_back(); } else i++; }
     const int t = mao(), i = armaIdx(t); if (t != maoT) { maoT = t; maoS = 0; E.seg = E.socos = E.folhas = 0; } else maoS += dt; if (i >= 0 && !M.viu[i] && maoS > 1.2f && G.play > 45 && !G.cena && P.dead < 0 && cart.empty()) { M.viu[i] = 1; cart.push_back({ t, 0 }); }
-    if (!cart.empty()) { Cartao& c = cart[0]; if (c.s <= 0 && c.n) comemora(c); c.s += dt; if (c.s > (c.n ? 4.6f : 6.5f)) cart.erase(cart.begin()); } 
+    if (!cart.empty()) { Cartao& c = cart[0]; if (c.s <= 0 && c.n) comemora(c); c.s += dt; if (c.s > (c.n ? 4.6f : 7.5f)) cart.erase(cart.begin()); } 
 }
 void mestrePainel() {
-    if (cart.empty() || G.scr != SC_NONE || G.cena) return; using namespace ui; const Cartao& c = cart[0]; const float fim = c.n ? 4.6f : 6.5f, k = smooth(0, .28f, c.s) * (1 - smooth(fim - .35f, fim, c.s)); const float w = 236, h = 46, x = std::floor((VW - w) / 2), y = std::floor(58 - (1 - k) * 22); if (k < .04f) return; const int al = (int)(255 * k); const string nm = wdef(c.t).name; panel(x, y, w, h, P_TIP, Col(255, 255, 255, al)); if (c.n) { gradH(x + 3, y + 3, w - 6, 16, Col(200, 120, 30, (int)(90 * k)), Col(200, 120, 30, 0)); }
-    icon(amostra(c.t), x + 9, y + 11, 24, k); if (c.n) { const Degrau d = degrau(c.t, c.n); text(x + 42, y + 5, nm + ", maestria " + std::to_string(c.n), withA(hex(0xffd878), al), F_BODY); text(x + 42, y + 18, d.n, withA(hex(0xfff2d8), al), F_BODY); wrapText(x + 42, y + 30, w - 48, d.d, withA(hex(0xc8b8a4), al), F_SMALL, true, 1); for (int i = 0; i < 10; i++) rect(x + w - 62 + i * 5.5f, y + 9, 4, 4, withA(i < c.n ? hex(0xffc850) : hex(0x4a3c34), al)); }
-    else { const Estilo& e = estiloDe(c.t); text(x + 42, y + 6, nm, withA(hex(0xffd878), al), F_BODY); text(x + 42 + textW(nm) + 6, y + 6, string("· ") + e.jeito, withA(hex(0xd8c8b0), al), F_BODY); wrapText(x + 42, y + 20, w - 50, e.l2, withA(hex(0xfff2d8), al), F_BODY, true, 2); }
+    if (cart.empty() || G.scr != SC_NONE || G.cena) return; using namespace ui; const Cartao& c = cart[0]; const float fim = c.n ? 4.6f : 7.5f, k = smooth(0, .28f, c.s) * (1 - smooth(fim - .35f, fim, c.s)); if (k < .04f) return; const int al = (int)(255 * k); const string nm = wdef(c.t).name; const Col ouro = withA(hex(0xffd878), al), claro = withA(hex(0xfff2d8), al), fosco = withA(hex(0xc8b8a4), al); const Degrau d = degrau(c.t, std::max(1, c.n)); const Estilo& e = estiloDe(c.t); const char* frase = c.n ? d.d : e.l2;
+    const float w = 268, ah = wrapText(0, 0, w - 52, frase, fosco, F_BODY, false, 3), h = (c.n ? 37.f : 45.f) + ah, x = std::floor((VW - w) / 2), y = std::floor(58 - (1 - k) * 22); panel(x, y, w, h, P_TIP, Col(255, 255, 255, al)); if (c.n) gradH(x + 3, y + 3, w - 6, 16, Col(200, 120, 30, (int)(90 * k)), Col(200, 120, 30, 0)); icon(amostra(c.t), x + 10, y + std::floor((h - 24) / 2), 24, k);
+    if (c.n) { text(x + 44, y + 5, nm + ", maestria " + std::to_string(c.n), ouro, F_BODY); for (int i = 0; i < 10; i++) rect(x + w - 64 + i * 5.5f, y + 9, 4, 4, withA(i < c.n ? hex(0xffc850) : hex(0x4a3c34), al)); text(x + 44, y + 18, d.n, claro, F_BODY); wrapText(x + 44, y + 32, w - 52, frase, fosco, F_BODY, true, 3); }
+    else { text(x + 44, y + 5, nm, ouro, F_BODY); text(x + 44 + textW(nm) + 6, y + 5, string("· ") + e.jeito, withA(hex(0xd8c8b0), al), F_BODY); if (k > .9f) golpeIcones(c.t, x + 45, y + 22); wrapText(x + 44, y + 40, w - 52, frase, claro, F_BODY, true, 3); }
 }
 // ---------- pagina do diario ----------
 static int selI = -1;
