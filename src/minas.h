@@ -4,6 +4,7 @@
 #include "art.h"
 #include "saque.h"
 #include "mapa.h"
+#include "chars.h"
 namespace minas {
 // ---------- biomas de caverna ----------
 enum Bio : u8 { BI_NADA = 0, BI_COGU, BI_GEODO, BI_LAVA, BI_GELO, BI_OSSO, BI_RAIZ, BI_AMBAR, BI_LAGO, BI_PETRA, BI_FERRO, BI_MAR, BI_JARDIM, BI_SEDA, BI_ANAO, BI_VULCAO, BI_NUVEM, BI_ADEGA, BI_TOTAL }; // vai para o disco: so cresce no fim
@@ -29,6 +30,11 @@ void bioZera(); void bioQuadro(float dt); void bioDesenha(); string bioRotulo(La
 void velhaZera(); void velhaQuadro(float dt); void velhaDesenha(); string velhaRotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); bool velhaUsa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e);
 Col corBio(int b); /* cor media do chao do bioma, para os mapas */ Col corChao(const Layer& l, int x, int z, Col c);
 void reserva(const Mina& m, const std::function<void(int, int, int)>& f); /* celulas que a mina vai ocupar: 2 trilho, 1 sala */ void planejaMinas(Layer* L[4], const WorldInfo& W, u32 seed, bool velha, V3 longe, vector<Mina>& out); void velhaAnima(Layer& l, int x, int z, const ObjDef& d, V3& p, float& yaw, float& s, Col& tint, float& em, float& lk, int& m); void cavarZera(); void cavarQuadro(float dt); void cavarCavou(Layer& l, int x, int z, int b, int metal); void cavarQuebrou(Layer& l, int x, int z, const ObjDef& d); void cavarAnima(Layer& l, int x, int z, const ObjDef& d, V3& p, float& s, float& em, float& lk); void objetosCavar(); string cavarConta(); void cavarLiga(bool s); void cavarMede(int n, int rico = 0); void velhaSobe(int d); void velhaMexe(const char* chave, int n); bool cavarForca(int tipo); /* minas_cavar.cpp */ void velhaMorreu(const Mob& b); void itensVelha(); const Mina* minaPerto(); void velhaTeste(float dx, float dz, int quadros); void velhaConta(); void velhaResolve(); bool velhaTela(int sc);
+// feras (minas_fera.cpp: malha e ossos; minas_bicho.cpp: cadastro e jeito de cada uma)
+enum MiV { MI_CARANGUEJO, MI_PEIXE, MI_TOUPEIRA, MI_LESMA, MI_SENTINELA, MI_MEDUSA, MI_MAO, MI_ATENTO, MI_REVOADA, MI_MERCADOR, MI_N }; // nao vai para o disco
+MB feraMalha(const CLook& k); int feraOssos(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o); float feraPassada(int v);
+void feraCria(); bool feraPensa(Mob& m, float dt); int feraDoLugar(const Layer& l, int x, int z, int lv); void feraDesenha(); void feraQuadro(float dt); void feraZera(); void feraAcertou(Mob& m, float dano); void feraMorreu(Mob& m); void feraAtributos(Stats& s);
+bool robo(); void comandosProva(); /* minas_prova.cpp, so nos testes */
 bool noCarro(); bool carroLeva(float dt); /* true: o heroi anda no trilho e nao com as pernas */
 }
 namespace art { namespace mn {

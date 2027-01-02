@@ -1,3 +1,4 @@
+#include "minas.h"
 #include "chars.h"
 static void eye2(MB& m, V3 c, float dx, float r, Col e, float g) { for (int s = -1; s <= 1; s += 2) m.tex(0).mat(MC_SOFT).col(e, g).ell({ c.x + s * dx,c.y,c.z }, { r,r * 1.15f,r * .7f }, 7, 5); m.mat(MC_DEFAULT); }
 struct QP { float L, R, H, lr, nl, na, hr, sn, tl, tr; int ear, horn; bool mane; float s; };
@@ -7,7 +8,7 @@ static QP quadP(int v) { switch (v) { // comprimento, raio, pernas, raio perna, 
 void corpoQuad(int var, float& R, float& L, float& s) { const QP q = quadP(var); R = q.R; L = q.L; s = q.s; }
 MB faunaMalha(const CLook& k); int faunaOssos(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o); // fauna_arte.cpp
 MB creatureMesh(const CLook& k) {
-    if (k.rig == RG_VIDA) return faunaMalha(k);
+    if (k.rig == RG_VIDA) return faunaMalha(k); if (k.rig == RG_MINA) return minas::feraMalha(k);
     MB m; Rng g(k.seed * 7 + 3); m.rng = Rng(k.seed); Col a = k.a, b = k.b, c = k.c, d = k.d; float gl = k.glow;
     switch (k.rig) {
     case RG_HUM: return humanoidMesh(k.hum, k.hr);
@@ -91,7 +92,7 @@ MB creatureMesh(const CLook& k) {
 }
 float pernaQuad(int var) { return quadP(var).H; }
 int creatureBones(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o) {
-    if (k.rig == RG_VIDA) return faunaOssos(k, a, pos, yaw, sc, o);
+    if (k.rig == RG_VIDA) return faunaOssos(k, a, pos, yaw, sc, o); if (k.rig == RG_MINA) return minas::feraOssos(k, a, pos, yaw, sc, o);
     if (k.rig == RG_HUM) { AnimIn q = a; q.wtype = k.wtype; if (!q.jeito) q.jeito = jeitoDe(k); humanoidBones(k.hr, humanoidPose(q), pos, yaw, sc, o); return HB_N; }
     const float t = a.t + a.phase, w = a.walk, u = w / TAU, sp = clampf(a.spd), dead = clampf(a.dead), voa = a.air > 0 ? 1.f : 0.f, vy = a.vy * voa;
     // golpe em tres tempos: recua (bk), solta (go) e volta; o dano sai em .48
