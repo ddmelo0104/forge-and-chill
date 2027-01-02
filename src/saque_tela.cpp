@@ -64,4 +64,7 @@ bool telaBau() {
 void fechaTelaBau() { if (G.scr == SC_SAQUE || T.camada < 0) return; if (T.bau) if (Layer* l = getLayer(T.camada)) { TileEnt* e = l->ent(T.x, T.z); if (e && e->kind == TE_CHEST && !e->d && e->c == 2) sobraMudou(*l, T.x, T.z, *e); } T.camada = -1; } // Esc ou queda: a tela fechou por fora
 void telaZera() { T = Tela(); FA.clear(); fechoZera(); }
 void abreAchado(const string& titulo, const string& lugar, const vector<Item>& v, int moedas) { T = Tela(); T.bau = false; T.fig = F_TROUXA; T.nova = true; T.nome = titulo; T.lugar = lugar; T.v = v; if (T.v.size() > 8) T.v.erase(T.v.begin(), T.v.begin() + (T.v.size() - 8)); T.rev.assign(T.v.size(), -1.f); T.foi.assign(T.v.size(), 0); T.moedas = moedas; FA.clear(); ui::open(SC_SAQUE); }
+#ifndef SEM_TESTE
+int provaPega() { TileEnt* e = entDe(); int n = 0; for (int i = 0; i < (int)T.v.size(); i++) if (!T.foi[i] && !pegaUm(i, e, 0, 0)) n++; fecha(); return n; } // so nas provas: pega tudo e fecha; devolve quantos nao couberam
+#endif
 }
