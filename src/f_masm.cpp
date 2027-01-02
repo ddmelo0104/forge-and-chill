@@ -5,9 +5,9 @@
 using namespace masm2; int bencaoDona();
 static void objetos() {
     { ObjDef& o = novoObj("altar_bencao", "Altar dos Esquecidos", { altarM() }, 1); o.r = .66f; o.inter = IN_MASM2; o.param = 1; o.shake = false; o.snd = "stone"; o.h16 = 10; }
-    salasObjetos(); grupoObjetos(); peleObjetos(); formasObjetos(); masmNovidades();
+    salasObjetos(); grupoObjetos(); peleObjetos(); formasObjetos(); covilObjetos(); masmNovidades();
 #ifndef SEM_TESTE
-    grupoTestes(); guardaTestes(); formasTestes();
+    grupoTestes(); guardaTestes(); formasTestes(); covilTestes();
 #endif
 #ifndef SEM_TESTE
     auto N = [](const vector<string>& a, size_t i, int d) { return i < a.size() ? std::atoi(a[i].c_str()) : d; };
@@ -21,14 +21,14 @@ static void objetos() {
     comandosDev()["altar"] = [](const vector<string>&) { /* vai ao altar mais perto, acorda e abre */ Layer& l = *G.cur; float bd = 1e9f; u32 k = 0; for (auto& q : l.ents) if (q.second.kind == TE_BENCAO && q.second.c != 2) { const float d = std::hypot(q.first % l.w - P.p.x, q.first / l.w - P.p.z); if (d < bd) { bd = d; k = q.first; } } if (bd > 1e8f) { logf("altar: nenhum"); return; } const int x = k % l.w, z = k / l.w; P.p = V3(x + .5f, l.lvl[k], z + 1.9f); l.ents[k].c = 1; interact(x, z); logf("altar %d em %d,%d cartas %s", l.ents[k].a, x, z, l.ents[k].s.c_str()); };
 #endif
 }
-static void zera() { guardaZera(); formasZera(); bencaoZera(); salasZera(); mapaZera(); }
+static void zera() { guardaZera(); formasZera(); covilZera(); bencaoZera(); salasZera(); mapaZera(); }
 static void io(Ar& a) { bencaoIo(a); }
 static void quebrou(Layer& l, int x, int z, const ObjDef& d) { if (ehMasm(l.id)) perigoQuebrou(l, x, z, d); }
 static void entrou(Layer& l) { guardaZera(); formasEntrou(l); salasEntrou(l); perigoEntrou(l); mapaEntrou(l); const bool ab = l.kind == LK_ABYSS; if (quantasB()) { const int d = bencaoDona(); if (!(ehMasm(l.id) && d == l.id) && !(ab && d == (int)LID_ABYSS)) soltaB(true); } }
-static void quadro(float dt) { bencaoQuadro(dt); altarQuadro(dt); if (G.cur && ehMasm(G.cur->id)) salasQuadro(dt), perigoQuadro(dt), guardaQuadro(dt), formasQuadro(dt); mapaQuadro(dt); }
-static void desenha() { if (!G.cur) return; if (ehMasm(G.cur->id) || G.cur->kind == LK_ABYSS) altarDesenha(*G.cur); if (ehMasm(G.cur->id)) salasDesenha(), perigoDesenha(), guardaDesenha(), formasDesenha(); grupoAmigos(); bencaoDesenha(); }
-static void painel() { if (!guardaCena()) { bencaoPainel(); mapaPainel(); } salasPainel(); grupoPainel(); guardaPainel(); }
+static void quadro(float dt) { bencaoQuadro(dt); altarQuadro(dt); if (G.cur && ehMasm(G.cur->id)) salasQuadro(dt), perigoQuadro(dt), guardaQuadro(dt), formasQuadro(dt); covilQuadro(dt); mapaQuadro(dt); }
+static void desenha() { if (!G.cur) return; if (ehMasm(G.cur->id) || G.cur->kind == LK_ABYSS) altarDesenha(*G.cur); if (ehMasm(G.cur->id)) salasDesenha(), perigoDesenha(), guardaDesenha(), formasDesenha(); grupoAmigos(); bencaoDesenha(); covilDesenha(); }
+static void painel() { if (!guardaCena()) { bencaoPainel(); mapaPainel(); } salasPainel(); grupoPainel(); covilPainel(); guardaPainel(); }
 static bool tela(int sc) { if (sc == SC_MASM) return forjaAberta() ? telaForja() : telaBencao(); if (sc == SC_MASM2) return telaPlanta(); return false; }
-static string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return ""; switch (d.param) { case 1: return altarRotulo(l, x, z, *e); case 40: return atalhoRotulo(*e); default: return salasRotulo(l, x, z, d.param, *e); } }
-static bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return false; switch (d.param) { case 1: return altarUsa(l, x, z, *e); case 40: return atalhoUsa(l, x, z, *e); default: return salasUsa(l, x, z, d.param, *e); } }
+static string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return ""; switch (d.param) { case 1: return altarRotulo(l, x, z, *e); case 40: return atalhoRotulo(*e); case 41: case 42: return covilRotulo(l, *e); default: return salasRotulo(l, x, z, d.param, *e); } }
+static bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { if (!e) return false; switch (d.param) { case 1: return altarUsa(l, x, z, *e); case 40: return atalhoUsa(l, x, z, *e); case 41: case 42: return covilUsa(l, x, z, *e); default: return salasUsa(l, x, z, d.param, *e); } }
 Frente frenteMasm() { Frente f; f.nome = "masm"; f.objetos = objetos; f.zera = zera; f.io = io; f.entrou = entrou; f.quadro = quadro; f.desenha = desenha; f.painel = painel; f.tela = tela; f.rotulo = rotulo; f.usa = usa; f.atributos = bencaoAtributos; f.acertou = bencaoAcertou; f.apanhou = bencaoApanhou; f.rolou = bencaoRolou; f.morreu = bencaoMorreu; f.quebrou = quebrou; return f; }
