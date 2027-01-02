@@ -65,7 +65,7 @@ struct Planta; struct Gen {
     // terreno da 2.0 (gen_mundo.inl, com o desenho grosso de mundo.h)
     std::unique_ptr<Mundo> mu; vector<u8> rm /* regiao do mato e do chao: nas divisas suaves as duas se misturam */, sb /* sub-regiao */, srr /* 1 serra de divisa, 2 serra de dentro, 3 rochedo, 5 tunel */, pnt /* 1 ponte sobre terra, 2 sobre agua */, gL, gF; vector<float> gD; float fendas[4] = {};
     struct MI { u16 id; u8 modo; float p0, p1; }; vector<vector<MI>> mI; void mato(); bool matoSub(int q, int x, int z, u32 h); // gen_mato.inl
-    void base(); void grandes(); void tuneis(); void pontes(); void divisas(); void rampas();
+    void base(); void grandes(); void tuneis(); void pontes(); void divisas(); void rampas(); void voltas();
     void catmull(const vector<V2>& p, float step, std::function<void(V2, V2, float)> f) { int n = (int)p.size(); for (int i = 0; i + 1 < n; i++) { V2 a = p[std::max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[std::min(i + 2, n - 1)]; float L = std::max(1.f, len(c - b)); for (float t = 0; t < 1; t += step / L) { float t2 = t * t, t3 = t2 * t; V2 q = (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t2 + (b * 3 - a - c * 3 + d) * t3) * .5f; V2 v = ((c - a) + (a * 2 - b * 5 + c * 4 - d) * (2 * t) + (b * 3 - a - c * 3 + d) * (3 * t2)) * .5f; f(q, v, i + t); } } }
     // ---------- rios ----------
     void rivers() {
@@ -107,12 +107,13 @@ struct Planta; struct Gen {
 #include "gen_town.inl"
 #include "gen_wild.inl"
 #include "gen_cave.inl"
+#include "gen_volta.inl"
 #include "gen_inner.inl"
 #include "gen_masm.inl"
 #include "gen_ruina.inl"
 void genWorld(u32 seed, Layer* L[4], WorldInfo& w) {
     double t0 = nowSec(); w.seed = seed; w.towns.clear(); w.houses.clear(); w.pois.clear(); w.masm.clear(); static const char* nm[4] = { "Superfície","Cavernas Rasas","Galerias Profundas","O Breu" }; for (int i = 0; i < 4; i++) { L[i]->init(N, N); L[i]->id = i; L[i]->kind = i ? LK_CAVE : LK_SURFACE; L[i]->depth = i; L[i]->name = nm[i]; L[i]->seed = seed + i; L[i]->ambient = i ? .05f - i * .01f : 1; }
-    Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); g.tuneis(); g.pontes(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); g.ilhas(); st(3, .34f); g.towns(); g.ligaIlhas(); g.divisas(); st(4, .44f); g.marcos(); frentes::gera(g, 0); g.wild(); frentes::gera(g, 1); genRuinas(*L[0], w, seed + 4141, false, V3()); g.rampas(); for (int k = 0; k < TW_COUNT; k++) if (g.ct[k].ok) { const auto& c = g.ct[k]; const int R = (int)std::max(c.rx, c.rz) + 8; for (int z = c.z - R; z <= c.z + R; z += 2) for (int x = c.x - R; x <= c.x + R; x += 2) if (x > 0 && z > 0 && x < N && z < N && g.beira(k, x, z) < 5) g.mu->sub[Mundo::at(x / Mundo::K, z / Mundo::K)] = 0; } g.centros(); mapa::recebe(*g.mu); st(5, .62f); g.caves(); frentes::gera(g, 2); st(6, 1.f);
+    Gen g(seed, L, w); auto st = [&](int s, float p) { genStage = s; genProg = p; logf("  mundo %d em %.2fs", s, nowSec() - t0); }; st(0, .02f); g.base(); g.sites(); g.tuneis(); g.pontes(); st(1, .15f); g.rivers(); st(2, .28f); g.lakes(); g.ilhas(); st(3, .34f); g.towns(); g.ligaIlhas(); g.divisas(); st(4, .44f); g.marcos(); frentes::gera(g, 0); g.wild(); frentes::gera(g, 1); genRuinas(*L[0], w, seed + 4141, false, V3()); g.rampas(); for (int k = 0; k < TW_COUNT; k++) if (g.ct[k].ok) { const auto& c = g.ct[k]; const int R = (int)std::max(c.rx, c.rz) + 8; for (int z = c.z - R; z <= c.z + R; z += 2) for (int x = c.x - R; x <= c.x + R; x += 2) if (x > 0 && z > 0 && x < N && z < N && g.beira(k, x, z) < 5) g.mu->sub[Mundo::at(x / Mundo::K, z / Mundo::K)] = 0; } g.centros(); mapa::recebe(*g.mu); st(5, .62f); g.caves(); frentes::gera(g, 2); g.voltas(); st(6, 1.f);
 }
 // ---------- mapa de conferencia ----------
 #include "raylib.h"

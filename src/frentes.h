@@ -37,7 +37,7 @@ namespace frentes {
 // listas que as telas comuns mostram: preencha no gancho objetos() da sua frente
 struct AcaoLivre { const char* grupo; string nome, dica; std::function<void()> f; }; vector<AcaoLivre>& acoesLivres();     // menu livre (F1), aba Novidades
 struct Ajuda { string titulo, texto; }; vector<Ajuda>& ajudas();                                                               // diario, pagina Ajuda
-struct Pagina { const char* nome; int fig; std::function<float(float x, float y, float w, float h)> f; }; vector<Pagina>& paginas(); // diario: paginas novas. y ja vem com a rolagem; devolve a altura usada
+struct Pagina { const char* nome; int fig; std::function<float(float x, float y, float w, float h)> f; bool (*novo)() = nullptr; /* true: tem coisa esperando ali (ponto de exclamacao na aba) */ }; vector<Pagina>& paginas(); // diario: paginas novas. y ja vem com a rolagem; devolve a altura usada
 #ifndef SEM_TESTE
 std::map<string, std::function<void(const vector<string>&)>>& comandosDev(); // roteiro: a[0] e o nome, a[1..] os argumentos
 #endif

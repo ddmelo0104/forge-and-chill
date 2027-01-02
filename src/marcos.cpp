@@ -4,6 +4,7 @@
 #include "art_mapa.h"
 #include "frentes.h"
 #include "saque.h"
+#include "uikit.h"
 namespace mapa {
 static Col scaleC(Col c, float k) { return Col((int)(c.r * k), (int)(c.g * k), (int)(c.b * k), (int)c.a); } // a mesma cor, mais fraca (para o que soma luz)
 struct Gig { const char* nome; const char* insc; const char* resto; u32 cor; int fw, fd; float alto; int bau; };
@@ -32,13 +33,17 @@ static V3 centro(const Layer& l, int k) { const Marco& m = E.marcos[k]; const Gi
 bool vazio(const Layer& l, int x, int z) { // dentro da pegada de um gigante, mas sem obra no chao: ali nasce capim e nao cai sombra de canto
     if (!E.novo || l.id != LID_SURF) return false; int X = x, Z = z; if (!objOrigin(l, X, Z)) return false; const ObjDef& d = objDef(l.o(X, Z)); if (d.fw < 10 || d.key.compare(0, 6, "marco_")) return false; const Corpo* c = corpoDe(d, 0); return c && c->dist(x + .5f - (X - d.fw / 2 + d.fw * .5f), z + .5f - (Z - d.fd / 2 + d.fd * .5f)) > .35f;
 }
-static struct { int k = -1; float t = 0, r = 0; } che; static int perto = -1; static float dPerto = 1e9f; static const float RAIO = 230, DUR = 2.4f;
-void marcosZera() { che.k = -1; che.t = che.r = 0; perto = -1; dPerto = 1e9f; }
+static struct { int k = -1; float t = 0, r = 0; float esc = 2; bool fora = false; /* veio golpe ou inimigo: a camera volta na hora */ } che; static struct { int k = -1; float t = 0; } cart; static float recua = 0; constexpr float CENA = 3.3f, CART = 5.2f, FOLGA_A = 46, FOLGA_B = 42; /* cartaz em cima, barra embaixo */
+bool marcosFala() { return cart.k >= 0 && cart.t > 0; }
+static void vao(const Layer& l, int k, float& a, float& b) { const V3 d = centro(l, k) - P.p; const float m = d.x * gfx::F.x + d.z * gfx::F.z - d.y; a = std::min(m - GIG[k].alto, -3.f); b = std::max(m + GIG[k].fd * .35f, 1.2f); } // do alto do gigante ate os pes do heroi
+static float escalaDe(const Layer& l, int k) { float a, b; vao(l, k, a, b); const float S = gfx::winH / ui::VH, mn = gfx::winW / 1100.f, e = std::max(mn, (gfx::winH - (FOLGA_A + FOLGA_B) * S) / ((b - a) * 12 + 8)); return e >= 2 && std::floor(e) >= mn ? std::floor(e) : e; }
+ static int perto = -1; static float dPerto = 1e9f; static const float RAIO = 230, DUR = 2.4f;
+void marcosZera() { cart.k = -1; cart.t = recua = 0; che.fora = false; che.k = -1; che.t = che.r = 0; perto = -1; dPerto = 1e9f; }
 static void abre(Layer& l, int cx, int cz, float r0, float r1) { // risca no mapa o anel entre os dois raios
-    const int R = (int)r1; for (int j = -R; j <= R; j++) { const int z = cz + j; if (z < 0 || z >= l.h) continue; const int a = (int)std::sqrt(std::max(0.f, r1 * r1 - (float)j * j)), b = std::fabs((float)j) < r0 ? std::max(0, (int)std::sqrt(r0 * r0 - (float)j * j) - 1) : 0; for (int i = b; i <= a; i++) for (int x : { cx - i, cx + i }) if (x >= 0 && x < l.w) l.flag[l.idx(x, z)] |= CF_SEEN; if (j % 16 == 0 || j == -R || j == R) for (int x = cx - a; x <= cx + a + 15; x += 16) l.mark(std::min(x, cx + a), z); }
+    const int R = (int)r1; for (int j = -R; j <= R; j++) { const int z = cz + j; if (z < 0 || z >= l.h) continue; const int a = (int)std::sqrt(std::max(0.f, r1 * r1 - (float)j * j)), b = std::fabs((float)j) < r0 ? std::max(0, (int)std::sqrt(r0 * r0 - (float)j * j) - 1) : 0; for (int i = b; i <= a; i++) for (int x : { cx - i, cx + i }) if (x >= 0 && x < l.w) l.flag[l.idx(x, z)] |= CF_SEEN; for (int x = cx - a; x <= cx + a + 15; x += 16) l.mark(std::min(x, cx + a), z); /* toda linha: a beirada do circulo pode cair num quadro vizinho */ }
 }
 static void chega(Layer& l, int k) {
-    Marco& m = E.marcos[k]; const Gig& g = GIG[k]; const V3 c = centro(l, k); const Col cor = hex(g.cor); m.visto = 1; che.k = k; che.t = che.r = 0; banner(g.nome, g.insc, cor); snd::ui("gongo", .75f, .62f); snd::ui("discover", .7f, .8f); gainXp(SK_COLETA, 80);
+    Marco& m = E.marcos[k]; const Gig& g = GIG[k]; const V3 c = centro(l, k); const Col cor = hex(g.cor); m.visto = 1; che.k = k; che.t = che.r = 0; che.fora = false; che.esc = escalaDe(l, k); cart.k = k; cart.t = CART; G.bannerT = 0; snd::ui("gongo", .75f, .62f); snd::ui("discover", .7f, .8f); gainXp(SK_COLETA, 80);
     for (size_t i = 0; i < G.W.pois.size(); i++) { Poi& p = G.W.pois[i]; if (p.key == "marco" && p.x == m.x && p.z == m.z && !p.seen) { p.seen = true; G.stats[3]++; questEvent(QK_VISIT, 1000 + (int)i); } }
     fx::flash(c + V3(0, g.alto * .4f, 4), cor, 22, 1.2f); fx::pillar(c, 2.4f, g.alto + 16, cor, 2.8f); for (int i = 0; i < 4; i++) fx::ring(c + V3(0, .2f + i * .05f, 0), 12.f + i * 9, cor, .9f + i * .5f, .3f);
 }
@@ -48,6 +53,14 @@ static bool poeBau(Layer& l, int k) { // junto da estela, do lado que couber
         m.feito = 1; const V3 p(x + .5f, (float)l.L(x, z), z + .5f); const Col cor = hex(GIG[k].cor); fx::pillar(p, .6f, 9, cor, 1.3f); fx::ring(p + V3(0, .1f, 0), 2.6f, cor, .7f); fx::burst(p + V3(0, .5f, 0), 26, cor, hex(0xffffff), 3.4f, 3, .8f, PT_STAR, true); fx::flash(p + V3(0, 1, 0), cor, 7, .6f); snd::ui("shrine", .8f, 1.1f); return true; }
     return false;
 }
+static bool briga() { for (auto& b : G.mobs) if (b.awake && b.dead < 0 && hostile(b) && distXZ(b.p, P.p) < 15) return true; return false; }
+float recuo(int px, float& menor) { // na chegada a camera se afasta ate o gigante caber, espera e volta
+    static double ult = 0; const float dt = clampf((float)(G.t - ult), 0, .1f); ult = G.t; menor = (float)px; if (!E.novo || !G.cur || G.cur->id != LID_SURF || cart.k < 0) { recua = 0; return (float)px; } if (che.k >= 0 && !che.fora && (In.lmb || In.rmb || In.roll || In.abil2 || (che.t > .2f && briga()))) che.fora = true;
+    const bool cena = che.k >= 0 && che.t < CENA && !che.fora && P.dead < 0 && G.scr == SC_NONE; recua = clampf(recua + (cena ? dt / 1.15f : -dt / (che.fora ? .4f : 1.f))); const float a = che.esc; if (recua <= 0 || a > px - .05f) return (float)px; menor = a; const float u = recua * recua * (3 - 2 * recua); return px * std::pow(a / px, u);
+}
+void marcosPainel() { // o nome do gigante fica no alto e pequeno, para nao tampar a obra
+    if (cart.k < 0 || cart.t <= 0) return; if (G.scr == SC_NONE) cart.t -= G.dt; if (livre::on.limpa || G.scr != SC_NONE) return; using namespace ui; const Gig& g = GIG[cart.k]; const float u = CART - cart.t, a = clampf(u / .5f) * clampf(cart.t / .8f), k = 1 - std::pow(1 - clampf(u / .9f), 3.f); const Col c = hex(g.cor); const float x = std::floor(VW / 2), y = std::floor(8 - (1 - k) * 8), w = (float)std::max(textW(g.nome, F_HEAD), textW(g.insc)), m = w * .5f + 60; gradH(x - m, y - 4, m, 42, Col(8, 5, 8, 0), Col(8, 5, 8, (int)(150 * a))); gradH(x, y - 4, m, 42, Col(8, 5, 8, (int)(150 * a)), Col(8, 5, 8, 0)); text(x, y, g.nome, withA(c, (int)(255 * a)), F_HEAD, 1); const float lw = (w * .5f + 26) * k; gradH(x - lw, y + 18, lw - 5, 1, withA(c, 0), withA(c, (int)(190 * a))); gradH(x + 6, y + 18, lw - 5, 1, withA(c, (int)(190 * a)), withA(c, 0)); rect(x - 2, y + 17, 5, 3, withA(c, (int)(230 * a))); rect(x - 1, y + 16, 3, 5, withA(c, (int)(230 * a))); text(x, y + 22, g.insc, withA(hex(0xe8dcc8), (int)(240 * a)), F_BODY, 1);
+}
 void marcosQuadro(float dt) {
     Layer& l = *G.cur; perto = -1; dPerto = 1e9f; for (int k = 0; k < (int)E.marcos.size() && k < 12; k++) { const float d = distXZ(centro(l, k), P.p); if (d < dPerto) { dPerto = d; perto = k; } } if (dPerto > 90 || !dePe(l, E.marcos[perto])) { perto = -1; if (che.k < 0) return; }
     if (che.k < 0) { Marco& m = E.marcos[perto]; if (!m.visto) { if (dPerto < 13.5f && G.scr == SC_NONE && G.fade < .1f && P.dead < 0) chega(l, perto); } else if (!m.feito && dPerto < 40) { che.k = perto; che.t = DUR; che.r = 0; } return; }
@@ -56,9 +69,9 @@ void marcosQuadro(float dt) {
 }
 V3 olhar() { // a camera se deixa puxar: de longe mostra que o gigante esta ali; na chegada mostra ele quase inteiro, sem tirar o heroi da tela
     static V3 v; static double ult = 0; const float dt = clampf((float)(G.t - ult), 0, .1f); ult = G.t; V3 alvo; if (E.novo && G.cur && G.cur->id == LID_SURF && perto >= 0 && dPerto < 34 && P.dead < 0) {
-        const V3 d = centro(*G.cur, perto) - P.p; const float baixo = d.x * gfx::F.x + d.z * gfx::F.z, lado = d.x * gfx::R.x + d.z * gfx::R.z, w = clampf((34 - dPerto) / 15), meia = gfx::H / 24.f; const bool cena = che.k == perto && che.t < DUR + 1.3f; float k = 1; for (auto& b : G.mobs) if (b.awake && b.dead < 0 && distXZ(b.p, P.p) < 12) { k = .3f; break; }
-        const float y = clampf((baixo - GIG[perto].alto * .46f) * (cena ? 1.f : .6f), -meia * (cena ? .66f : .46f), meia * .3f), x = clampf(lado * .3f, -5, 5); alvo = (gfx::F * y + gfx::R * x) * (w * k); }
-    v += (alvo - v) * (1 - std::exp(-dt * (len(alvo) > len(v) ? 2.2f : 1.6f))); return v;
+        const V3 d = centro(*G.cur, perto) - P.p; const float baixo = d.x * gfx::F.x + d.z * gfx::F.z, lado = d.x * gfx::R.x + d.z * gfx::R.z, w = clampf((34 - dPerto) / 15), meia = gfx::winH / (gfx::ps * 24.f); const bool cena = che.k == perto && che.t < CENA && !che.fora; float k = 1; for (auto& b : G.mobs) if (b.awake && b.dead < 0 && distXZ(b.p, P.p) < 12) { k = .3f; break; }
+        float y = clampf((baixo - GIG[perto].alto * .46f) * .6f, -meia * .46f, meia * .3f), x = clampf(lado * .3f, -5, 5); if (cena) { float a, b; vao(*G.cur, perto, a, b); const float S = gfx::winH / ui::VH, u = 12 * gfx::ps, A = (gfx::winH * .5f - FOLGA_A * S) / u, B = (gfx::winH * .5f - FOLGA_B * S) / u; y = clampf(b - B <= a + A ? (a + A + b - B) * .5f : b - B, 1.2f - B, A - 3); x = clampf(lado * .5f, -8, 8); } alvo = (gfx::F * y + gfx::R * x) * (w * k); }
+    v += (alvo - v) * (1 - std::exp(-dt * (che.k >= 0 && che.t < CENA && !che.fora ? 3.4f : len(alvo) > len(v) ? 2.2f : 1.6f))); return v;
 }
 bool usaMarco(const TileEnt& e) { const int k = clampT(e.a, 0, 11); say(GIG[k].nome, "", string(GIG[k].insc) + "\n\n" + GIG[k].resto); return true; }
 // ---------- o que se mexe e brilha ----------
@@ -83,8 +96,8 @@ void desenhaMarcos() {
 }
 // ---------- conferencia: cada gigante de pe, com estela, e nenhum bolso de onde nao se sai ----------
 void confereMarcos() {
-    Layer& l = *G.layers[0]; for (int k = 0; k < (int)E.marcos.size() && k < 12; k++) { const Marco& m = E.marcos[k]; const V3 c = centro(l, k); const int R = 30; const float P0 = .5f; const int W = R * 2 + 1; vector<u8> v(W * W, 0); auto livreEm = [&](int i, int j) { const float x = c.x + (i - R) * P0, z = c.z + (j - R) * P0; return l.in(ifloor(x), ifloor(z)) && !solidAt(l, x, z, (float)l.L(m.x, m.z), .3f); }; vector<int> f; for (int j = 0; j < W; j++) for (int i = 0; i < W; i++) { if (livreEm(i, j)) v[j * W + i] = 1; } for (int j = 0; j < W; j++) for (int i = 0; i < W; i++) if ((!i || !j || i == W - 1 || j == W - 1) && v[j * W + i] == 1) { v[j * W + i] = 2; f.push_back(j * W + i); }
+    Layer& l = *G.layers[0]; for (int k = 0; k < (int)E.marcos.size() && k < 12; k++) { const Marco& m = E.marcos[k]; const V3 c = centro(l, k); const int R = 60; const float P0 = .25f; const int W = R * 2 + 1; vector<u8> v(W * W, 0); auto livreEm = [&](int i, int j) { const float x = c.x + (i - R) * P0, z = c.z + (j - R) * P0; return l.in(ifloor(x), ifloor(z)) && !solidAt(l, x, z, (float)l.L(m.x, m.z), .3f); }; vector<int> f; for (int j = 0; j < W; j++) for (int i = 0; i < W; i++) { if (livreEm(i, j)) v[j * W + i] = 1; } for (int j = 0; j < W; j++) for (int i = 0; i < W; i++) if ((!i || !j || i == W - 1 || j == W - 1) && v[j * W + i] == 1) { v[j * W + i] = 2; f.push_back(j * W + i); }
         while (!f.empty()) { const int q = f.back(); f.pop_back(); const int i = q % W, j = q / W; static const int D[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }; for (auto& d : D) { const int a = i + d[0], b = j + d[1]; if (a < 0 || b < 0 || a >= W || b >= W || v[b * W + a] != 1) continue; v[b * W + a] = 2; f.push_back(b * W + a); } } int preso = 0, cheio = 0; for (int j = 0; j < W; j++) for (int i = 0; i < W; i++) { const float d = std::sqrt((float)(i - R) * (i - R) + (j - R) * (j - R)) * P0; if (d > 12.5f) continue; preso += v[j * W + i] == 1; cheio += !v[j * W + i]; }
-        int aberto = 0, tudo = 0; for (int z = m.z - 200; z <= m.z + 200; z += 4) for (int x = m.x - 200; x <= m.x + 200; x += 4) if (l.in(x, z) && (x - m.x) * (x - m.x) + (z - m.z) * (z - m.z) < 40000) { tudo++; aberto += l.flag[l.idx(x, z)] & CF_SEEN ? 1 : 0; } int est = 0; for (auto& e : l.ents) if (e.second.kind == 101 && e.second.a == k) est++; logf("marco %2d %-28s em %4d %4d | de pe %d | estela %d | corpo %d m2 | bolsos %d | visto %d bau %d | mapa aberto %d%%", k, GIG[k].nome, m.x, m.z, (int)dePe(l, m), est, cheio / 4, preso, m.visto, m.feito, aberto * 100 / std::max(1, tudo)); }
+        int aberto = 0, tudo = 0; for (int z = m.z - 200; z <= m.z + 200; z += 4) for (int x = m.x - 200; x <= m.x + 200; x += 4) if (l.in(x, z) && (x - m.x) * (x - m.x) + (z - m.z) * (z - m.z) < 40000) { tudo++; aberto += l.flag[l.idx(x, z)] & CF_SEEN ? 1 : 0; } int est = 0; for (auto& e : l.ents) if (e.second.kind == 101 && e.second.a == k) est++; logf("marco %2d %-28s em %4d %4d | de pe %d | estela %d | corpo %d m2 | bolsos %d | visto %d bau %d | mapa aberto %d%%", k, GIG[k].nome, m.x, m.z, (int)dePe(l, m), est, cheio / 16, preso, m.visto, m.feito, aberto * 100 / std::max(1, tudo)); }
 }
 }

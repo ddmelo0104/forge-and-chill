@@ -109,14 +109,32 @@ static const NMetal nMetais[] = {
     { "gaiana", "Gaia", "Telúrico/Telúrica|Pulsante/Pulsante", "do Coração da Terra|da Montanha Viva|da Mãe Pedra" },
     { "singularita", "Singu", "Impossível/Impossível|Faminto/Faminta", "do Ponto Sem Volta|da Luz Engolida|do Fim do Mapa" },
     { "eternium", "Eterni", "Eterno/Eterna|Infinito/Infinita", "do Último Metal|da Eternidade|do Fim e do Começo" },
+    { "mica", "Mici", "Folheado/Folheada|Quebradiço/Quebradiça", "do Livro Inacabado|das Mil Folhas|da Página Solta" },
+    { "hematita", "Hemati", "Ferruginoso/Ferruginosa|Rabiscado/Rabiscada", "da Tinta Vermelha|do Risco Rubro|da Carta sem Resposta" },
+    { "chumbo", "Plumbi", "Plúmbeo/Plúmbea|Rabugento/Rabugenta", "do Pé Pesado|da Segunda-Feira|do Telhado Velho" },
+    { "olivina", "Olivi", "Oliváceo/Olivácea|Enjoado/Enjoada", "do Vulcão Enjoado|da Praia Verde|da Azeitona Perdida" },
+    { "granada", "Grani", "Encarnado/Encarnada|Impaciente/Impaciente", "do Pino Solto|da Dúvida Cruel|da Romã Partida" },
+    { "selenita", "Seleni", "Pálido/Pálida|Rancoroso/Rancorosa", "da Lua Ofendida|do Luar Guardado|da Vela Fria" },
+    { "ventalita", "Venti", "Ventoso/Ventosa|Leve/Leve", "da Janela Aberta|do Sopro Longo|da Pipa Perdida" },
+    { "nimbita", "Nimbi", "Nublado/Nublada|Chuvoso/Chuvosa", "do Temporal Adormecido|da Nuvem de Pedra|da Goteira Eterna" },
+    { "labradorita", "Labradi", "Cintilante/Cintilante|Dissimulado/Dissimulada", "da Segunda Olhada|do Brilho Tímido|do Lago Virado" },
+    { "platina", "Plati", "Platinado/Platinada|Altivo/Altiva", "do Ferreiro Calado|da Coroa Recusada|do Rei Exigente" },
+    { "osmio", "Osmi", "Maciço/Maciça|Inabalável/Inabalável", "da Mesa Quebrada|do Fundo do Poço|do Último Degrau" },
+    { "rosalia", "Rosali", "Espinhoso/Espinhosa|Florescente/Florescente", "da Roseira Paciente|do Jardim Carmesim|do Último Espinho" },
+    { "vampirita", "Vampi", "Vampírico/Vampírica|Insaciável/Insaciável", "do Pescoço Distraído|da Visita Noturna|do Conde Ausente" },
+    { "eclipsita", "Eclipsi", "Eclipsado/Eclipsada|Obscuro/Obscura", "do Meio-Dia Escuro|da Coroa de Fogo|do Sol Mordido" },
+    { "quasarita", "Quasa", "Estelar/Estelar|Longínquo/Longínqua", "da Luz Atrasada|do Farol Distante|do Clarão Antigo" },
+    { "cosmita", "Cosmi", "Cósmico/Cósmica|Desmedido/Desmedida", "dos Planetas Pequenos|do Quintal do Céu|da Órbita Torta" },
 };
 static const char* nGerais = "fPromessa|mJuramento|mLamento|fVigília|fHerança|fFúria|mSussurro|fSaudade|fRuína|mPresságio|fCanção|mDestino|fPalavra|mSegredo|fVingança|mPranto|fMisericórdia|mOrgulho|fTormenta|fMemória";
 
 static vector<string> parte(const char* s, char sep = '|') { vector<string> v; string a; for (; *s; s++) if (*s == sep) { v.push_back(a); a.clear(); } else a += *s; v.push_back(a); return v; }
 static bool fimE(const string& s, const char* f) { const size_t n = strlen(f); return s.size() >= n && !s.compare(s.size() - n, n, f); }
-static string plural(const string& s) { if (fimE(s, "vel")) return s.substr(0, s.size() - 3) + "veis"; if (fimE(s, "al")) return s.substr(0, s.size() - 2) + "ais"; if (fimE(s, "r") || fimE(s, "z")) return s + "es"; return s + "s"; }
+static string plural(const string& s) { if (fimE(s, "vel")) return s.substr(0, s.size() - 3) + "veis"; if (fimE(s, "el")) return s.substr(0, s.size() - 2) + "éis"; if (fimE(s, "il")) return s.substr(0, s.size() - 2) + "is"; if (fimE(s, "al")) return s.substr(0, s.size() - 2) + "ais"; if (fimE(s, "r") || fimE(s, "z")) return s + "es"; return s + "s"; }
 static string concorda(const string& par, char g) { const vector<string> v = parte(par.c_str(), '/'); const string& s = g == 'm' ? v[0] : v.back(); return g == 'p' ? plural(s) : s; }
 static string cunha(const string& raiz, const string& fim) { if ((fim[0] == 'r' || fim[0] == 's') && fim.size() > 1) return raiz + fim[0] + fim; if (raiz.back() == fim[0]) return raiz + fim.substr(1); return raiz + fim; }
+// adjetivo do prefixo de acordo com a peca: Botas Pesadas, Laminas Gemeas Velozes, Elmo Pesado
+string nomeAdj(int t, const char* m, const char* f) { return t == W_GEMEAS || t == E_BOTAS ? plural(f) : string(wdef(t).fem ? f : m); }
 
 vector<string> nomesDaPeca(const Item& it, u32 seed, int n) {
     vector<string> out; if (!it.type || !it.m1 || it.m1 > METALS) return out; const int t = it.type - 1; const string& mk = metals[it.m1 - 1].key; const NTipo* T = &nTipos[0]; for (auto& q : nTipos) if (q.t == t) T = &q; const NMetal* M = &nMetais[2]; for (auto& q : nMetais) if (mk == q.key) M = &q;

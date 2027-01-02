@@ -51,7 +51,7 @@ void armaNota(V3 p, Col c, float som) { nota(p, c, som); } void tufaoSolto(V3 p,
 void armaMarca(u32 id, float t, float k) { for (auto& q : marcas) if (q.id == id) { q.t = std::max(q.t, t); q.k = std::max(q.k, k); return; } if (marcas.size() < 24) marcas.push_back({ id, t, k }); }
 
 // ---------- o que cada acerto, abate e ferida provoca ----------
-float armaMul(const Mob& m, const Hit& h) { float k = chefeMul(m) * mesaMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k * golpeMul(m) * mestreMul(m, h); }
+float armaMul(const Mob& m, const Hit& h) { float k = chefeMul(m) * mesaMul(m); if (P.tw[T_SENTINELA] && distXZ(m.p, P.p) > 2.2f + m.r) k *= 1 + Wt(T_SENTINELA); for (auto& q : marcas) if (q.id == m.id) k *= 1 + q.k; if (band.on && distXZ(band.p, P.p) < band.r) k *= 1.25f; return k * golpeMul(m, h) * mestreMul(m, h); }
 float armaCrit(const Mob& m) { return (P.tw[T_ESGRIMA] && E.alvo == m.id ? Wt(T_ESGRIMA) * std::min(8, E.seg) : 0.f) + mestreCrit(m); }
 float armaRitmo() { return (E.compasso > 0 ? 1.25f : 1.f) * chefeRitmo() * mestreRitmo(); }
 static int petisco(const Mob& m) { vector<int> v; for (auto& q : m.D().drops) { const int id = itemId(q.item); if (id && ingrediente(id)) v.push_back(id); } if (v.empty()) return 0; return grng.pick(v); }
