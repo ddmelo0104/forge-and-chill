@@ -6,7 +6,7 @@ Est E;
 const BioDef bios[BI_TOTAL] = { { { "", "", "" }, "", 0, 0, V3(), V3(), 0, 0, "" },
     { { "Gruta dos Lumes", "Salão dos Chapéus", "Jardim Aceso" }, "Os cogumelos acendem para quem passa", 0x8ae8f0, .25f, V3(.72f, 1.05f, 1.28f), V3(.16f, .30f, .40f), .20f, .16f, "star" },
     { { "Geodo Cantante", "Catedral de Cristal", "Ventre de Ametista" }, "Bata num cristal e escute: os veios respondem", 0xd0a8ff, .22f, V3(1.08f, .84f, 1.45f), V3(.30f, .20f, .46f), .16f, .12f, "crystal" },
-    { { "Rio de Brasa", "Garganta de Fogo", "Sangue da Serra" }, "Bonito demais para passar reto, quente demais para cair", 0xffa860, .20f, V3(1.42f, .82f, .62f), V3(.42f, .17f, .09f), .18f, .14f, "fogueira" },
+    { { "Rio de Brasa", "Garganta de Fogo", "Sangue da Serra" }, "Bonito demais para passar reto, quente demais para cair", 0xffa860, .20f, V3(1.42f, .82f, .62f), V3(.42f, .17f, .09f), .18f, .14f, "fire" },
     { { "Câmara Congelada", "Museu de Gelo", "Inverno Guardado" }, "Há coisas presas no gelo. Algumas, por bom motivo", 0xc0ecff, .28f, V3(.84f, 1.10f, 1.38f), V3(.36f, .50f, .64f), .20f, .12f, "freeze" },
     { { "Ossuário do Gigante", "Última Cama do Colosso", "Costela de Titã" }, "Alguém muito grande morreu aqui. Muito grande", 0xf0e0b8, .26f, V3(1.16f, 1.02f, .84f), V3(.32f, .27f, .20f), .18f, .06f, "bone" },
     { { "Raízes da Mata", "Porão da Floresta", "Barriga do Carvalho" }, "A floresta também tem porão", 0xb8e088, .27f, V3(.90f, 1.16f, .78f), V3(.18f, .26f, .14f), .18f, .12f, "leaf" },

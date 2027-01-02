@@ -2,6 +2,8 @@
 #include "minas.h"
 #include "tex.h"
 #include "gfx.h"
+#include "gen.h"
+#include "pele.h"
 
 namespace {
 struct Tx {
@@ -212,13 +214,14 @@ void cards(Cards& c) {
 }
 #include "tex_mapa.inl"
 #include "tex_minas.inl"
+#include "tex_masm.inl"
 } // anon
 
 Col minas::corBio(int b) { return mAvg[b & 31]; } Col groundColor(int g) { return gAvg[g & 63]; } Col blockColor(int b) { return bAvg[b & 31]; }
 bool grassy(int g) { return (g >= G_GRASS && g <= G_GRASS_ASTRAL) || g == G_GRASS_CEU || g == G_GRASS_RUBRO; }
 void buildTextures() {
-    int n = minas::LAD_PAREDE + minas::BI_TOTAL * 2; vector<u8> d((size_t)64 * 48 * 4 * n, 255); auto put = [&](int l, const Tx& t) { memcpy(&d[(size_t)l * 64 * 48 * 4], t.p.data(), 64 * 48 * 4); };
-    vector<float> rk(64); for (int i = 0; i < G_COUNT; i++) { Tx t(64, 48, Col(0, 0, 0)); ground(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = (float)i; } for (int i = V_TRIGO; i < 64; i++) { Tx t(64, 48, Col(0, 0, 0)); chaoMapa(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = rankMapa(i); } rk[G_WETFARM] = (float)G_FARM; rk[G_ICE] = 12.5f; rk[G_ASH] = 21; rk[G_GRAVEL] = 14.5f; rk[G_BONE] = 18.5f; ladrilhosBio(rk, put); gfx::setRanks(rk);
+    static_assert(minas::LAD_PAREDE + minas::BI_TOTAL * 2 <= masm2::PELE_CHAO, "ladrilhos"); int n = masm2::PELE_FIM; vector<u8> d((size_t)64 * 48 * 4 * n, 255); auto put = [&](int l, const Tx& t) { memcpy(&d[(size_t)l * 64 * 48 * 4], t.p.data(), 64 * 48 * 4); };
+    vector<float> rk(64); for (int i = 0; i < G_COUNT; i++) { Tx t(64, 48, Col(0, 0, 0)); ground(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = (float)i; } for (int i = V_TRIGO; i < 64; i++) { Tx t(64, 48, Col(0, 0, 0)); chaoMapa(i, t); put(i, t); gAvg[i] = avg(t); rk[i] = rankMapa(i); } rk[G_WETFARM] = (float)G_FARM; rk[G_ICE] = 12.5f; rk[G_ASH] = 21; rk[G_GRAVEL] = 14.5f; rk[G_BONE] = 18.5f; ladrilhosBio(rk, put); ladrilhosMasm(put); gfx::setRanks(rk);
     for (int b = 1; b < B_COUNT; b++) { Tx s(64, 48, Col(0, 0, 0)), t(64, 48, Col(0, 0, 0)); block(b, s, t); put(64 + b * 2, s); put(65 + b * 2, t); bAvg[b] = avg(s); }
     gfx::setTileTex(64, 48, n, d);
     vector<u8> m((size_t)64 * 64 * 4 * MT_COUNT); for (int i = 0; i < MT_COUNT; i++) { Tx t = detail(i); memcpy(&m[(size_t)i * 64 * 64 * 4], t.p.data(), 64 * 64 * 4); } gfx::setMaterialTex(64, MT_COUNT, m);

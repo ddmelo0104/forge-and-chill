@@ -1,4 +1,5 @@
 // Passos: pe firme no chao, joelho que dobra sozinho e o ritmo de cada corpo
+#include "minas.h"
 #include "chars.h"
 // ciclo de um pe: u em voltas (0 = pe embaixo do corpo), d = parte da volta com o pe no chao; z de .5 (frente) a -.5 (tras), y de 0 a 1 no ar
 void pisada(float u, float d, float& z, float& y) {
@@ -26,5 +27,5 @@ float passada(const CLook& k, float spd) {
     float s = clampf(spd); switch (k.rig) {
     case RG_HUM: return ritmoHum(jeitoDe(k), s);
     case RG_QUAD: { float H = pernaQuad(k.var), C = k.var == QV_BUNNY ? lerpf(.62f, 1.25f, s) : lerpf(lerpf(2.2f * H + .15f, 2.9f * H + .20f, smooth(.18f, .42f, s)), 4.3f * H + .25f, smooth(.62f, .90f, s)); return TAU / std::max(.62f, C); }
-    case RG_VIDA: { extern float faunaPassada(int); return faunaPassada(k.var); } case RG_SPIDER: return 6.6f; case RG_HEN: return 11.f; case RG_WORM: return 3.4f; case RG_DRAGON: return 2.6f; default: return 3.3f; }
+    case RG_VIDA: { extern float faunaPassada(int); return faunaPassada(k.var); } case RG_MINA: return minas::feraPassada(k.var); case RG_SPIDER: return 6.6f; case RG_HEN: return 11.f; case RG_WORM: return 3.4f; case RG_DRAGON: return 2.6f; default: return 3.3f; }
 }
