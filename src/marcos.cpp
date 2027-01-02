@@ -35,7 +35,7 @@ bool vazio(const Layer& l, int x, int z) { // dentro da pegada de um gigante, ma
 static struct { int k = -1; float t = 0, r = 0; } che; static int perto = -1; static float dPerto = 1e9f; static const float RAIO = 230, DUR = 2.4f;
 void marcosZera() { che.k = -1; che.t = che.r = 0; perto = -1; dPerto = 1e9f; }
 static void abre(Layer& l, int cx, int cz, float r0, float r1) { // risca no mapa o anel entre os dois raios
-    const int R = (int)r1; for (int j = -R; j <= R; j++) { const int z = cz + j; if (z < 0 || z >= l.h) continue; const int a = (int)std::sqrt(std::max(0.f, r1 * r1 - (float)j * j)), b = std::fabs((float)j) < r0 ? std::max(0, (int)std::sqrt(r0 * r0 - (float)j * j) - 1) : 0; for (int i = b; i <= a; i++) for (int x : { cx - i, cx + i }) if (x >= 0 && x < l.w) l.flag[l.idx(x, z)] |= CF_SEEN; if (j % 16 == 0 || j == -R || j == R) for (int x = cx - a; x <= cx + a + 15; x += 16) l.mark(std::min(x, cx + a), z); }
+    const int R = (int)r1; for (int j = -R; j <= R; j++) { const int z = cz + j; if (z < 0 || z >= l.h) continue; const int a = (int)std::sqrt(std::max(0.f, r1 * r1 - (float)j * j)), b = std::fabs((float)j) < r0 ? std::max(0, (int)std::sqrt(r0 * r0 - (float)j * j) - 1) : 0; for (int i = b; i <= a; i++) for (int x : { cx - i, cx + i }) if (x >= 0 && x < l.w) l.flag[l.idx(x, z)] |= CF_SEEN; for (int x = cx - a; x <= cx + a + 15; x += 16) l.mark(std::min(x, cx + a), z); /* toda linha: a beirada do circulo pode cair num quadro vizinho */ }
 }
 static void chega(Layer& l, int k) {
     Marco& m = E.marcos[k]; const Gig& g = GIG[k]; const V3 c = centro(l, k); const Col cor = hex(g.cor); m.visto = 1; che.k = k; che.t = che.r = 0; banner(g.nome, g.insc, cor); snd::ui("gongo", .75f, .62f); snd::ui("discover", .7f, .8f); gainXp(SK_COLETA, 80);
