@@ -179,6 +179,15 @@ NOVIDADES DA 2.0  (todas as jornadas continuam valendo)
   - 44 folhas de diário perdidas, em 9 histórias curtas (Diário > Folhas).
   - 19 plantas que só nascem numa região cada, para a panela e as poções.
 
+  Conforto
+  - Avisos numa fila só: um de cada vez, o mais urgente primeiro, e a tecla
+    E não cobre mais o herói.
+  - Até a sua segunda arma o mundo espera: folhas, viajantes e masmorras que
+    brotam só chegam depois.
+  - Na loja, um botão vende de uma vez as peças fracas. Favoritas, joias,
+    lendárias e de conjunto ficam, e dá para recomprar as últimas 40.
+  - Moradores com mais de cem falas novas de rua.
+
   O menu livre (F1) ganhou a aba Novidades, para ver tudo isso na hora.
 
 NOVIDADES DA 1.7  (todas as jornadas continuam valendo)

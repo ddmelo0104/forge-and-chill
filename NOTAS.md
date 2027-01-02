@@ -103,6 +103,10 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Masmorras: salas em `gen_salas.inl` e `salas2.cpp`, bencaos em `bencao.cpp` (valem ate sair; alvo de forca: +35% com quatro, +45% com as de preco), caras em `tex`/`gen_masm.inl`, guardioes em `guardioes.cpp`, andares e formas em `gen_alto.inl` e `formas.cpp`, covis em `covis.cpp`.
 - Minas: lugares em `minas_bio.cpp`, minas antigas em `minas_velha.cpp`, cavar em `minas_cavar.cpp` e `minas_golpe.cpp`, criaturas em `minas_fera.cpp` e `minas_bicho.cpp`, gente em `minas_gente.cpp`, livro em `minas_livro.cpp`. Jornada antiga ganha tudo ao abrir.
 - Vida: lugares em `lugares.cpp`, bichos em `fauna.cpp`, cenas em `cenas.cpp`, viajantes, folhas, colheita e ambiente nos arquivos de mesmo nome. Regra de ouro, medida por `ouro`: lugar novo em 30 s e algo a fazer em 60 s de caminhada, em todas as terras.
+- Avisos: tudo que aparece na tela passa pela fila de `avisos.cpp` (perigo, historia e lugar, achado, dica; um de cada vez). Aviso novo usa `avisos::noticia` (novidade), `avisos::dica`, `toast` (resposta ao que o jogador fez), `avisos::faixaLugar` ou `avisos::faixaJa` (perigo). Contador de prova: `avisos` nos testes.
+- Comeco calmo: ate a segunda arma nao ha folha, cena, viajante, bicho dourado, evento de mina nem masmorra que brota. A raridade da que brota sobe com as masmorras vencidas, so em jornada nova.
+- Lendaria de bau: depois de uma, a chance cai a um quinto e volta inteira em 25 min; 85% das vezes vem uma que o heroi nunca teve. Chefe e guardiao ficam fora da conta.
+- Nenhuma criatura passa de 40 casas por segundo (`mobs.cpp`): um passo de centenas de casas congela o jogo.
 - Provas uteis: `confere` (grava, le e compara), `masmorras n` (sorteia n e confere o caminho), `fuzz n semente` (mexe ao acaso), `duelo`, `ouro`, `mundo`. Com fuzz a jornada pode acabar no titulo: `gravou 0` ai nao e erro.
 
 ## Regioes novas e dificuldade (1.7)
