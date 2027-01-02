@@ -4,6 +4,7 @@
 #include "art.h"
 #include "saque.h"
 #include "mapa.h"
+#include "chars.h"
 namespace minas {
 // ---------- biomas de caverna ----------
 enum Bio : u8 { BI_NADA = 0, BI_COGU, BI_GEODO, BI_LAVA, BI_GELO, BI_OSSO, BI_RAIZ, BI_AMBAR, BI_LAGO, BI_PETRA, BI_FERRO, BI_MAR, BI_JARDIM, BI_SEDA, BI_ANAO, BI_VULCAO, BI_NUVEM, BI_ADEGA, BI_TOTAL }; // vai para o disco: so cresce no fim
@@ -15,7 +16,7 @@ struct Trilho { u16 x, z; u8 forma; }; // forma: ver minas_velha.cpp
 struct Carro { u8 cam = 1, dir = 0, cheio = 0, mina = 0; float x = 0, z = 0; };
 enum Caso : u8 { CS_INUNDADA = 0, CS_TOMADA, CS_DESABADA, CS_ASSOMBRADA, CS_PRESSA, CS_TOTAL }; // o que deu errado em cada mina
 struct Mina { u8 cam = 1, caso = 0, visto = 0, feito = 0; u16 x = 0, z = 0; u32 sem = 0; u16 ex = 0, ez = 0; /* elevador */ u8 elev = 0 /* 0 quebrado 1 andando */, fundo = 2 /* ate que camada desce */, passo = 0 /* quanto do problema ja foi resolvido */, reg = 0; string nome; };
-struct Est { u8 versao = 0; /* 0: jornada sem a semeadura da 2.0 */ vector<Manch> man; vector<Mina> minas; vector<Carro> carros; i32 conta[16] = {}; /* 0 biomas vistos 1 minas vistas 2 reabertas 3 passos de trilho 4 veios-mae ... */ };
+struct Est { u8 versao = 0; /* 0: jornada sem a semeadura da 2.0 */ vector<Manch> man; vector<Mina> minas; vector<Carro> carros; i32 conta[16] = {}; i32 mais[32] = {}; /* gente: 0 salvos 1 dia do embrulho 2 de quem 3 disputas vencidas 4 cafes 5 compras 6 encontros | livro: 8 a 13, ver minas_livro.cpp | 14 dicas dadas */ /* 0 biomas vistos 1 minas vistas 2 reabertas 3 passos de trilho 4 veios-mae ... */ };
 extern Est E;
 // consultas (baratas: indice por quadro de 8 celulas)
 void indexa(); int manchaEm(const Layer& l, int x, int z); /* -1 se nenhuma */ float dentro(const Manch& m, float x, float z); /* > 0 dentro; 1 no centro */ int bioma(const Layer& l, int x, int z, float folga = 0); string manchaNome(const Manch& m); int biomaAqui(); const Manch* manchaAqui();
@@ -29,6 +30,14 @@ void bioZera(); void bioQuadro(float dt); void bioDesenha(); string bioRotulo(La
 void velhaZera(); void velhaQuadro(float dt); void velhaDesenha(); string velhaRotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); bool velhaUsa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e);
 Col corBio(int b); /* cor media do chao do bioma, para os mapas */ Col corChao(const Layer& l, int x, int z, Col c);
 void reserva(const Mina& m, const std::function<void(int, int, int)>& f); /* celulas que a mina vai ocupar: 2 trilho, 1 sala */ void planejaMinas(Layer* L[4], const WorldInfo& W, u32 seed, bool velha, V3 longe, vector<Mina>& out); void velhaAnima(Layer& l, int x, int z, const ObjDef& d, V3& p, float& yaw, float& s, Col& tint, float& em, float& lk, int& m); void cavarZera(); void cavarQuadro(float dt); void cavarCavou(Layer& l, int x, int z, int b, int metal); void cavarQuebrou(Layer& l, int x, int z, const ObjDef& d); void cavarAnima(Layer& l, int x, int z, const ObjDef& d, V3& p, float& s, float& em, float& lk); void objetosCavar(); string cavarConta(); void cavarLiga(bool s); void cavarMede(int n, int rico = 0); void velhaSobe(int d); void velhaMexe(const char* chave, int n); bool cavarForca(int tipo); /* minas_cavar.cpp */ void velhaMorreu(const Mob& b); void itensVelha(); const Mina* minaPerto(); void velhaTeste(float dx, float dz, int quadros); void velhaConta(); void velhaResolve(); bool velhaTela(int sc);
+// feras (minas_fera.cpp: malha e ossos; minas_bicho.cpp: cadastro e jeito de cada uma)
+enum MiV { MI_CARANGUEJO, MI_PEIXE, MI_TOUPEIRA, MI_LESMA, MI_SENTINELA, MI_MEDUSA, MI_MAO, MI_ATENTO, MI_REVOADA, MI_MERCADOR, MI_N }; // nao vai para o disco
+MB feraMalha(const CLook& k); int feraOssos(const CLook& k, const AnimIn& a, V3 pos, float yaw, float sc, M4* o); float feraPassada(int v);
+void feraCria(); bool feraPensa(Mob& m, float dt); int feraDoLugar(const Layer& l, int x, int z, int lv); void feraDesenha(); void feraQuadro(float dt); void feraZera(); void feraAcertou(Mob& m, float dano); void feraMorreu(Mob& m); void feraAtributos(Stats& s);
+void genteObjetos(); void genteZera(); void genteQuadro(float dt); void genteDesenha(); void gentePainel(); bool genteTela(int sc); string genteRotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); bool genteUsa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e); void genteCavou(Layer& l, int x, int z, int metal); void genteDia(); bool genteForca(int t); V3 genteOnde(); V3 genteSaida(); /* minas_gente.cpp: 1 perdido 2 toupeira 3 acampamento 4 rival */
+void livroMonta(); void livroCavou(int metal); void livroQuebrou(const ObjDef& d); void livroQuadro(float dt); void livroPronto(); int livroProntos(); float livroLuz(); /* minas_livro.cpp */
+float golpe(Layer& l, int x, int z); void golpeCavou(Layer& l, int x, int z, int metal); void golpeQuadro(float dt); void golpeDesenha(); void golpeZera(); void golpeLiga(bool v); void marreta(Layer& l, int x, int z, float pw, int tier); bool brilhoEm(int& x, int& z); /* minas_golpe.cpp */
+bool robo(); void comandosProva(); /* minas_prova.cpp, so nos testes */
 bool noCarro(); bool carroLeva(float dt); /* true: o heroi anda no trilho e nao com as pernas */
 }
 namespace art { namespace mn {
