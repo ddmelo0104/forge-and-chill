@@ -111,4 +111,7 @@ void cartaoPainel() {
     gradV(x, y, w, h, ca(mix(hex(0x1c131c), k, .10f), a * .94f), ca(mix(hex(0x0e090f), k, .04f), a * .94f)); moldura(x, y, w, h, std::min(mr, 3), a, c.t); text(x + w * .5f, y + 4, c.titulo, ca(mix(k, hex(0xffffff), .35f), a), F_SMALL, 1); float X = x + 10; for (int i = 0; i < n; i++) { icon(c.v[i], X, y + 14, 24, a); text(X + 28, y + 20, nm[i], ca(mix(hex(RCOR[clampT(itemRarity(c.v[i]), 0, 5)]), hex(0xffffff), .25f), a), F_BODY, 0); X += 30 + textW(nm[i]) + 10; } if (!mo.empty()) { sprite(SP_COIN, X, y + 21, ca(hex(0xffd060), a)); text(X + 15, y + 20, mo, ca(hex(0xffd868), a), F_BODY, 0); }
 }
 void fechoZera() { Q = F_(); X = X_(); CT.clear(); abreEm = -1; abreQual = -1; FA.clear(); }
+#ifndef SEM_TESTE
+void provaEscolhe(int k) { if (X.i < 0 || X.i >= (int)M.espera.size()) { ui::close(); return; } const Espera E = M.espera[X.i]; if (!E.op.empty()) recebe(E.op[std::min(k, (int)E.op.size() - 1)]); tiraPedestal(E); M.espera.erase(M.espera.begin() + X.i); X.i = -1; ui::close(); } // so nas provas
+#endif
 }
