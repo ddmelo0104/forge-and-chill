@@ -106,6 +106,7 @@ struct MasmGen {
             int tirou = 0; for (int k = pior; k >= 0; k = pai[k]) if (custo(k) == 1) { removeObj(l, k % S, k / S); tirou++; } if (!tirou) break; }
         vector<u8> f0((size_t)S * S, 0); anda(&f0); auto longe = [&](u32 k) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (D[k + j * S + i] >= 0) return false; return true; }; bool caiu = false, temRuna = false; for (auto& e : l.ents) { if (e.second.kind == TE_RUNA) temRuna = true; if (e.second.kind != TE_GATE && !(e.second.kind == TE_CHEST && e.second.s == "seg") && longe(e.first)) caiu = true; } caiu &= temRuna; if (caiu) { vector<u32> v; for (auto& e : l.ents) if (e.second.kind == TE_RUNA || (e.second.kind == TE_GATE && e.second.a == 4)) v.push_back(e.first); for (u32 k : v) removeObj(l, k % S, k / S); for (auto& e : l.ents) if (e.second.kind == TE_SALA && e.second.a == SL_ENIGMA) e.second.s.clear(); } }
 };
+void masmTemaDe(int reg, int tipo, int& fl, int& fl2, int& muro) { const DTheme T = mmTema(reg, tipo); fl = T.fl; fl2 = T.fl2; muro = T.wall; }
 int masmTam(const Masm& q) { static const int t[4] = { 62, 74, 86, 98 }; int s = t[clampT(q.grau, 0, 3)]; if (q.forma == FM_LABIRINTO) s = 59 + q.grau * 8; if (q.forma == FM_PROVACAO) s = 64 + q.grau * 6; if (q.forma == FM_ANEL) s += 6; return s; }
 void genMasm(Layer& l, const Masm& q) { const int S = masmTam(q); initLayer(l, S, S, LK_DUNGEON, std::min<int>(q.reg, R_COUNT - 1), q.seed); MasmGen g(l, q, S); g.obras(); l.exitPos = V3(q.x + .5f, 0, q.z + 1.9f); }
 // ---------- nomes ----------

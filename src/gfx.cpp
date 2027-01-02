@@ -1,3 +1,4 @@
+#include "pele.h"
 #include "mapa.h"
 #include "gfx.h"
 #include "shaders.h"
@@ -152,7 +153,7 @@ bool skip = false; void render() { if (skip) return;
     // --- G-buffer
     glBindFramebuffer(GL_FRAMEBUFFER, fboG); glViewport(0, 0, W, H); glEnable(GL_DEPTH_TEST); glClearColor(0, 0, 0, 0); glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     float ccx = 16 * dot(cutP, R) - ur + W / 2.f, ccy = H - (12 * (dot(cutP, F) - cutP.y - 1.15f) - vr + H / 2.f), ct = dot(cutP, F) + cutP.y; auto cutU = [&](Prog& p, float k = 1) { glUniform4f(p.u("uCut"), ccx, ccy, cutR * k > 3 ? cutR * k : 0, ct); glUniform1f(p.u("uCutY"), cutP.y); };
-    common(pTerr, VP, R, UP); terrU(pTerr); cutU(pTerr, cutT); glUniform1fv(pTerr.u("uRank"), 176, ranks); glUniform3fv(pTerr.u("uTinta"), 64, mapa::tintas()); glUniform1f(pTerr.u("uSnow"), env.snow); glUniform1f(pTerr.u("uWet"), env.wet); drawTerr();
+    common(pTerr, VP, R, UP); terrU(pTerr); cutU(pTerr, cutT); glUniform1fv(pTerr.u("uRank"), 176, ranks); glUniform3fv(pTerr.u("uMasm"), 1, masm2::tintaPele()); glUniform3fv(pTerr.u("uTinta"), 64, mapa::tintas()); glUniform1f(pTerr.u("uSnow"), env.snow); glUniform1f(pTerr.u("uWet"), env.wet); drawTerr();
     float pu[64]; for (int i = 0; i < nPush; i++) { pu[i * 4] = pushP[i].x; pu[i * 4 + 1] = pushP[i].y; pu[i * 4 + 2] = pushP[i].z; pu[i * 4 + 3] = pushR[i]; }
     common(pGrass, VP, R, UP); windU(pGrass); bind(pGrass, "uCards", 2, GL_TEXTURE_2D, texCard); glUniform1f(pGrass.u("uSnow"), env.snow); glUniform1i(pGrass.u("uNPush"), nPush); if (nPush) glUniform4fv(pGrass.u("uPush"), nPush, pu);
     for (auto* c : chunks) if (c->nG) { glBindVertexArray(c->vaoG); glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, c->nG); stats.draws++; stats.tris += c->nG * 2; }

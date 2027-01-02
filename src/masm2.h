@@ -39,7 +39,7 @@ void dicaB(int b); void mapaZera(); void mapaEntrou(Layer& l); void mapaQuadro(f
 void salasEntrou(Layer& l); void salasQuadro(float dt); void salasDesenha(); void salasPainel(); bool salasUsa(Layer& l, int x, int z, int param, TileEnt& e); string salasRotulo(Layer& l, int x, int z, int param, TileEnt& e); void salasObjetos(); void salasZera();
 MB laminaM(); MB vigaM(); MB bocaM(); MB olhinhosM(); MB lajeM(int v); MB compassoM(int v); MB baseAlavM(); MB bracoM(); MB espelhoM(); MB olhoM(); MB florM(bool aberta); MB santoM(int i); MB joiaM(); MB placaM(); MB runaPlacaM(); MB recomecoM(); // art_masm.cpp
 inline int caixa(int x, int z, int w, int h) { return x | z << 10 | w << 20 | h << 25; }
-float agora(); // dia + hora/24, o relogio das ninhadas
+int tipoAqui(); /* tipo da masmorra em que o heroi esta, -1 fora */ float agora(); // dia + hora/24, o relogio das ninhadas
 // ---------- desenho ----------
 MB altarM(); MB lasca(); MB espinheiro(int v); MB planta(); MB cascaM(); MB almaM(); // art_masm.cpp
 }

@@ -1,4 +1,5 @@
 #include "mapa.h"
+#include "pele.h"
 #include "minas.h"
 #include "world.h"
 
@@ -20,7 +21,7 @@ static V2 jit(const Layer& l, int cx, int cz) {
 static int regionRock(int r) { static const int k[] = { B_ROCK, B_MOSS, B_MUD, B_TIDE, B_SAND, B_ICE, B_BASALT, B_CRYSTAL, B_CRYPT, B_TIDE, B_SLATE, B_SLATE, B_DWARF, B_MOSS, B_CEU, B_RUBRO }; return k[clampT(r, 0, (int)R_COUNT - 1)]; }
 namespace {
 struct Pt { float x, z; int side; };
-static int visto(const Layer& l, int x, int z, int g) { return l.kind == LK_CAVE ? minas::chaoVisto(l, x, z, g) : mapa::chaoVisto(l, x, z, g); } /* ladrilho que aparece: sub-regiao em cima, bioma embaixo */
+static int visto(const Layer& l, int x, int z, int g) { return l.kind == LK_CAVE ? minas::chaoVisto(l, x, z, g) : l.kind == LK_DUNGEON ? masm2::chaoVisto(l, x, z, g) : mapa::chaoVisto(l, x, z, g); } /* ladrilho que aparece: sub-regiao em cima, bioma embaixo */
 struct Builder {
     Layer& l; vector<TVtx> t; vector<GrassInst> gi; vector<WVtx> w; explicit Builder(Layer& a) : l(a) {}
     void V(V3 p, V3 n, int kind, int mat, int mat2, float dark, int hc, float u, float v, int cx, int cz) { TVtx q; q.x = p.x; q.y = p.y; q.z = p.z; q.nx = (i8)(n.x * 127); q.ny = (i8)(n.y * 127); q.nz = (i8)(n.z * 127); q.kind = (u8)kind; q.mat = (u8)mat; q.mat2 = (u8)mat2; q.dark = (u8)(clampf(dark) * 255); q.var = (u8)hc; q.u = u; q.v = v; q.cx = (i16)cx; q.cz = (i16)cz; t.push_back(q); }
@@ -38,7 +39,7 @@ struct Builder {
         outline(o, x, z, op, liq || hard ? 0.f : .34f, !hard && op); V2 c(0, 0); for (auto& p : o) c = c + V2(p.x, p.z); c = c * (1.f / o.size()); V3 up(0, 1, 0); int n = (int)o.size(); const int gv = visto(l, x, z, g), tr = mapa::tintaReg(l, x, z); auto T3 = [&](V3 p) { int ix = 0; const float f = mapa::tinta(l, x, z, p.x, p.z, ix); V(p, up, TK_TOP, gv, ix, f, tr, 0, 0, x, z); };
         for (int k = 0; k < n; k++) { Pt a = o[k], b = o[(k + 1) % n]; T3({ c.x, y, c.y }); T3({ a.x, y, a.z }); T3({ b.x, y, b.z }); }
         if (!op) return;
-        int cl = 64 + (ponte ? (int)B_WOODW : hard ? (int)B_STONEW : (g == G_SAND || g == G_BONE ? (int)B_SAND : g == G_SNOW || g == G_ICE ? (int)B_ICE : (int)B_DIRT)) * 2; if (!ponte && !hard) if (const int pa = mapa::parede(l, x, z)) cl = 64 + pa * 2; const int pv = hard ? 0 : minas::paredeVista(l, x, z, B_ROCK); if (pv) cl = pv;
+        int cl = 64 + (ponte ? (int)B_WOODW : hard ? (int)B_STONEW : (g == G_SAND || g == G_BONE ? (int)B_SAND : g == G_SNOW || g == G_ICE ? (int)B_ICE : (int)B_DIRT)) * 2; if (!ponte && !hard) if (const int pa = mapa::parede(l, x, z)) cl = 64 + pa * 2; const int pv = hard ? 0 : minas::paredeVista(l, x, z, B_ROCK); if (pv) cl = pv; if (const int q = hard ? 0 : masm2::paredeVista(l, x, z, 0)) cl = q;
         for (int k = 0; k < n; k++) { Pt a = o[k], b = o[(k + 1) % n]; int s = a.side; if (!(op >> s & 1)) continue; float yl = ny[s]; if (y - yl > 1.6f && !hard && !pv) cl = 64 + rock * 2; V3 d(b.x - a.x, 0, b.z - a.z); float L = len(d); if (L < 1e-4f) continue; V3 nn(d.z / L, 0, -d.x / L); float u0 = (a.x + a.z) * 16, u1 = (b.x + b.z) * 16, hv = (y - yl) * 12;
             auto Q = [&](Pt p, float yy, float u, float v) { V({ p.x, yy, p.z }, nn, TK_SIDE, g, cl, 0, 0, u, v, x, z); }; Q(a, yl, u0, hv); Q(b, yl, u1, hv); Q(b, y, u1, 0); Q(a, yl, u0, hv); Q(b, y, u1, 0); Q(a, y, u0, 0); }
         if (!liq && !hard) for (int k = 0; k < 4; k++) { int p = (k + 3) % 4; if ((op >> k & 1) && (op >> p & 1)) { float yl = std::max(ny[k], ny[p]); int gg = visto(l, x, z, ny[k] > ny[p] ? ng[k] : ng[p]); if (l.kind == LK_SURFACE && yl < NUVEM - 1) continue; float x0 = (k == 1 || k == 2) ? x + .5f : (float)x, z0 = (k >= 2) ? z + .5f : (float)z; V3 q[4] = { { x0,yl,z0 },{ x0 + .5f,yl,z0 },{ x0 + .5f,yl,z0 + .5f },{ x0,yl,z0 + .5f } }; for (int m : { 0,1,2,0,2,3 }) V(q[m], up, TK_TOP, gg, 0, 0, 0, 0, 0, x, z); } }
@@ -48,7 +49,7 @@ struct Builder {
         u32 i = l.idx(x, z); int b = l.blk[i]; float H = blockH(b, l.data[i]), y0 = l.lvl[i], y1 = y0 + H; bool nat = naturalBlock(b); int op = 0; bool nearO = false; float nb[4]; bool draw[4];
         for (int d = 0; d < 4; d++) { int X = x + DX[d], Z = z + DZ[d]; bool in = l.in(X, Z); int k = in ? l.blk[l.idx(X, Z)] : B_BEDROCK; nb[d] = !in ? y0 : (k ? (float)l.L(X, Z) : groundY(l, X, Z)); draw[d] = false; if (!k) { op |= 1 << d; draw[d] = true; } else if (columnY(l, X, Z) < y1 - .03f || naturalBlock(k) != nat) { draw[d] = true; nb[d] = std::min(nb[d], (float)y0); } }
         { for (int j = -4; j <= 4 && !nearO; j++) for (int k = -4; k <= 4; k++) if (l.in(x + k, z + j) && !l.blk[l.idx(x + k, z + j)] && (nat || l.gnd[l.idx(x + k, z + j)] >= G_WOOD)) { nearO = true; break; } if (nearO) for (int d = 0; d < 4; d++) draw[d] = true; }
-        int hc = nearO ? clampT((int)std::lround(H * 24), 1, 255) : 0, side = 64 + b * 2, top = 65 + b * 2; if (const int pv = minas::paredeVista(l, x, z, b)) { side = pv; top = pv + 1; } if (l.kind == LK_SURFACE && nat) { int gr = l.gnd[i]; (void)gr; }
+        int hc = nearO ? clampT((int)std::lround(H * 24), 1, 255) : 0, side = 64 + b * 2, top = 65 + b * 2; if (const int pv = minas::paredeVista(l, x, z, b)) { side = pv; top = pv + 1; } if (const int q = masm2::paredeVista(l, x, z, b)) { side = q; top = masm2::topoDe(q); } if (l.kind == LK_SURFACE && nat) { int gr = l.gnd[i]; (void)gr; }
         outline(o, x, z, op, nat ? .36f : 0.f, nat && op); int n = (int)o.size(); float bev = nat ? .20f : 0.f, rb = 1 - bev / H; V3 up(0, 1, 0); static vector<V2> in; in.resize(n); V2 c(0, 0); float dk[4] = { cornerDark(x, z), cornerDark(x + 1, z), cornerDark(x + 1, z + 1), cornerDark(x, z + 1) };
         auto dark = [&](float px, float pz) { float u = clampf(px - x), v = clampf(pz - z); return lerpf(lerpf(dk[0], dk[1], u), lerpf(dk[3], dk[2], u), v); };
         for (int k = 0; k < n; k++) { V2 q(o[k].x, o[k].z); if (nat) { float u = q.x - x, v = q.y - z; if ((op & 1) && v < .36f) q.y += .15f; if ((op & 4) && v > .64f) q.y -= .15f; if ((op & 8) && u < .36f) q.x += .15f; if ((op & 2) && u > .64f) q.x -= .15f; } in[k] = q; c = c + q; } c = c * (1.f / n);
