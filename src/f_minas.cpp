@@ -1,3 +1,25 @@
-// Minas e cavernas da 2.0: biomas, minas antigas, veios especiais e o que acontece la embaixo
-#include "frentes.h"
-Frente frenteMinas() { Frente f; f.nome = "minas"; return f; }
+// Minas e cavernas da 2.0: biomas, minas antigas, veios especiais e o que acontece la embaixo. Aqui so as ligacoes com o resto do jogo
+#include "minas.h"
+#include "gen.h"
+using namespace minas;
+void genPartes(Gen& g, Layer**& L, WorldInfo*& W, u32& s); // gen.cpp: o que o gerador deixa as frentes verem
+static Est GER; static u32 GERS = 0; static bool temGer = false; // entregue pelo gerador, que roda fora da linha principal; pronto() recolhe
+static void gera(Gen& g, int passo) { if (passo != 2) return; Layer** L; WorldInfo* W; u32 s; genPartes(g, L, W, s); const double t0 = nowSec(); GER = Est(); GER.versao = 1; semeiaBiomas(L, *W, s, false, V3(-9999, 0, -9999), GER.man, W->pois); GERS = s; temGer = true; logf("  minas: %d saloes em %.2fs", (int)GER.man.size(), nowSec() - t0); }
+static void zera() { E = Est(); indexa(); bioZera(); }
+static void io(Ar& a) { a & E.versao; a.vec(E.man, [&](Manch& m) { a & m.tipo; a & m.cam; a & m.r; a & m.visto; a & m.x; a & m.z; a & m.sem; a & m.cor; a & m.feito; a & m.sobra; if (!a.wr && (m.tipo >= BI_TOTAL || m.cam > 3)) m.tipo = 0; }); a.vec(E.minas, [&](Mina& m) { a & m.cam; a & m.caso; a & m.visto; a & m.feito; a & m.x; a & m.z; a & m.sem; a & m.ex; a & m.ez; a & m.elev; a & m.fundo; a & m.passo; a & m.reg; a & m.nome; }); a.vec(E.carros, [&](Carro& c) { a & c.cam; a & c.dir; a & c.cheio; a & c.mina; a & c.x; a & c.z; }); for (i32& q : E.conta) a & q; }
+static void pronto() {
+    if (temGer && GERS == G.seed) E = GER; GER = Est(); temGer = false; Layer* L[4] = {}; for (int k = 0; k < 4; k++) { auto it = G.layers.find(k); if (it == G.layers.end()) { indexa(); return; } L[k] = it->second.get(); }
+    if (E.versao < 1) { /* jornada de antes dos biomas: so onde ninguem pisou, e uma vez so */ const double t0 = nowSec(); semeiaBiomas(L, G.W, G.seed, true, G.cur && G.cur->id <= 3 ? P.p : V3(-9999, 0, -9999), E.man, G.W.pois); E.versao = 1; logf("minas: %d saloes novos em jornada antiga, %.2fs", (int)E.man.size(), nowSec() - t0); } indexa();
+}
+static void quadro(float dt) { bioQuadro(dt); } static void desenha() { bioDesenha(); }
+static string rotulo(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { return bioRotulo(l, x, z, d, e); } static bool usa(Layer& l, int x, int z, const ObjDef& d, TileEnt* e) { return bioUsa(l, x, z, d, e); }
+static void quebrou(Layer& l, int x, int z, const ObjDef& d) { bioQuebrou(l, x, z, d); }
+static void objetos() {
+    objetosBio();
+#ifndef SEM_TESTE
+    comandosDev()["minas"] = [](const vector<string>&) { /* quantos saloes de cada bioma ha em cada camada */ int n[4][BI_TOTAL] = {}; for (auto& m : E.man) n[m.cam & 3][m.tipo]++; for (int b = 1; b < BI_TOTAL; b++) logf("bioma %2d %-22s c1 %3d  c2 %3d  c3 %3d", b, bios[b].nome[0], n[1][b], n[2][b], n[3][b]); logf("total %d", (int)E.man.size()); };
+    comandosDev()["vaibio"] = [](const vector<string>& a) { /* vaibio tipo [n dx dz]: o n-esimo salao daquele bioma */ const int b = a.size() > 1 ? atoi(a[1].c_str()) : 1; int n = a.size() > 2 ? atoi(a[2].c_str()) : 0; const float dx = a.size() > 3 ? (float)atof(a[3].c_str()) : 0, dz = a.size() > 4 ? (float)atof(a[4].c_str()) : 0; for (auto& m : E.man) if (m.tipo == b && n-- == 0) { logf("vaibio %d: %s, camada %d em %d %d raio %d", b, manchaNome(m).c_str(), m.cam, m.x, m.z, m.r); livre::vai(m.cam, V3(m.x + .5f + dx, 0, m.z + .5f + dz), ""); return; } logf("vaibio: nao ha"); };
+    comandosDev()["mostra"] = [](const vector<string>& a) { /* mostra prefixo colunas passox passoz [pular]: mesa plana com os objetos cuja chave comeca assim */ Layer& l = *G.cur; const int co = atoi(a[2].c_str()), px = atoi(a[3].c_str()), pz = atoi(a[4].c_str()); int pula = a.size() > 5 ? atoi(a[5].c_str()) : 0; const int cx = ifloor(P.p.x), cz = ifloor(P.p.z), lv = 4; for (int z = cz - 30; z <= cz + 30; z++) for (int x = cx - 40; x <= cx + 40; x++) { const u32 i = l.idx(x, z); l.blk[i] = 0; l.obj[i] = 0; l.ents.erase(i); l.gnd[i] = l.kind == LK_CAVE ? GC_STONE : G_STONEF; l.lvl[i] = lv; l.data[i] = 0; } for (int z = cz - 32; z <= cz + 32; z += 6) for (int x = cx - 42; x <= cx + 42; x += 6) l.touch(x, z, 8); int n = 0; string s; for (int i = 1; i < (int)objs.size(); i++) if (!objs[i].key.compare(0, a[1].size(), a[1])) { const ObjDef& d = objs[i]; for (size_t v = 0; v < (d.rnd || d.mesh.size() > 1 ? d.mesh.size() : 1); v++) { if (pula-- > 0) continue; const int c = n % co, r = n / co; int x = cx - (co - 1) * px / 2 + c * px, z = cz - 3 - r * pz; for (int k = 0; k < 40 && (int)(hash2(x, z, 20) % std::max<size_t>(1, d.mesh.size())) != (int)v; k++) x = cx - (co - 1) * px / 2 + c * px + (k % 3 - 1), z = cz - 3 - r * pz + k / 3 % 3 - 1; placeObj(l, x, z, i, 0); s += d.key + "/" + std::to_string(v) + " "; n++; if (n % co == 0) s += "| "; if (r > 6) break; } } logf("mostra: %s", s.c_str()); P.p.y = lv; };
+#endif
+}
+Frente frenteMinas() { Frente f; f.nome = "minas"; f.objetos = objetos; f.itens = itensBio; f.zera = zera; f.io = io; f.pronto = pronto; f.quadro = quadro; f.desenha = desenha; f.rotulo = rotulo; f.usa = usa; f.quebrou = quebrou; f.gera = gera; return f; }

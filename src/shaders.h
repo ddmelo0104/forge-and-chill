@@ -97,11 +97,11 @@ static const char* VS_TERR = R"GLSL(
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in uint aKind; layout(location=3) in uvec4 aM; layout(location=4) in vec2 aUV; layout(location=5) in ivec2 aCell;
 uniform vec2 uBack0, uBack1; uniform float uBackT;
 out vec3 vN; out vec3 vW; flat out uint vK; flat out uvec4 vM; out vec2 vUV; out float vDark; flat out ivec2 vC;
-float should(vec2 dir, ivec2 c, float H, bool bl){ for(int d=1;d<=4;d++){ ivec2 q=c+ivec2(round(dir*float(d))); vec4 k=cellAt(q); if(k.b*255.<128. && (!bl||k.r*255.>39.5)) { return min(H,float(d)-(bl?.52:.66)); } } return H; }
+float should(vec2 dir, ivec2 c, float H, bool bl){ for(int d=1;d<=4;d++){ ivec2 q=c+ivec2(round(dir*float(d))); vec4 k=cellAt(q); if(k.b*255.<128. && (!bl||(k.r*255.>39.5&&k.r*255.<127.5))) { return min(H,float(d)-(bl?.52:.66)); } } return H; }
 void main(){
   vec3 p=aPos; vK=aKind; vM=aM; vUV=aUV; vN=aNrm; vC=aCell; vDark=float(aM.z)/255.;
   if(aKind>=2u && aM.w>0u){ // parede natural: aM.w = altura*24; base = y - altura
-    float H=float(aM.w)/24.; bool bl=aM.x>=101u; float h0=should(uBack0,aCell,H,bl); float h1=uBackT>0.?should(uBack1,aCell,H,bl):h0; float hh=mix(h0,h1,uBackT);
+    float H=float(aM.w)/24.; bool bl=aM.x>=101u&&aM.x<128u; float h0=should(uBack0,aCell,H,bl); float h1=uBackT>0.?should(uBack1,aCell,H,bl):h0; float hh=mix(h0,h1,uBackT);
     p.y+=(hh-H)*aUV.y; // aUV.y = altura relativa do vertice (0..1)
   }
   vW=p; gl_Position=uVP*vec4(p,1.);
@@ -109,7 +109,7 @@ void main(){
 )GLSL";
 static const char* FS_TERR = R"GLSL(
 in vec3 vN; in vec3 vW; flat in uint vK; flat in uvec4 vM; in vec2 vUV; in float vDark; flat in ivec2 vC;
-uniform sampler2DArray uTiles; uniform float uRank[64]; uniform vec3 uTinta[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
+uniform sampler2DArray uTiles; uniform float uRank[176]; uniform vec3 uTinta[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
 vec4 tile(int layer, ivec2 t){ return texelFetch(uTiles, ivec3(((t.x%64)+64)%64,((t.y%48)+48)%48,layer),0); }
 int typeAt(ivec2 tx, float lvl, int own){ if(uRank[own]>=40.) return own; vec2 tc=(vec2(tx)+.5)/vec2(16.,12.); float a=vn(vec2(tx)*.23), b=vn(vec2(tx)*.23+31.7); vec2 w=tc+(vec2(a,b)-.5)*.85+(vec2(h21(vec2(tx)),h21(vec2(tx)+9.))-.5)*.16; ivec2 c=ivec2(floor(w)); vec4 k=cellAt(c); if(k.b*255.>=128.||abs(k.g*255./12.-lvl)>.3) return own; int t=int(k.r*255.+.5); if(uRank[t]>=40.) return own; return t; }
