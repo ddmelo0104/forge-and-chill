@@ -15,6 +15,6 @@ struct Ingr { string nome; u8 g = 0, classe = CL_BICHO, sabor = SB_ESTRANHO, ef 
 struct EfV { u8 ef; float v; };
 struct Prato { string nome, desc; int estrelas = 1, combo = -1, porcoes = 1, cura = 0, valor = 1; vector<EfV> bons, ruins; float dur = 60; Col c, c2; float ef(int e) const { for (auto& q : bons) if (q.ef == e) return q.v; return 0; } float ru(int e) const { for (auto& q : ruins) if (q.ef == e) return q.v; return 0; } };
 extern const PratoDef pratoDefs[PR_COUNT]; extern const EfDef efDefs[EF_COUNT]; extern const RuimDef ruimDefs[RU_COUNT]; extern const ComboDef comboDefs[CB_COUNT]; extern const char* saborNome[SB_COUNT], * classeNome[CL_COUNT];
-bool vaiNaPanela(int id); const Ingr& ingrDe(int id); string efTexto(const EfV& e); string ruimTexto(const EfV& e); string dicaIngr(int id);
+vector<std::pair<string, Ingr>>& ingrNovos(); /* ingredientes das frentes: chave e jeito */ bool vaiNaPanela(int id); const Ingr& ingrDe(int id); string efTexto(const EfV& e); string ruimTexto(const EfV& e); string dicaIngr(int id);
 Item fazPrato(int tipo, const vector<int>& ids); const Prato& pratoDe(const Item& it); void arrumaPrato(Item& it); bool mesmoPrato(const Item& a, const Item& b); // o primeiro ingrediente manda na figura e no nome; a ordem dos outros nao importa
 MB pratoMalha(int tipo, int ing); int pratoMesh(const Item& it); // art_prato.cpp
