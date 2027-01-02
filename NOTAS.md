@@ -93,6 +93,18 @@ visto de cima com acabamento de pixel art. Todo o texto do jogo em português do
 - Cabelos dos moradores ficam entre 0 e 9: `rosto.cpp` so desenha esses no retrato da conversa.
 - Roteiros uteis: `criar`, `espelho`, `look campo valor`, `abac n`, `atua n`, `prova tipo`, `gira angulo`, `fere n`, `semente`. Galerias da bancada: `perto0` a `perto2`, `seguraN`, `golpeN`, `andaN`, `gestoN`, `rola0`.
 
+## Versao 2.0: seis frentes
+- `frentes.h/.cpp`: cada frente e um modulo (`f_saque`, `f_armas`, `f_masm`, `f_minas`, `f_mapa`, `f_vida`) que entrega uma `Frente` com ganchos: `objetos`, `itens`, `receitas`, `criaturas`, `zera`, `io`, `pronto`, `entrou`, `dia`, `quadro`, `desenha`, `painel`, `tela`, `rotulo/usa`, `atributos`, `acertou`, `apanhou`, `rolou`, `morreu`, `quebrou`, `cavou`, `gera`. O nucleo chama todas na mesma ordem; a ordem e tambem a dos blocos da jornada (secoes 12 e 13), cada um com o proprio tamanho. Frente nova entra no fim.
+- Registros que qualquer frente usa: `acoesLivres()` (aba Novidades do F1), `ajudas()`, `paginas()` (paginas do diario), `comandosDev()` (so nos testes), `novoObj/novoItem/novoMon/novaReceita` (sempre no fim das tabelas; a jornada casa por chave).
+- Faixas reservadas: peca (`TileEnt`) 40-49 saque, 50-59 armas, 60-79 masmorras, 80-99 minas, 100-109 mapa, 110-139 vida. `Item.ex[4]`: 0 conjunto+1, 1 origem+1, 2 armas, 3 livre.
+- Mapa: `mundo.cpp` faz o relevo das 12 terras (serras na divisa, quatro pontes, gargantas, tuneis) e as 36 sub-regioes (`mapa::sub`); marcos em `marcos.cpp`; tela em `mapa_tela.cpp`. Jornada antiga fica com o mapa dela (`mapa::novo()` falso). O gerador chama `frentes::gera` em tres passos: 0 relevo, 1 depois do mato, 2 depois das cavernas.
+- Saque: `saque::poe` poe um bau, `saque::rola` sorteia, `saque::mostra` abre a tela, `saque::escolha` da um de tres. Reliquias em `reliquias.cpp` (numeros no texto e no efeito saem da mesma conta), conjuntos em `conjuntos.cpp`, lendarias de bau em `lendas.cpp`.
+- Armas: sequencias e equilibrio em `golpes.cpp` (tabela `EQ`: dano e quanto o resto do grupo leva), maestria em `maestria.cpp`.
+- Masmorras: salas em `gen_salas.inl` e `salas2.cpp`, bencaos em `bencao.cpp` (valem ate sair; alvo de forca: +35% com quatro, +45% com as de preco), caras em `tex`/`gen_masm.inl`, guardioes em `guardioes.cpp`, andares e formas em `gen_alto.inl` e `formas.cpp`, covis em `covis.cpp`.
+- Minas: lugares em `minas_bio.cpp`, minas antigas em `minas_velha.cpp`, cavar em `minas_cavar.cpp` e `minas_golpe.cpp`, criaturas em `minas_fera.cpp` e `minas_bicho.cpp`, gente em `minas_gente.cpp`, livro em `minas_livro.cpp`. Jornada antiga ganha tudo ao abrir.
+- Vida: lugares em `lugares.cpp`, bichos em `fauna.cpp`, cenas em `cenas.cpp`, viajantes, folhas, colheita e ambiente nos arquivos de mesmo nome. Regra de ouro, medida por `ouro`: lugar novo em 30 s e algo a fazer em 60 s de caminhada, em todas as terras.
+- Provas uteis: `confere` (grava, le e compara), `masmorras n` (sorteia n e confere o caminho), `fuzz n semente` (mexe ao acaso), `duelo`, `ouro`, `mundo`. Com fuzz a jornada pode acabar no titulo: `gravou 0` ai nao e erro.
+
 ## Regioes novas e dificuldade (1.7)
 - `R_CEU` (14, nivel 12) e `R_RUBRO` (15, nivel 25) so nascem em jornadas novas. Cidades `TW_CEU` e `TW_RUBRO`; as antigas ficam com 12 cidades e o mapa delas: nunca supor o tamanho, usar `W.towns.size()` e `l.w`.
 - Ilhas: `G_VOID` com nivel `NUVEM` e o mar de nuvens (liquido 5 no shader). `regioes.cpp` cuida dos sopros de vento, do resgate de quem cai na nuvem, da Fonte Rubra e do pisoteio. So a Raposa-do-Vento (montaria 14) anda na nuvem.

@@ -1,4 +1,4 @@
-﻿FORGE & CHILL 1.7
+﻿FORGE & CHILL 2.0
 Minere. Forje. Funda. Volte para jantar.
 ========================================
 
@@ -24,7 +24,8 @@ CONTROLES
   W A S D ............ andar
   Mouse .............. mirar
   Clique esquerdo .... usar o item da mão (atacar, minerar, construir, plantar)
-  Clique direito ..... habilidade da arma
+  Clique direito ..... habilidade da arma. Segurar e soltar dá o golpe
+                       carregado (a partir da maestria 2)
   F .................. habilidade herdada numa fusão
   Espaço ............. rolar (no último instante antes do golpe, vira esquiva
                        perfeita: tempo lento e próximo golpe crítico)
@@ -36,6 +37,8 @@ CONTROLES
   1 a 0, roda ........ escolher item da barra
   + e - .............. zoom (ou Ctrl + roda)
   Tab / C / M / J .... mochila / criação / mapa / diário
+                       (na masmorra, M abre a planta)
+  Alt esquerdo ....... nomes do que está no chão
   Esc ................ pausa e opções
   F1 ................. menu livre
   F11 / F12 .......... tela cheia / foto
@@ -46,7 +49,7 @@ CONTROLES
   giram a câmera, seta para cima abre o mapa.
 
 MENU LIVRE (TUDO LIBERADO PARA TESTAR)
-  F1 abre e fecha, ou Esc > Menu livre. São onze abas:
+  F1 abre e fecha, ou Esc > Menu livre. As abas:
     Poderes ...... invencível, golpe fatal, atravessar tudo, velocidade,
                    tudo de graça, obra livre, relógio e clima parados...
     Herói ........ moedas, vida, mochila, ofícios e efeitos
@@ -55,7 +58,8 @@ MENU LIVRE (TUDO LIBERADO PARA TESTAR)
     Viajar ....... cidades, regiões, covis, segredos, Abismo e arena
     Mundo ........ hora, clima, acontecimentos e encontros de estrada
     Criaturas .... traz qualquer criatura ou chefe, ou some com todas
-    Montarias, Pessoas, Progresso e Jornada
+    Novidades .... tudo o que entrou na 2.0, para ver na hora
+    Cozinha, Masmorras, Montarias, Pessoas, Progresso e Jornada
 
   Atalhos, depois de abrir o menu uma vez na jornada:
     F2 invencível          F3 atravessar tudo     F4 velocidade
@@ -114,6 +118,68 @@ COISAS PARA FAZER ENTRE UMA MINA E OUTRA
     A guilda vende outra, se você perder.
   - Batizar uma arma: na bigorna de reforja.
   - Mudar de cara, cabelo ou roupa: Esc > Mudar a aparência.
+
+NOVIDADES DA 2.0  (todas as jornadas continuam valendo)
+  O mapa redesenhado só aparece em jornada nova. Todo o resto chega também às
+  antigas: baús, armas, masmorras, minas, bichos, viajantes e lugares.
+
+  Saque
+  - Abrir um baú agora é um acontecimento: cada baú abre do seu jeito, os
+    itens saltam um a um e a tela compara tudo com o que você usa.
+  - Onze tipos de baú, cada um com assunto próprio, trancados por cadeado,
+    runas, sangue ou vigia. E há o baú que respira.
+  - Quarenta relíquias, que mudam gestos como rolar, cavar e apanhar. Três
+    agem por vez.
+  - Dez conjuntos de roupa, doze lendárias que só saem de baú e prêmios de
+    "leve um destes três".
+  - Achado raro solta uma coluna de luz. Alt esquerdo mostra os nomes.
+  - Diário > Tesouros: a coleção, as pistas e os prêmios.
+
+  Armas
+  - Os 26 tipos foram refeitos: cada um tem sequência própria de golpes, um
+    último golpe só dele e outro para logo depois de rolar.
+  - Maestria de 1 a 10 por tipo: golpe carregado (segure o botão direito),
+    variações da habilidade e, no fim, a arma acorda.
+  - A arma muda de forma com metais melhores e com +3, +6 e +9.
+
+  Mapa
+  - Mundo redesenhado: serras, rios e mar separam as terras, com pontes,
+    gargantas e túneis para passar de uma a outra.
+  - Cada terra tem três partes com nome, mato e chão próprios: 36 ao todo.
+  - Doze marcos gigantes, que se veem de longe.
+  - Mapa-múndi novo, com relevo, legenda que liga e desliga, e nuvens onde
+    você ainda não pisou.
+
+  Masmorras
+  - Oito tipos, cada um com a sua cara, a sua luz e um perigo só dele.
+  - Altares com 44 bênçãos: limpe a sala e leve uma carta de três.
+  - Doze salas de desafio e uma de descanso, com sopa, antes do guardião.
+  - Guardiões com nome, chegada e golpes próprios, avisados no chão.
+  - As lendárias têm segundo andar, e quatro formas novas brotam no mundo:
+    torre, fenda, caçada e cofre.
+  - A última sala antes de cada chefe conta quem mora ali.
+  - M abre a planta da masmorra.
+
+  Minas e cavernas
+  - Dezessete lugares debaixo da terra, cada um com luz, chão e segredo.
+  - Dezoito minas antigas para reabrir, com vagonete e elevador.
+  - Cavar responde: parede oca, veio que canta, desabamento e outros. O veio
+    brilha no ponto fraco: acerte ali e ele rende mais.
+  - Onze criaturas que só vivem lá embaixo, e gente: quem se perdeu, uma
+    toupeira que vende, um acampamento, um rival atrás do mesmo veio.
+  - Diário > Pedras: minérios, cavernas e minas, com prêmios.
+
+  Vida
+  - Quase cinquenta tipos de lugar na beira do caminho, cada um com um gesto.
+  - Bichos mansos que comem na sua mão e acham coisas para você, e os
+    dourados, que levam a um tesouro.
+  - Gente no caminho: cenas que já começaram quando você chega.
+  - Viajantes que andam de cidade em cidade, lembram de você e contam a
+    própria história aos poucos.
+  - 44 folhas de diário perdidas, em 9 histórias curtas (Diário > Folhas).
+  - 19 plantas que só nascem numa região cada, para a panela e as poções.
+
+  O menu livre (F1) ganhou a aba Novidades, para ver tudo isso na hora.
 
 NOVIDADES DA 1.7  (todas as jornadas continuam valendo)
   As regiões e os minérios novos aparecem em jornadas novas. A dificuldade e o
