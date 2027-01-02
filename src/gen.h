@@ -10,7 +10,7 @@ enum LayerId { LID_SURF = 0, LID_CAVE1, LID_CAVE2, LID_CAVE3, LID_DUNGEON = 10, 
 inline bool ehMasm(int id) { return id >= LID_MASM && id < LID_ABYSS; }
 // ---------- masmorras feitas na hora ----------
 enum MmTipo { MM_CRIPTA = 0, MM_MINA, MM_TEMPLO, MM_COVIL, MM_ADEGA, MM_OFICINA, MM_JARDIM, MM_FORTE, MM_TIPOS }; // vao para o disco como numero: so acrescentar no fim
-enum MmForma { FM_SALAS = 0, FM_GRUTA, FM_LABIRINTO, FM_CRUZ, FM_ILHAS, FM_PROVACAO, FM_ANEL, FM_FORMAS };
+enum MmForma { FM_SALAS = 0, FM_GRUTA, FM_LABIRINTO, FM_CRUZ, FM_ILHAS, FM_PROVACAO, FM_ANEL, FM_TORRE, FM_FENDA, FM_CACADA, FM_COFRE, FM_FORMAS };
 enum MmMod { MO_ESCURA = 0, MO_INFESTADA, MO_NOBRE, MO_TESOURO, MO_INSTAVEL, MO_ASSOMBRADA, MO_MINERAL, MO_BENTA, MO_RELOGIO, MO_FURIA, MO_ALAGADA, MO_MODS }; // bits de Masm::mods
 enum MmSala { SL_LUTA = 0, SL_INICIO, SL_GUARDA, SL_TESOURO, SL_EMBOSCADA, SL_ENIGMA, SL_COZINHA, SL_FORJA, SL_SANTUARIO, SL_LIVROS, SL_NINHO, SL_ARMADILHA, SL_FONTE, SL_PACTO, SL_VEIO, SL_HORTA, SL_SALAS };
 struct Masm { int id = 0, layer = 0, x = 0, z = 0; u32 seed = 1; int reg = 0, tipo = 0, forma = 0, grau = 0, mods = 0, nivel = 0 /* 0: decide na primeira visita */; bool fixa = false, limpa = false, entrou = false, vista = false; float morre = 0, relogio = 0; string nome; }; // grau 0 esquecida 1 rara 2 epica 3 lendaria

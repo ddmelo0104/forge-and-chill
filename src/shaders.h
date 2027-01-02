@@ -109,10 +109,12 @@ void main(){
 )GLSL";
 static const char* FS_TERR = R"GLSL(
 in vec3 vN; in vec3 vW; flat in uint vK; flat in uvec4 vM; in vec2 vUV; in float vDark; flat in ivec2 vC;
-uniform sampler2DArray uTiles; uniform float uRank[176]; uniform vec3 uTinta[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
+uniform sampler2DArray uTiles; uniform float uRank[176]; uniform vec3 uMasm; uniform vec3 uTinta[64]; uniform vec4 uCut; uniform float uCutY; uniform float uSnow,uWet;
 layout(location=0) out vec4 o0; layout(location=1) out vec4 o1;
-vec4 tile(int layer, ivec2 t){ return texelFetch(uTiles, ivec3(((t.x%64)+64)%64,((t.y%48)+48)%48,layer),0); }
-int typeAt(ivec2 tx, float lvl, int own){ if(uRank[own]>=40.) return own; vec2 tc=(vec2(tx)+.5)/vec2(16.,12.); float a=vn(vec2(tx)*.23), b=vn(vec2(tx)*.23+31.7); vec2 w=tc+(vec2(a,b)-.5)*.85+(vec2(h21(vec2(tx)),h21(vec2(tx)+9.))-.5)*.16; ivec2 c=ivec2(floor(w)); vec4 k=cellAt(c); if(k.b*255.>=128.||abs(k.g*255./12.-lvl)>.3) return own; int t=int(k.r*255.+.5); if(uRank[t]>=40.) return own; return t; }
+const float RKM[16]=float[16](6.1,8.3, 9.1,44., 42.,45., 9.5,12.1, 6.7,43., 41.,46., 24.5,6.9, 6.3,47.);
+float RK(int g){ return g<176?uRank[g]:(g>=184&&g<200?RKM[g-184]:5.); } /* a ordem dos pisos das masmorras mora aqui: a tabela de fora ja encheu */
+vec4 tile(int layer, ivec2 t){ vec4 c=texelFetch(uTiles, ivec3(((t.x%64)+64)%64,t.y-48*int(floor(float(t.y)/48.)),layer),0) /* resto de numero negativo muda de placa para placa: conta com floor */; if(layer>=184) c.rgb*=uMasm; return c; }
+int typeAt(ivec2 tx, float lvl, int own){ if(RK(own)>=40.) return own; vec2 tc=(vec2(tx)+.5)/vec2(16.,12.); float a=vn(vec2(tx)*.23), b=vn(vec2(tx)*.23+31.7); vec2 w=tc+(vec2(a,b)-.5)*.85+(vec2(h21(vec2(tx)),h21(vec2(tx)+9.))-.5)*.16; ivec2 c=ivec2(floor(w)); vec4 k=cellAt(c); if(k.b*255.>=128.||abs(k.g*255./12.-lvl)>.3) return own; int t=int(k.r*255.+.5); if(RK(t)>=40.) return own; return t; }
 void main(){
 #ifndef SHADOWPASS
   float by=bayer(gl_FragCoord.xy);
@@ -120,14 +122,14 @@ void main(){
   vec3 n=normalize(vN); vec4 c; float e=0.; float mc=0.; ivec2 tx=ivec2(floor(vW.xz*vec2(16.,12.)+.001));
   if(vK==0u){
     float lvl=vW.y; int own=int(vM.x); int t=typeAt(tx,lvl,own); c=tile(t,tx); if(vM.w>0u) c.rgb*=uTinta[vM.w]; if(vM.y>0u) c.rgb*=mix(vec3(1.),uTinta[vM.y],vDark);
-    float r0=uRank[t]; int tn=typeAt(tx+ivec2(0,-1),lvl,own), ts=typeAt(tx+ivec2(0,1),lvl,own), te=typeAt(tx+ivec2(1,0),lvl,own), tw=typeAt(tx+ivec2(-1,0),lvl,own);
-    if(tn!=t && uRank[tn]>r0) c.rgb*=.66; else if(ts!=t && uRank[ts]<r0) c.rgb*=.78; else if((te!=t&&uRank[te]<r0)||(tw!=t&&uRank[tw]<r0)) c.rgb*=.86; else if(ts!=t && uRank[ts]>r0) c.rgb*=1.1;
+    float r0=RK(t); int tn=typeAt(tx+ivec2(0,-1),lvl,own), ts=typeAt(tx+ivec2(0,1),lvl,own), te=typeAt(tx+ivec2(1,0),lvl,own), tw=typeAt(tx+ivec2(-1,0),lvl,own);
+    if(tn!=t && RK(tn)>r0) c.rgb*=.66; else if(ts!=t && RK(ts)<r0) c.rgb*=.78; else if((te!=t&&RK(te)<r0)||(tw!=t&&RK(tw)<r0)) c.rgb*=.86; else if(ts!=t && RK(ts)>r0) c.rgb*=1.1;
     float big=fb(vec2(tx)/vec2(16.,12.)*.11); float mid=vn(vec2(tx)/vec2(16.,12.)*.6+5.); if(r0>20.){ c.rgb*=mix(vec3(.86,.9,.95),vec3(1.14,1.06,.92),big); c.rgb*=.93+.14*floor(mid*3.)/2.; } else c.rgb*=.92+.16*big;
     if(uSnow>0.){ float k=step(1.-uSnow,vn(vec2(tx)*.13)*.6+h21(vec2(tx))*.4); c.rgb=mix(c.rgb,vec3(.84,.89,.97),k*step(.5,n.y)); }
     float wet=uWet*(.75+.25*mid); c.rgb*=1.-.28*wet; e=c.a<.99?(1.-c.a)*2.:0.;
   } else if(vK==1u){
     ivec2 s=ivec2(floor(vUV)); float fr=2.5+3.5*h21(vec2(s.x,vC.x*7+vC.y))+1.5*sin(float(s.x)*.9); 
-    if(float(s.y)<fr && uRank[int(vM.x)]>20.){ c=tile(int(vM.x),ivec2(s.x,s.y)); c.rgb*=float(s.y)>fr-1.2?.6:.88; } else { c=tile(int(vM.y),s); if(float(s.y)<fr+1.2 && uRank[int(vM.x)]>20.) c.rgb*=.62; }
+    if(float(s.y)<fr && RK(int(vM.x))>20.){ c=tile(int(vM.x),ivec2(s.x,s.y)); c.rgb*=float(s.y)>fr-1.2?.6:.88; } else { c=tile(int(vM.y),s); if(float(s.y)<fr+1.2 && RK(int(vM.x))>20.) c.rgb*=.62; }
     if(uSnow>0.&&float(s.y)<2.+2.*h21(vec2(s.x,3.))) c.rgb=mix(c.rgb,vec3(.84,.89,.97),step(.3,uSnow));
     e=c.a<.99?(1.-c.a)*2.:0.;
   } else if(vK==2u){
