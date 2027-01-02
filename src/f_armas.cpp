@@ -4,6 +4,7 @@
 #include "uidraw.h"
 #include "uikit.h"
 #include <deque>
+Item randomUnique(int tier, Rng& r); /* systems.cpp */
 // ---------- boneco de treino ----------
 static std::unordered_map<u32, double> medQ; static int bonecoDef = 0; static float medT = 0; static double medD = 0; static bool medOn = false;
 static void criaturasA() { MonDef& d = novoMon("boneco_treino", "Boneco de Treino", AI_TURRET, 1000, 0, 0, 1, 1, 0, {}, {}); visualGente(d, [](Look& l) { l.hat = HT_STRAW; l.body = BD_RAGS; l.shirt = hex(0xc8a050); l.skin = hex(0xd8b878); l.hs = HR_NONE; }); d.snd = "wood"; d.r = .35f; bonecoDef = monId("boneco_treino"); }
@@ -39,6 +40,7 @@ static void comandosA() {
     c["passo"] = [=](const vector<string>& a) { /* o proximo golpe e o de numero n da sequencia */ golpePassoTeste(held().type - 1, (int)N(a, 1)); };
     c["aprende"] = [=](const vector<string>& a) { /* aprende x: experiencia na arma da mao, com o aviso de subida */ void mestreGanha(float); mestreGanha((float)N(a, 1, 50)); };
     c["mestre"] = [=](const vector<string>& a) { mestreTeste((int)N(a, 1, 10)); };
+    c["lendabau"] = [=](const vector<string>& a) { /* lendabau [n]: n sorteios de lendario de bau em cada nivel; conta as doze */ Rng r(7); int q[256] = {}, tot = 0; const int n = (int)N(a, 1, 300); for (int t = 1; t <= 10; t++) for (int i = 0; i < n; i++) { const Item it = randomUnique(t, r); tot++; if (it.uniq && lendaDe(it)) q[it.uniq]++; } string s; for (int i = 1; i < 256; i++) if (q[i]) s += fmt("%s %d; ", uniques[i - 1].key, q[i]); logf("lendabau: %d sorteios; %s", tot, s.c_str()); };
     c["placar"] = [=](const vector<string>& a) { const Item& h = held(); double mx = 0; for (auto& q : medQ) mx = std::max(mx, q.second); logf("placar %-16s x%s dps %7.2f  por dano base %6.3f  (dano %.1f ritmo %.2f cota %.3f) em %.1fs", h.type ? wdef(h.type - 1).name : "nada", a.size() > 1 ? a[1].c_str() : "1", medD / std::max(.1f, medT), medD / std::max(.1f, medT) / std::max(.01f, weaponDmg() / std::max(.01f, h.type ? wdef(h.type - 1).dmg : 1.f)), weaponDmg(), h.spd, mx / std::max(1., medD), medT); medOn = false; };
 }
 #endif
