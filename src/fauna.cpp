@@ -144,7 +144,7 @@ static void leves(float dt) {
 }
 void quadro(float dt) {
     if (!G.cur || P.dead >= 0) return; hv = hv * std::exp(-1.5f * dt) + (P.p - hp0) * ((1 - std::exp(-1.5f * dt)) / std::max(.001f, dt)); hv.y = 0; if (distXZ(P.p, hp0) > 4) hv = V3(); hp0 = P.p; paradoT = P.an.spd < .08f ? paradoT + dt : 0; if (G.cur->kind != LK_SURFACE) { AV.clear(); SA.clear(); VO.clear(); return; } if (BX.size() > 90) for (auto it = BX.begin(); it != BX.end();) it = mob(it->first) ? std::next(it) : BX.erase(it);
-    leves(dt); if (!livre::on.vazio && !(G.cur->flag[G.cur->idx(clampT(ifloor(P.p.x), 0, G.cur->w - 1), clampT(ifloor(P.p.z), 0, G.cur->h - 1))] & CF_SAFE)) ouroT -= dt; if (ouroT <= 0) { V3 c; const int r = G.cur->reg(ifloor(P.p.x), ifloor(P.p.z)); if (lugarDe(LIVRE, r, std::max(16.f, viewR() - 4), c) && ouro(c)) ouroT = grng.f(700, 1100); else ouroT = 12; }
+    leves(dt); if (!livre::on.vazio && !(G.cur->flag[G.cur->idx(clampT(ifloor(P.p.x), 0, G.cur->w - 1), clampT(ifloor(P.p.z), 0, G.cur->h - 1))] & CF_SAFE) && !comecando()) ouroT -= dt; if (ouroT <= 0) { V3 c; const int r = G.cur->reg(ifloor(P.p.x), ifloor(P.p.z)); if (lugarDe(LIVRE, r, std::max(16.f, viewR() - 4), c) && ouro(c)) ouroT = grng.f(700, 1100); else ouroT = 12; }
 }
 static int mCoroa = -1; static MB coroaMalha() { MB m; m.mat(MC_METAL).col(0xe0b048, .25f).cyl({ 0,0,0 }, { 0,.07f,0 }, .085f, .095f, 8); for (int i = 0; i < 5; i++) { const float a = i * TAU / 5; m.col(0xf0c860, .3f).cyl({ std::cos(a) * .085f,.06f,std::sin(a) * .085f }, { std::cos(a) * .105f,.15f,std::sin(a) * .105f }, .024f, .006f, 4); } m.col(0xc83040, .5f).ell({ 0,.045f,.095f }, { .022f,.022f,.016f }); return m; }
 void desenha() {

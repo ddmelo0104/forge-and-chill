@@ -1,5 +1,6 @@
 // Reliquias em acao: cada uma muda um gesto (rolar, apanhar, beber, ficar parado...) e mostra o proprio modelo quando age.
 // Dano extra nunca sai de dentro de "acertou": entra na fila e cai no quadro, sempre com noproc e src 77 para nao chamar a si mesmo.
+#include "avisos.h"
 #include "saque_int.h"
 #include <cstring>
 #include "reliquias.h"
@@ -72,9 +73,9 @@ void relPoe(int vaga, int r) { if (vaga < 0 || vaga > 2 || r >= (int)REL.size() 
 string relOnde(int r) { const RelDef& q = REL[r]; string a, b; int na = 0, nb = 0, k = 0; for (int i = 0; i < 16; i++) na += q.regs >> i & 1; for (int i = 0; i < BAUS; i++) nb += q.baus >> i & 1; for (int i = 0; i < 16; i++) if (q.regs >> i & 1) { a += string(k ? k == na - 1 ? " e " : ", " : "") + regionName(i); k++; } k = 0; for (int i = 0; i < BAUS; i++) if (q.baus >> i & 1) { b += string(k ? k == nb - 1 ? " ou " : ", " : "") + BD[i].nome; k++; } return "Terra dela: " + a + ". Prefere " + b + "."; }
 void relGanha(int r, bool quieto) {
     if (r < 0 || r >= (int)REL.size()) return; u8& n = M.rel[r]; const RelDef& q = REL[r]; M.vista[r] = 1; if ((int)G.itemSeen.size() > relItem(r)) G.itemSeen[relItem(r)] = 1;
-    if (n >= 5) { give(mk("essencia", 4 + q.raro * 2)); if (!quieto) toast(string(q.nome) + " já está no auge. Virou essência"); return; }
-    const bool nova = !n, primeira = !relQuantas(); n++; if (!nova) { toast(fmt("%s subiu ao nível %d", q.nome, n)); if (!quieto) snd::ui("saq4", .6f); return; }
-    int v = -1; for (int i = 0; i < 3; i++) if (M.enc[i] < 0) { v = i; break; } if (v >= 0) { relPoe(v, r); toast(primeira ? string("Relíquia! Ela já está agindo. Você usa três por vez: troque na mochila") : string(q.nome) + " foi para um encaixe livre"); } else toast(string(q.nome) + " guardada. Troque as relíquias na mochila"); if (!quieto) snd::ui(q.raro >= 5 ? "saq5" : q.raro == 4 ? "saq4" : "saq3", .7f);
+    if (n >= 5) { give(mk("essencia", 4 + q.raro * 2)); if (!quieto) avisos::noticia(string(q.nome) + " já está no auge. Virou essência"); return; }
+    const bool nova = !n, primeira = !relQuantas(); n++; if (!nova) { avisos::noticia(fmt("%s subiu ao nível %d", q.nome, n)); if (!quieto) snd::ui("saq4", .6f); return; }
+    int v = -1; for (int i = 0; i < 3; i++) if (M.enc[i] < 0) { v = i; break; } if (v >= 0) { relPoe(v, r); avisos::noticia(primeira ? string("Relíquia! Ela já está agindo. Você usa três por vez: troque na mochila") : string(q.nome) + " foi para um encaixe livre"); } else avisos::noticia(string(q.nome) + " guardada. Troque as relíquias na mochila"); if (!quieto) snd::ui(q.raro >= 5 ? "saq5" : q.raro == 4 ? "saq4" : "saq3", .7f);
 }
 bool relPega(const Item& it) { const int r = it.type || !it.ok() ? -1 : relDe(it.id); if (r < 0) return false; for (int i = 0; i < std::max(1, it.n); i++) relGanha(r); return true; }
 int relSorteia(int reg, int bau, Rng& r, bool principal, int raroMin) {

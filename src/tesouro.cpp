@@ -1,4 +1,5 @@
 // Caca ao tesouro: o mapa vira um X no mundo; tres golpes de pa, sobe um bau e, as vezes, os antigos donos
+#include "avisos.h"
 #include "game.h"
 #include "saque.h"
 #include "gen.h"
@@ -20,7 +21,7 @@ void desenterra(int k) {
 }
 bool tesouroAbre() { // verdadeiro se o mapa foi gasto
     vector<Poi*> v; for (auto& p : G.W.pois) if (p.a == 1 && !p.seen) v.push_back(&p); const V3 eu = G.cur->id == 0 ? P.p : G.cur->exitLayer == 0 ? G.cur->exitPos : G.W.spawn;
-    if (!v.empty() && (G.mapas.size() >= 4 || grng.chance(.30f))) { Poi* b = v[0]; for (auto* p : v) if (p->layer == 0 && std::hypot(p->x - eu.x, p->z - eu.z) < std::hypot(b->x - eu.x, b->z - eu.z)) b = p; b->seen = true; toast("O mapa mostra um grande segredo: " + b->name); snd::ui("page"); return true; }
+    if (!v.empty() && (G.mapas.size() >= 4 || grng.chance(.30f))) { Poi* b = v[0]; for (auto* p : v) if (p->layer == 0 && std::hypot(p->x - eu.x, p->z - eu.z) < std::hypot(b->x - eu.x, b->z - eu.z)) b = p; b->seen = true; avisos::noticia("O mapa mostra um grande segredo: " + b->name); snd::ui("page"); return true; }
     if (G.mapas.size() >= 4) { toast("Quatro mapas abertos já é teimosia. Desenterre um antes"); return false; } auto it = G.layers.find(0); if (it == G.layers.end()) return false; Layer& l = *it->second;
     const int rx = clampT(ifloor(eu.x), 0, l.w - 1), rz = clampT(ifloor(eu.z), 0, l.h - 1), teto = std::max(4, regionLevel(l.reg(rx, rz), 0) + 3) + G.emberCount();
     for (int t = 0; t < 9000; t++) { const float a = grng.f(0, TAU), d = grng.f(70, 260 + t * .08f); const int x = ifloor(eu.x + std::cos(a) * d), z = ifloor(eu.z + std::sin(a) * d); if (!l.in(x, z)) continue; const int reg = l.reg(x, z); if (reg == R_MAR || regionLevel(reg, 0) > teto || !chaoBom(l, x, z)) continue; bool perto = false; for (auto& c : G.W.towns) if (c.layer == 0 && std::hypot(c.x - x, c.z - z) < c.r + 16) perto = true; for (auto& o : G.mapas) if (std::hypot(o.x - x, o.z - z) < 40) perto = true; for (auto& p : G.W.pois) if (p.layer == 0 && std::hypot(p.x - x, p.z - z) < 12) perto = true; if (perto) continue;

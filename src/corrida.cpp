@@ -1,4 +1,5 @@
 // Corrida da cidade: uma volta por bandeiras em torno das casas, contra o relogio. Bronze da para fazer a pe; ouro pede montaria e caminho certo
+#include "avisos.h"
 #include "game.h"
 #include "gen.h"
 #include "gfx.h"
@@ -36,7 +37,7 @@ void corridaMenu(int i) {
 }
 void corridaTick(float dt) {
     giro += dt; if (!C.on) return; if (!G.cur || (G.cur->id != 0 && conta <= 0) || P.dead >= 0) { C.on = false; toast("A corrida ficou para trás"); return; }
-    if (conta > 0) { const float a = conta; conta -= dt; if ((int)std::ceil(a) != (int)std::ceil(conta) && conta > 0) { snd::ui("tick", 1.f, .8f); } if (conta <= 0) { snd::ui("gongo", .8f); banner("Já!", "", hex(0xffd060)); } else if (G.cur->id == 0 && distXZ(P.p, largada) > 3) { conta = 0; C.t = 3; toast("Queimou a largada: 3 segundos a mais"); snd::ui("deny"); } C.conta = conta; return; }
+    if (conta > 0) { const float a = conta; conta -= dt; if ((int)std::ceil(a) != (int)std::ceil(conta) && conta > 0) { snd::ui("tick", 1.f, .8f); } if (conta <= 0) { snd::ui("gongo", .8f); avisos::faixaJa("Já!", "", hex(0xffd060)); } else if (G.cur->id == 0 && distXZ(P.p, largada) > 3) { conta = 0; C.t = 3; toast("Queimou a largada: 3 segundos a mais"); snd::ui("deny"); } C.conta = conta; return; }
     C.t += dt; if (C.t > alvo(1) * 1.8f + 10 || distXZ(P.p, B[C.i]) > 110) { C.on = false; toast("As bandeiras foram recolhidas. Tente de novo quando quiser"); snd::ui("deny"); return; }
     if (distXZ(P.p, B[C.i]) < RAIO + (montado() ? .5f : 0)) { C.i++; if (C.i >= C.n) { acaba(); return; } snd::ui("bell", .5f, .9f + C.i * .06f); fx::ring(B[C.i - 1], 1.7f, hex(0xffd060)); fx::burst(B[C.i - 1] + V3(0, 1, 0), 14, hex(0xffe8a0), hex(0xff9030), 3, 2, .7f, PT_STAR, true); }
 }

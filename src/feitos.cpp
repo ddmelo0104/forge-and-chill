@@ -1,4 +1,5 @@
 // Feitos: metas longas em ate tres degraus, com premio no diario, e o renome que elas rendem (titulo, precos melhores e trofeus para a casa)
+#include "avisos.h"
 #include "game.h"
 #include <algorithm>
 #include <cmath>
@@ -87,7 +88,7 @@ void feitosTick(float dt) {
     static float t = 0; static V3 ult; static int cam = -1; if (!G.cur || (t -= dt) > 0) return; t = 1; const float d = distXZ(P.p, ult); if (cam == G.cur->id && d < 25) G.conta[4] += (int)std::lround(d); cam = G.cur->id; ult = P.p;
     if (G.unicos.size() < uniques.size()) G.unicos.resize(uniques.size(), 0); auto marca = [](const Item& it) { if (it.ok() && it.type && it.uniq && it.uniq <= G.unicos.size()) G.unicos[it.uniq - 1] = 1; }; for (auto& it : P.inv) marca(it); for (auto& it : P.eq) marca(it);
     int novos = 0, qual = -1; for (int i = 0; i < (int)feitos().size(); i++) { const int n = feitoNivel(i); int& g = G.feito[i]; if (n > g >> 4) { novos++; qual = i; g = (g & 15) | n << 4; } } conta();
-    if (novos) { toast(novos > 1 ? fmt("%d feitos novos, com prêmio esperando no diário", novos) : string("Feito: ") + feitos()[qual].nome + ". O prêmio está no diário"); snd::ui("shrine", .7f); }
+    if (novos) { avisos::noticia(novos > 1 ? fmt("%d feitos novos, com prêmio esperando no diário", novos) : string("Feito: ") + feitos()[qual].nome + ". O prêmio está no diário"); snd::ui("shrine", .7f); }
 }
 string falaRenome() { // o povo comenta quem ja tem nome
     const int n = renomeNivel(); if (n < 2 || !grng.chance(.05f + n * .015f)) return ""; const string t = renomeNome(n); static const char* f[] = { "Ora, se não é %s. Falaram de você hoje, na fila do pão.", "%s, em carne, osso e fuligem! Entre, entre.", "Minha sobrinha brinca de ser você. Já quebrou dois vasos.", "Disseram que você tinha três metros de altura. Fiquei com o vaso alto à toa.", "%s... Soa bem. Combina com o cheiro de carvão." };

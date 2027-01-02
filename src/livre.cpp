@@ -1,4 +1,5 @@
 // Menu livre: os poderes que valem em qualquer lugar, os atalhos F2 a F8 e o que o menu faz com o mundo. As telas ficam em ui_livre.cpp
+#include "avisos.h"
 #include "game.h"
 #include "input.h"
 namespace livre {
@@ -26,7 +27,7 @@ int some() { int n = 0; for (auto& m : G.mobs) if (!m.pet && !m.gone) { m.gone =
 int traz(int def, int nivel, int n, bool elite) {
     if (def <= 0 || def >= (int)mons.size()) return 0; const MonDef& d = mons[def]; Rng r(grng.next()); V3 q;
     if (d.fl & MF_BOSS) { if (G.bossMob) return 0; if (!nearFree(*G.cur, P.p, 4, 7, r, q) && !nearFree(*G.cur, P.p, 1.5f, 10, r, q)) return 0; G.bossItem = 0; snd::ui("bossroar"); fx::shake(1); fx::tele(0, q, 0, 2.2f, 0, 1.6f, hex(0xff3020)); G.wxT = std::max(G.wxT, 60.f);
-        later(1.6f, [=] { if (G.bossMob) return; Mob& m = spawnMob(def, q, nivel > 0 ? nivel : std::max(mons[def].lvl, curLevel())); m.boss = true; m.awake = true; m.arena = q; m.patT = 1.2f; G.bossMob = m.id; banner(m.D().name, m.D().lore, hex(0xff7060)); fx::burst(q + V3(0, 1, 0), 60, hex(0xffa060), hex(0x801010), 7, 4, .9f, PT_PUFF, true); fx::shake(1); }); return 1; }
+        later(1.6f, [=] { if (G.bossMob) return; Mob& m = spawnMob(def, q, nivel > 0 ? nivel : std::max(mons[def].lvl, curLevel())); m.boss = true; m.awake = true; m.arena = q; m.patT = 1.2f; G.bossMob = m.id; avisos::faixaJa(m.D().name, m.D().lore, hex(0xff7060)); fx::burst(q + V3(0, 1, 0), 60, hex(0xffa060), hex(0x801010), 7, 4, .9f, PT_PUFF, true); fx::shake(1); }); return 1; }
     int k = 0; for (int i = 0; i < n; i++) { const float a = i * TAU / std::max(1, n) + P.yaw, R = 3.f + (n > 4 ? 1.2f : 0); if (!nearFree(*G.cur, P.p + V3(std::sin(a) * R, 0, std::cos(a) * R), 0, 2.5f, r, q) && !nearFree(*G.cur, P.p, 1, 6, r, q)) continue; Mob& m = spawnMob(def, q, nivel > 0 ? nivel : curLevel(), elite); if (d.fl & MF_LIVESTOCK) { m.stock = true; m.home = q; m.homeR = 4; } fx::smoke(q + V3(0, .4f, 0), 5, .7f); k++; } if (k) snd::ui("warp", .3f, 1.5f); return k;
 }
 void esvazia() { for (int i = HOT; i < (int)P.inv.size(); i++) if (!P.inv[i].fav) P.inv[i] = Item(); recalcStats(); }
