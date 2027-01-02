@@ -5,7 +5,7 @@
 #include "external/glad.h"
 
 namespace gfx {
-Env env; Stats stats; float bright = .5f; int W = 640, H = 360, px = 3, winW = 1280, winH = 720, quality = 2; float time = 0; V3 R(1, 0, 0), F(0, 0, 1), UP; float yaw = 0; V3 camTarget; float dofAmount = 0;
+Env env; Stats stats; float bright = .5f; int W = 640, H = 360, px = 3, winW = 1280, winH = 720, quality = 2; float ps = 3, pm = 3; float time = 0; V3 R(1, 0, 0), F(0, 0, 1), UP; float yaw = 0; V3 camTarget; float dofAmount = 0;
 
 struct Prog { GLuint id = 0; std::unordered_map<string, GLint> loc; GLint u(const char* n) { auto it = loc.find(n); if (it != loc.end()) return it->second; GLint l = glGetUniformLocation(id, n); loc[n] = l; return l; } };
 static Prog pProp, pPropS, pSkin, pSkinS, pTerr, pTerrS, pGrass, pSun, pLight, pBlob, pRes, pWater, pPart, pFx, pBloom, pFinal, pIcon;
@@ -43,8 +43,8 @@ static GLuint fboAlb = 0, fboBC = 0;
 static void freeTargets() { GLuint t[] = { tG0, tG1, tDepth, tLight, tA, tB, tBl[0][0], tBl[0][1], tBl[1][0], tBl[1][1], tBl[2][0], tBl[2][1] }; glDeleteTextures(12, t); GLuint f[] = { fboG, fboL, fboA, fboB, fboAlb, fboBC, fboBl[0][0], fboBl[0][1], fboBl[1][0], fboBl[1][1], fboBl[2][0], fboBl[2][1] }; glDeleteFramebuffers(12, f); }
 static bool haveTargets = false;
 static void makeShadow(int s) { if (shSize == s) return; if (shSize) { glDeleteTextures(1, &tSh); glDeleteFramebuffers(1, &fboS); } shSize = s; tSh = tex2(GL_DEPTH_COMPONENT24, s, s, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL); fboS = fbo({}, tSh); }
-void setWindow(int w, int h, int pixel) {
-    winW = std::max(w, 64); winH = std::max(h, 64); px = std::max(1, pixel); int nw = (int)std::ceil(winW / (float)px) + 2, nh = (int)std::ceil(winH / (float)px) + 2; nw += nw & 1; nh += nh & 1; if (haveTargets && nw == W && nh == H) return; if (haveTargets) freeTargets(); haveTargets = true; W = nw; H = nh;
+void setWindow(int w, int h, int pixel, float menor) {
+    winW = std::max(w, 64); winH = std::max(h, 64); px = std::max(1, pixel); ps = (float)px; pm = menor > 0 ? std::min(menor, ps) : ps; int nw = (int)std::ceil(winW / pm) + 2, nh = (int)std::ceil(winH / pm) + 2; nw += nw & 1; nh += nh & 1; if (haveTargets && nw == W && nh == H) return; if (haveTargets) freeTargets(); haveTargets = true; W = nw; H = nh;
     tG0 = tex2(GL_RGBA8, W, H, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST); tG1 = tex2(GL_RGBA8, W, H, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST); tDepth = tex2(GL_DEPTH_COMPONENT24, W, H, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, GL_NEAREST); fboG = fbo({ tG0, tG1 }, tDepth);
     tLight = tex2(GL_RGBA16F, W, H, GL_RGBA, GL_HALF_FLOAT, GL_NEAREST); fboL = fbo({ tLight }, 0); tA = tex2(GL_RGBA16F, W, H, GL_RGBA, GL_HALF_FLOAT, GL_NEAREST); fboA = fbo({ tA }, 0); tB = tex2(GL_RGBA16F, W, H, GL_RGBA, GL_HALF_FLOAT, GL_LINEAR); fboB = fbo({ tB }, tDepth); fboAlb = fbo({ tG0 }, 0); fboBC = fbo({ tB }, 0);
     int w2 = W, h2 = H; for (int i = 0; i < 3; i++) { w2 = std::max(2, w2 / 2); h2 = std::max(2, h2 / 2); bw[i] = w2; bh[i] = h2; for (int k = 0; k < 2; k++) { tBl[i][k] = tex2(GL_RGBA16F, w2, h2, GL_RGBA, GL_HALF_FLOAT, GL_LINEAR); fboBl[i][k] = fbo({ tBl[i][k] }, 0); } }
@@ -80,7 +80,7 @@ void setRanks(const vector<float>& r) { for (size_t i = 0; i < r.size() && i < 6
 
 void begin(V3 target, float y, float dt) {
     time += dt; if (time > 3600.f) time -= 3600.f; yaw = y; camTarget = target; R = V3(std::cos(y), 0, -std::sin(y)); F = V3(std::sin(y), 0, std::cos(y)); UP = V3(-F.x, 1, -F.z) * (16.f / 24.f);
-    float u = 16 * dot(target, R), v = 12 * (dot(target, F) - target.y); ur = std::floor(u); vr = std::floor(v); subx = u - ur; suby = v - vr; blx = (W - winW / (float)px) / 2 + subx; bly = (H - winH / (float)px) / 2 + suby; s0c = dot(target, F) + target.y;
+    float u = 16 * dot(target, R), v = 12 * (dot(target, F) - target.y); ur = std::floor(u); vr = std::floor(v); subx = u - ur; suby = v - vr; blx = (W - winW / ps) / 2 + subx; bly = (H - winH / ps) / 2 + suby; s0c = dot(target, F) + target.y;
     M4 m = M4::id(); m.m[0] = 32.f / W * R.x; m.m[4] = 0; m.m[8] = 32.f / W * R.z; m.m[12] = -2.f * ur / W; m.m[1] = -24.f / H * F.x; m.m[5] = 24.f / H; m.m[9] = -24.f / H * F.z; m.m[13] = 2.f * vr / H; const float Z = 128; m.m[2] = -F.x / Z; m.m[6] = -1 / Z; m.m[10] = -F.z / Z; m.m[14] = s0c / Z; VP = m;
     for (int i : active) ibm[i].clear(); active.clear(); skins.clear(); chunks.clear(); lights.clear(); parts.clear(); fx.clear(); blobs.clear(); cutR = 0;
 }
@@ -111,8 +111,8 @@ float covered(V3 p) { // caixa de cada objeto na tela contra o corpo do heroi (1
         const float cheio = I.quadrado ? 1.f : .86f; float x0 = 16 * (dot(q, R) - eR * cheio), x1 = 16 * (dot(q, R) + eR * cheio), y0 = 12 * (dot(q, F) - eF * .7f - top), y1 = 12 * (dot(q, F) + eF - i.y); float ox2 = std::min(x1, X + 6) - std::max(x0, X - 6), oy2 = std::min(y1, Y) - std::max(y0, Y - 26); if (ox2 <= 0 || oy2 <= 0) continue; best = std::max(best, ox2 / 12 * oy2 / 26); } }
     return best;
 }
-V2 toScreen(V3 p) { float x = 16 * dot(p, R) - ur + W / 2.f, y = 12 * (dot(p, F) - p.y) - vr + H / 2.f; return { (x - blx) * px, (y - bly) * px }; }
-void unproject(float mx, float my, V3& o, V3& d) { float x = mx / px + blx, y = my / px + bly, rr = (x - W / 2.f + ur) / 16, q = (y - H / 2.f + vr) / 12, s = s0c + 40; o = R * rr + F * ((s + q) / 2) + V3(0, (s - q) / 2, 0); d = (F + V3(0, 1, 0)) * -0.5f; }
+V2 toScreen(V3 p) { float x = 16 * dot(p, R) - ur + W / 2.f, y = 12 * (dot(p, F) - p.y) - vr + H / 2.f; return { (x - blx) * ps, (y - bly) * ps }; }
+void unproject(float mx, float my, V3& o, V3& d) { float x = mx / ps + blx, y = my / ps + bly, rr = (x - W / 2.f + ur) / 16, q = (y - H / 2.f + vr) / 12, s = s0c + 40; o = R * rr + F * ((s + q) / 2) + V3(0, (s - q) / 2, 0); d = (F + V3(0, 1, 0)) * -0.5f; }
 V3 snap(V3 p) { float a = 16 * dot(p, R), q = 12 * (dot(p, F) - p.y); return p + R * ((std::round(a) - a) / 16) + F * ((std::round(q) - q) / 12); }
 bool visible(V3 p, float m) { float x = 16 * dot(p, R) - ur + W / 2.f, y = 12 * (dot(p, F) - p.y) - vr + H / 2.f; return x > -m * 16 && x < W + m * 16 && y > -m * 17 && y < H + m * 17; }
 
@@ -182,8 +182,8 @@ bool skip = false; void render() { if (skip) return;
     // --- brilho
     if (env.bloom > 0) { common(pBloom, VP, R, UP); for (int i = 0; i < 3; i++) { bind(pBloom, "uT", 1, GL_TEXTURE_2D, i ? tBl[i - 1][0] : tB); glUniform1i(pBloom.u("uMode"), i ? 2 : 0); full(fboBl[i][0], bw[i], bh[i]); glUniform1i(pBloom.u("uMode"), 1); bind(pBloom, "uT", 1, GL_TEXTURE_2D, tBl[i][0]); glUniform2f(pBloom.u("uD"), 1, 0); full(fboBl[i][1], bw[i], bh[i]); bind(pBloom, "uT", 1, GL_TEXTURE_2D, tBl[i][1]); glUniform2f(pBloom.u("uD"), 0, 1); full(fboBl[i][0], bw[i], bh[i]); } }
     // --- tela final
-    common(pFinal, VP, R, UP); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, tB); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST); bind(pFinal, "uScene", 1, GL_TEXTURE_2D, tB); bind(pFinal, "uB1", 2, GL_TEXTURE_2D, tBl[0][0]); bind(pFinal, "uB2", 3, GL_TEXTURE_2D, tBl[1][0]); bind(pFinal, "uB3", 4, GL_TEXTURE_2D, tBl[2][0]);
-    glUniform4f(pFinal.u("uBlit"), blx, H - winH / (float)px - bly, (float)px, 0); glUniform2f(pFinal.u("uWin"), (float)winW, (float)winH); glUniform1f(pFinal.u("uBloom"), env.bloom); glUniform1f(pFinal.u("uGam"), std::exp2((.5f - bright) * 1.5f)); glUniform1f(pFinal.u("uSat"), env.sat); glUniform1f(pFinal.u("uCon"), env.contrast); glUniform1f(pFinal.u("uExp"), env.exposure); glUniform1f(pFinal.u("uVig"), env.vignette); glUniform1f(pFinal.u("uHurt"), env.hurt); glUniform1f(pFinal.u("uFlash"), env.flash); glUniform1f(pFinal.u("uFade"), env.fade); glUniform1f(pFinal.u("uDesat"), env.desat); glUniform1f(pFinal.u("uDof"), dofAmount); glUniform1f(pFinal.u("uWarp"), env.warp); U3(pFinal, "uTL", env.tintLow); U3(pFinal, "uTH", env.tintHigh); U3(pFinal, "uFlashC", env.flashCol); full(0, winW, winH);
+    common(pFinal, VP, R, UP); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, tB); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, ps == (float)px ? GL_NEAREST : GL_LINEAR); bind(pFinal, "uScene", 1, GL_TEXTURE_2D, tB); bind(pFinal, "uB1", 2, GL_TEXTURE_2D, tBl[0][0]); bind(pFinal, "uB2", 3, GL_TEXTURE_2D, tBl[1][0]); bind(pFinal, "uB3", 4, GL_TEXTURE_2D, tBl[2][0]);
+    glUniform4f(pFinal.u("uBlit"), blx, H - winH / ps - bly, ps, ps == (float)px ? 0.f : 1.f); glUniform2f(pFinal.u("uWin"), (float)winW, (float)winH); glUniform1f(pFinal.u("uBloom"), env.bloom); glUniform1f(pFinal.u("uGam"), std::exp2((.5f - bright) * 1.5f)); glUniform1f(pFinal.u("uSat"), env.sat); glUniform1f(pFinal.u("uCon"), env.contrast); glUniform1f(pFinal.u("uExp"), env.exposure); glUniform1f(pFinal.u("uVig"), env.vignette); glUniform1f(pFinal.u("uHurt"), env.hurt); glUniform1f(pFinal.u("uFlash"), env.flash); glUniform1f(pFinal.u("uFade"), env.fade); glUniform1f(pFinal.u("uDesat"), env.desat); glUniform1f(pFinal.u("uDof"), dofAmount); glUniform1f(pFinal.u("uWarp"), env.warp); U3(pFinal, "uTL", env.tintLow); U3(pFinal, "uTH", env.tintHigh); U3(pFinal, "uFlashC", env.flashCol); full(0, winW, winH);
     glBindVertexArray(0); glUseProgram(0); for (int i = 5; i >= 0; i--) { glActiveTexture(GL_TEXTURE0 + i); glBindTexture(GL_TEXTURE_2D, 0); glBindTexture(GL_TEXTURE_2D_ARRAY, 0); } glEnable(GL_BLEND); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); glBindBuffer(GL_ARRAY_BUFFER, 0); stats.cpuMs = (nowSec() - t0) * 1000;
 }
 vector<float> ripples;

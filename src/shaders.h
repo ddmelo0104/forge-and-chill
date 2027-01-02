@@ -317,7 +317,7 @@ void main(){ vec2 t=1./vec2(textureSize(uT,0)); if(uMode==0){ vec3 c=vec3(0); fo
 static const char* FS_FINAL = R"GLSL(
 in vec2 vUV; out vec4 o; uniform sampler2D uScene,uB1,uB2,uB3; uniform vec4 uBlit; uniform float uGam,uBloom,uSat,uCon,uExp,uVig,uHurt,uFlash,uFade,uDesat,uDof,uWarp; uniform vec3 uTL,uTH,uFlashC; uniform vec2 uWin;
 void main(){
-  vec2 lp=vUV*uWin/uBlit.z+uBlit.xy; if(uWarp>0.) lp+=vec2(sin(lp.y*.09+uTime*3.),cos(lp.x*.08+uTime*2.6))*uWarp*3.; vec2 uv=(floor(lp)+.5)/uCam.zw, ub=lp/uCam.zw; 
+  vec2 lp=vUV*uWin/uBlit.z+uBlit.xy; if(uWarp>0.) lp+=vec2(sin(lp.y*.09+uTime*3.),cos(lp.x*.08+uTime*2.6))*uWarp*3.; vec2 q0=lp-.5, uv=uBlit.w>0.?(floor(q0)+.5+clamp((fract(q0)-.5)*uBlit.z+.5,0.,1.))/uCam.zw:(floor(lp)+.5)/uCam.zw, ub=lp/uCam.zw; 
   vec3 c=texture(uScene,uv).rgb; float ed=abs(vUV.y-.5)*2.; float df=uDof*smoothstep(.62,1.,ed); if(df>0.){ vec3 s=vec3(0); float w=0.; for(int i=0;i<12;i++){ float a=float(i)*2.4; float r=sqrt(float(i)+.5)*.62*df; vec2 k=vec2(cos(a),sin(a))*r; s+=texture(uScene,(floor(lp+k)+.5)/uCam.zw).rgb; w+=1.; } c=mix(c,s/w,smoothstep(0.,.35,df)); }
   vec3 b=texture(uB1,ub).rgb*.55+texture(uB2,ub).rgb*.75+texture(uB3,ub).rgb*.95; c+=b*uBloom; c*=uExp; 
   c=c/(1.+max(vec3(0.),c-.72)*.62); float l=dot(c,vec3(.299,.587,.114)); c=mix(vec3(l),c,uSat*(1.-uDesat)); c=(c-.42)*uCon+.42; c=max(c,vec3(0.)); c*=mix(uTL,uTH,smoothstep(.05,.75,l));

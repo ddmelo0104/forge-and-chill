@@ -28,6 +28,7 @@ int tintaReg(const Layer& l, int x, int z);         // tinta geral da regiao (0 
 Col tinge(const Layer& l, int x, int z, Col c);     // a mesma tinta numa cor solta (capim da regiao)
 bool mato(const Layer& l, int x, int z, const Capim& G); // rasteiras da sub-regiao; false = usa as da regiao
 V3 olhar();                                         // quanto a camera se deixa puxar pelo marco gigante mais perto
+float recuo(int px, float& menor);                  // escala da camera na chegada a um marco gigante (menor: a mais afastada que ela vai usar)
 bool vazio(const Layer& l, int x, int z);            // celula da pegada de um marco gigante onde nao ha obra no chao
 void ar(float dt);                                  // ar, nevoa e luz da sub-regiao (gfx::env)
 bool novo();                                        // jornada da 2.0 em diante
