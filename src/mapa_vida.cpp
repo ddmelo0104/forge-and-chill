@@ -27,16 +27,17 @@ static void vida(float dt) { // sorteia pontos da tela e solta ali o que for daq
         fx::Part& q = fx::add(p, v, vida, t, o.jeito == VAPOR ? withA(a, 44) : a, o.jeito == VAPOR ? withA(b, 0) : b, o.tipo, o.luz); if (o.jeito == CAI) { q.vr = r.f(-2.4f, 2.4f); q.floor = y + .05f; q.wind = .3f; } else if (o.jeito == VAPOR) q.shrink = false; }
 }
 // ---------- nome da sub-regiao: aparece uma vez ao entrar e some sozinho ----------
-static struct { int onde = 0, cand = 0, sub = 0; float quanto = 0, t = 0, dur = 1; bool nova = false; } av; static float ult[SUB_TOTAL]; static double rel = 0;
+static struct { int onde = 0, cand = 0, sub = 0; float quanto = 0, t = 0, dur = 1; bool nova = false; } av; static float ult[SUB_TOTAL], cala = 0; static double rel = 0;
 void vidaZera() { av.onde = av.cand = av.sub = 0; av.quanto = av.t = 0; for (auto& u : ult) u = -9999; rel = 0; marcosZera(); }
 static const u32 CORSUB[12] = { 0xf0c878, 0x9ad0b8, 0xb4c074, 0xa8d0d8, 0xe8b080, 0xb8dcf4, 0xf0a078, 0xd0b0f4, 0xb4bccc, 0xa4d078, 0xc8e0f0, 0xf08098 };
 static void avisa(float dt) {
-    rel += dt; if (av.t > 0) { av.t -= dt; if (G.bannerT > 0) av.t = std::min(av.t, .35f); } Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); if (!l.in(x, z)) return; const int s = l.flag[l.idx(x, z)] & CF_SAFE ? 0 : sub(l, x, z); if (s != av.cand) { av.cand = s; av.quanto = 0; } else av.quanto += dt;
-    if (av.cand == av.onde || av.quanto < 1.1f) return; if (!s) { if (av.quanto > 5) av.onde = 0; return; } if (G.bannerT > 0 || G.scr != SC_NONE || G.fade > .2f) return; av.onde = s; const bool nova = !(E.vistas >> s & 1); if (!nova && rel - ult[s] < 420) return; // quem fica indo e voltando na beirada nao le o nome toda hora
+    rel += dt; const bool fala = marcosFala(); cala = clampf(cala + (fala ? dt : -dt) * 3); if (fala) { if (cala >= 1 && av.t > 0) av.t = av.dur; /* espera o gigante se apresentar */ } else if (av.t > 0) { av.t -= dt; if (G.bannerT > 0) av.t = std::min(av.t, .35f); } Layer& l = *G.cur; const int x = ifloor(P.p.x), z = ifloor(P.p.z); if (!l.in(x, z)) return; const int s = l.flag[l.idx(x, z)] & CF_SAFE ? 0 : sub(l, x, z); if (s != av.cand) { av.cand = s; av.quanto = 0; } else av.quanto += dt;
+    if (av.cand == av.onde || av.quanto < 1.1f) return; if (!s) { if (av.quanto > 5) av.onde = 0; return; } if (fala || G.bannerT > 0 || G.scr != SC_NONE || G.fade > .2f) return; av.onde = s; const bool nova = !(E.vistas >> s & 1); if (!nova && rel - ult[s] < 420) return; // quem fica indo e voltando na beirada nao le o nome toda hora
     ult[s] = (float)rel; E.vistas |= 1ull << s; av.sub = s; av.nova = nova; av.dur = av.t = nova ? 4.8f : 3.2f; if (nova) { snd::ui("page", .5f, .8f); gainXp(SK_COLETA, 10); }
 }
 void painel() {
-    if (av.t <= 0 || !av.sub || livre::on.limpa || G.scr != SC_NONE) return; using namespace ui; const float u = av.dur - av.t, a = clampf(u / .7f) * clampf(av.t / .9f), k = 1 - std::pow(1 - clampf(u / 1.1f), 3.f); const string n = subNome(av.sub); const Col c = hex(CORSUB[(av.sub - 1) / 3]); const float x = std::floor(VW / 2), y = std::floor(VH * .135f + (1 - k) * 5), w = (float)textW(n, F_HEAD), m = w * .5f + 46;
+    marcosPainel();
+    if (av.t <= 0 || cala >= 1 || !av.sub || livre::on.limpa || G.scr != SC_NONE) return; using namespace ui; const float u = av.dur - av.t, a = clampf(u / .7f) * clampf(av.t / .9f) * (1 - cala), k = 1 - std::pow(1 - clampf(u / 1.1f), 3.f); const string n = subNome(av.sub); const Col c = hex(CORSUB[(av.sub - 1) / 3]); const float x = std::floor(VW / 2), y = std::floor(VH * .135f + (1 - k) * 5), w = (float)textW(n, F_HEAD), m = w * .5f + 46;
     gradH(x - m, y - 2, m, 21, Col(8, 5, 8, 0), Col(8, 5, 8, (int)(96 * a))); gradH(x, y - 2, m, 21, Col(8, 5, 8, (int)(96 * a)), Col(8, 5, 8, 0)); text(x, y, n, withA(c, (int)(240 * a)), F_HEAD, 1); const float lw = (w * .5f + 20) * k; gradH(x - lw, y + 17, lw - 4, 1, withA(c, 0), withA(c, (int)(170 * a))); gradH(x + 5, y + 17, lw - 4, 1, withA(c, (int)(170 * a)), withA(c, 0)); rect(x, y + 15, 1, 5, withA(c, (int)(220 * a))); rect(x - 1, y + 16, 3, 3, withA(c, (int)(220 * a))); rect(x - 2, y + 17, 5, 1, withA(c, (int)(220 * a)));
     if (av.nova) text(x, y + 22, regionName(subReg(av.sub)), withA(hex(0xc8bcb0), (int)(190 * a)), F_SMALL, 1);
 }

@@ -36,7 +36,7 @@ namespace gfx {
     extern int W, H, px, winW, winH; extern float bright; extern int quality; // 0 baixo, 1 medio, 2 alto
     extern float time; extern V3 R, F, UP; extern float yaw; extern V3 camTarget; extern float dofAmount;
 
-    bool init(); void setWindow(int w, int h, int pixel);
+    bool init(); void setWindow(int w, int h, int pixel, float menor = 0); extern float ps, pm; /* ps: pontos de tela por ponto do desenho agora (a camera pode se afastar aos poucos ate pm, a escala em que o quadro foi feito) */
     int addMesh(const vector<Vtx>& v, bool shadow = true); const MeshInfo& info(int id); const Vtx* malha(int id, u32& n); int meshCount(); int dynMesh(int id, const vector<Vtx>& v, int cap); // modelo que muda de forma sem crescer a memoria: id -1 reserva cap vertices
     void setMaterialTex(int size, int layers, const vector<u8>& rgba);   // detalhes p/ props
     void setTileTex(int w, int h, int layers, const vector<u8>& rgba);   // chao/paredes
