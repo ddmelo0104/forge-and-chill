@@ -1,4 +1,5 @@
 // Saque: pagina Tesouros do diario (colecao, pistas e premios por completar), linhas de Ajuda, menu livre e a bancada de prova (SC_TESOUROS)
+#include "avisos.h"
 #include "raylib.h"
 #include "rlgl.h"
 #include "saque_int.h"
@@ -42,7 +43,7 @@ int premiosProntos() { int n = 0; for (int i = 0; i < PRN; i++) n += pronto(i); 
 static string dito; static float ditoT = 0;
 static void recebePremio(int i) { if (!pronto(i)) return; M.premios |= 1u << (PR0 + i); PR[i].da(PR[i].nome); const bool esc = string(PR[i].traz).find("escolha") != string::npos; dito = esc ? "Feche o diário: o pedestal espera ao seu lado" : string("Recebido: ") + PR[i].traz; ditoT = 5; snd::ui("saq_tudo", .9f); }
 void premiosQuadro(float dt) { // avisa uma vez quando um premio fica pronto
-    static float t = 0; t -= dt; if (t > 0 || G.scr != SC_NONE || P.dead >= 0 || perigo()) return; t = 1.2f; for (int i = 0; i < PRN; i++) if (pronto(i) && !(M.conta[4] >> i & 1)) { M.conta[4] |= 1 << i; toast(string(PR[i].nome) + ": prêmio pronto em Tesouros, no diário"); snd::ui("saq3", .6f); return; } }
+    static float t = 0; t -= dt; if (t > 0 || G.scr != SC_NONE || P.dead >= 0 || perigo()) return; t = 1.2f; for (int i = 0; i < PRN; i++) if (pronto(i) && !(M.conta[4] >> i & 1)) { M.conta[4] |= 1 << i; avisos::noticia(string(PR[i].nome) + ": prêmio pronto em Tesouros, no diário"); snd::ui("saq3", .6f); return; } }
 
 // ---------- figuras ----------
 static const vector<Item>& pecas() { static vector<Item> v; if (v.empty()) for (int k = 0; k < (int)CJ.size(); k++) for (int i = 0; i < 5; i++) { Rng r(77 + k * 5 + i); v.push_back(conjPeca(k, i, 4, r)); } return v; }

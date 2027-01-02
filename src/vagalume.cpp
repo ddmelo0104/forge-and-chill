@@ -1,4 +1,5 @@
 // Noite dos Vaga-lumes: um enxame chama o heroi de pouso em pouso; no setimo, mostra o que guardava
+#include "avisos.h"
 #include "game.h"
 #include "gen.h"
 #include "gfx.h"
@@ -19,7 +20,7 @@ void vagaZera() { vivo = acabou = false; salto = 0; pausa = 5; }
 bool vagaOnde(V3& p) { if (!vivo || G.event != EV_VAGA) return false; p = pos; return true; }
 void vagaTick(float dt) {
     giro += dt; if (G.event != EV_VAGA) { vagaZera(); return; } if (!G.cur || G.cur->id != 0 || P.dead >= 0 || acabou) return;
-    if (!vivo) { pausa -= dt; if (pausa > 0) return; pausa = 4; rumo = P.yaw; V3 q; if (!acha(P.p, 6, 10, q)) return; pos = alvo = q; vivo = true; parado = 0; snd::play("spirit", pos, .5f, 1.5f); if (!salto) toast("Um enxame pisca ali perto. Parece um convite"); return; }
+    if (!vivo) { pausa -= dt; if (pausa > 0) return; pausa = 4; rumo = P.yaw; V3 q; if (!acha(P.p, 6, 10, q)) return; pos = alvo = q; vivo = true; parado = 0; snd::play("spirit", pos, .5f, 1.5f); if (!salto) avisos::dica("Um enxame pisca ali perto. Parece um convite"); return; }
     const float d = distXZ(pos, alvo); if (d > .2f) { const V3 u = norm(V3(alvo.x - pos.x, 0, alvo.z - pos.z)); pos = pos + u * std::min(d, dt * 6.5f); pos.y = damp(pos.y, floorAt(*G.cur, pos.x, pos.z), 6, dt); parado = 0; if (grng.chance(dt * 40)) fx::add(pos + V3(grng.f(-.4f, .4f), grng.f(.5f, 1.4f), grng.f(-.4f, .4f)), V3(0, .15f, 0), .9f, 2.6f, hex(0xe8ff90), hex(0x5a8a20), PT_SQ, true); return; }
     parado += dt; pos.y = floorAt(*G.cur, pos.x, pos.z); const float eu = distXZ(P.p, pos); if (eu > 44) { vivo = false; pausa = 1; return; } if (parado > .4f && eu < 1.7f) pousou();
 }

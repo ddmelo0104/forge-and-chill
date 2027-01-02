@@ -1,4 +1,5 @@
 // O que a comida faz enquanto dura. O prato guarda so os ingredientes: os numeros saem sempre de pratoDe()
+#include "avisos.h"
 #include "cozinha.h"
 #include "game.h"
 #include "art.h"
@@ -58,7 +59,7 @@ void mesaDinamite(Layer& l, int x, int z) { static bool cadeia = false; if (cade
 static void estrela(V3 p, float d) { Estrelinha q; q.p = p; q.d = d; ests.push_back(q); }
 static Mob* ameaca(float r) { Mob* b = nullptr; float bd = r; for (auto& m : G.mobs) if (hostile(m) && !critter(m) && m.dead < 0 && (m.awake || m.boss)) { const float d = distXZ(m.p, P.p); if (d < bd) { bd = d; b = &m; } } return b; }
 void mesaTick(float dt) {
-    bool mudou = false; for (auto& q : P.mesa) if (q.t > 0 && P.dead < 0) { const float a = q.t; q.t -= dt; if (a > 15 && q.t <= 15 && q.dur > 60) toast("O efeito de " + pratoDe(q.it).nome + " está no fim"); if (q.t <= 0) { q.t = 0; q.it = Item(); mudou = true; } } if (mudou) { mesaSoma(); recalcStats(); snd::ui("deny", .3f, .8f); }
+    bool mudou = false; for (auto& q : P.mesa) if (q.t > 0 && P.dead < 0) { const float a = q.t; q.t -= dt; if (a > 15 && q.t <= 15 && q.dur > 60) avisos::noticia("O efeito de " + pratoDe(q.it).nome + " está no fim"); if (q.t <= 0) { q.t = 0; q.it = Item(); mudou = true; } } if (mudou) { mesaSoma(); recalcStats(); snd::ui("deny", .3f, .8f); }
     for (size_t i = 0; i < ests.size();) { Estrelinha& q = ests[i]; q.t += dt; const float k = clampf(q.t / q.dur); const V3 a = q.p + V3(2.6f, 7.5f, -2.6f) * (1 - k); for (int j = 0; j < 2; j++) { auto& w = fx::add(a + grng.inSphere() * .16f, V3(.6f, 1.2f, -.6f), .4f, 7, hex(0xfff0ff), hex(0x9060e0), PT_SQ, true); w.drag = 1; } if (q.t < q.dur) { i++; continue; } const V3 p = q.p; const float d = q.d; ests[i] = ests.back(); ests.pop_back(); fx::burst(p + V3(0, .4f, 0), 18, hex(0xffffff), hex(0xa060f0), 4.2f, 5, .5f, PT_STAR, true); fx::ring(p, 1.7f, hex(0xd0a0ff), .35f, .12f); fx::flash(p + V3(0, .8f, 0), hex(0xd8b0ff), 6, .25f); fx::shake(.14f); snd::play("star", p, .7f, grng.f(.9f, 1.15f)); for (u32 id : perto(p, 1.7f)) bate(id, d, EL_ASTRAL, p, .8f); }
     float alvo = 1; if (algum) { alvo = 1 + pc_(EF_GIGA) - pc_(EF_MIUDO); if (K[CB_ELASTICO]) { M.elF += dt * 1.5f; const float s = std::sin(M.elF); alvo = 1.05f + s * .38f; if (s > .97f && !M.pisou) { M.pisou = true; if (P.dead < 0 && !P.swimming && ameaca(6)) { const float W = weaponDmg() * 1.1f; fx::ring(P.p, 3.f, hex(0xffb070), .4f, .16f); fx::chao(P.p, V3(0, 0, 1), 10, 1.4f); fx::shake(.35f); snd::play("slam", P.p, .8f); for (u32 id : perto(P.p, 3.f)) bate(id, W, EL_EARTH, P.p, 1.6f); } } if (s < 0) M.pisou = false; } alvo = clampf(alvo, .52f, 1.7f); } M.tam = damp(M.tam, alvo, 7, dt); if (std::fabs(M.tam - 1) < .002f && alvo == 1) M.tam = 1;
     if (!algum) { M.bolha = 0; return; } if (P.dead >= 0) return;

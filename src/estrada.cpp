@@ -175,7 +175,7 @@ void estradaTick(float dt) {
     if (!E.tipo && cena::ativa()) return; // uma cena por vez no caminho
     if (!G.cur || G.state != GS_PLAY) return; if (G.cur->id != LID_SURF || P.dead >= 0 || G.cena) { if (E.tipo) { fim(); E.prox = std::max(E.prox, 60.f); } temAntes = false; return; }
     if (temAntes) { V3 v = P.p - antes; v.y = 0; if (len(v) < 3) rumo = rumo * std::exp(-dt * .5f) + v; else rumo = V3(); } antes = P.p; temAntes = true; E.t += dt; const bool cidade = (G.cur->flag[G.cur->idx(clampT(ifloor(P.p.x), 0, G.cur->w - 1), clampT(ifloor(P.p.z), 0, G.cur->h - 1))] & CF_SAFE) != 0, ruim = G.event == EV_BLOOD || G.event == EV_RAID || G.bossMob;
-    if (!E.tipo) { if (cidade || ruim || G.play < 240) return; E.prox -= dt; if (E.prox <= 0) sorteia(); return; }
+    if (!E.tipo) { if (cidade || ruim || G.play < 240 || comecando()) return; E.prox -= dt; if (E.prox <= 0) sorteia(); return; }
     E.perto = distXZ(P.p, E.p); E.ya = damp(E.ya, 0, 6, dt); const bool luta = (E.tipo == ES_CERCO && E.fase == 0) || (E.tipo == ES_PEDAGIO && E.fase == 1); if (E.perto > (luta ? 66.f : 78.f) || (ruim && E.perto > 24 && !luta)) { fim(); return; } if (E.perto < 15) E.visto = true; barra(dt); Npc* n = quem(E.npc); if (!n) { fim(); return; }
     I.tipo = E.tipo; I.p = E.p; I.perigo = luta; I.oculta = E.tipo == ES_PEDAGIO && !E.visto; for (auto& g : E.gente) { g.an.t += dt; if (g.an.sit <= 0) { const float d = distXZ(g.p, P.p); if (d < 7 && E.fase == 0) g.yaw = angDamp(g.yaw, std::atan2(P.p.x - g.p.x, P.p.z - g.p.z), 3, dt); g.an.guarda = damp(g.an.guarda, d < 5 ? 1.f : 0.f, 4, dt); } }
     switch (E.tipo) {

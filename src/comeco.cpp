@@ -1,6 +1,7 @@
 // O comeco da jornada: a ferreira chama, o heroi forja a primeira arma, uma trilha de fagulhas mostra o caminho
 // e as dicas aparecem quando fazem falta. G.inicio[0] guarda o passo (0 = jornada antiga, com o comeco de antes):
 // 1 falar com Brunhilda, 2 forjar a primeira arma, 3 mostrar a ela, 4 daqui em diante segue G.story. G.inicio[1]: dicas ja aprendidas
+#include "avisos.h"
 #include "game.h"
 #include "gen.h"
 #include "gfx.h"
@@ -36,6 +37,7 @@ static void fazEscola() {
 }
 bool comecoPula = false; // os roteiros de teste comecam ja armados, como antes
 bool comecoNovo() { return G.inicio[0] > 0; }
+bool comecando() { /* ate a primeira arma, em qualquer lugar; depois, ate mostrar a segunda, so nas redondezas: quem for passear longe acha o mundo como ele e */ if (!G.inicio[0] || G.story >= 4 || !G.cur || G.W.towns.empty()) return false; return G.inicio[0] < 4 || std::hypot(G.W.towns[0].x - P.p.x, G.W.towns[0].z - P.p.z) < 260; }
 bool comecoChama() { return G.story == 3 || (G.story == 0 && G.inicio[0] != 2); }
 bool comecoGuia() { return comecoNovo() && G.story < 5 && G.set.hints && !G.cena; }
 void comecoInicia() { // jornada nova: acorda ao lado da forja, sem arma
@@ -74,8 +76,9 @@ void comecoPasso(float dt) {
         Mob* m = nearestFoe(P.p, 8); const bool luta = m && m->awake; int q = -1; const bool pocao = countItem(P.inv, itemId("pocao_vida")) + countItem(P.inv, itemId("pocao_vida2")) + countItem(P.inv, itemId("pocao_vida3")) > 0;
         if (andou > 1.5f) aprende(D_ANDA); if (luta && P.atkT >= 0) aprende(D_ATACA); if (P.rollT >= 0) aprende(D_ROLA); if (P.abCd[0] > 0) aprende(D_HAB); if (soma(IK_ORE) > 0) aprende(D_VEIO); if (In.rotL || In.rotR) aprende(D_GIRA);
         V3 v; if (!sabe(D_POCAO2) && pocao && P.hp < P.st.mhp * .45f && P.drinkCd <= 0 && P.curaCd <= 0) q = D_POCAO; else if (luta && !armaNaMao() && armaNaBarra()) q = D_EMPUNHA; else if (luta && !sabe(D_ATACA)) q = D_ATACA; else if (luta && !sabe(D_ROLA)) q = D_ROLA; else if (luta && !sabe(D_HAB) && held().ok() && held().type && isWeaponT(held().type - 1)) q = D_HAB; else if (luta) q = -1;
-        else if (!sabe(D_ANDA)) q = D_ANDA; else if (!sabe(D_VEIO) && G.cur->kind == LK_CAVE && veioPerto(3.f, v)) q = D_VEIO; else if (G.story >= 1 && !sabe(D_MAPA)) q = D_MAPA; else if (G.story >= 1 && !sabe(D_GIRA)) q = D_GIRA; else if (G.inicio[0] >= 3 && !sabe(D_MOCHILA)) q = D_MOCHILA; else if (!sabe(D_CASA) && G.cur->kind == LK_SURFACE && G.story >= 1 && (G.hour > 20 || G.hour < 4)) q = D_CASA; else if (!sabe(D_COZINHA) && G.story >= 2 && comidas() >= 3) q = D_COZINHA;
-        if (q != dica) { dica = q; dicaT = 0; } if (dicaT > 7 && (dica == D_ROLA || dica == D_HAB)) { G.inicio[1] |= 1 << dica; dica = -1; } if (dicaT > 12 && (dica == D_MOCHILA || dica == D_MAPA || dica == D_GIRA || dica == D_CASA || dica == D_COZINHA)) { G.inicio[1] |= 1 << dica; dica = -1; }
+        else if (!sabe(D_ANDA)) q = D_ANDA; else if (!sabe(D_VEIO) && G.cur->kind == LK_CAVE && veioPerto(3.f, v)) q = D_VEIO; else if (G.story >= 1 && !sabe(D_MAPA)) q = D_MAPA; else if (G.story >= 1 && !sabe(D_GIRA)) q = D_GIRA; else if (G.inicio[0] >= 3 && !sabe(D_MOCHILA)) q = D_MOCHILA; else if (!sabe(D_CASA) && G.cur->kind == LK_SURFACE && G.story >= 1 && (G.hour > 20 || G.hour < 4)) q = D_CASA; else if (!sabe(D_COZINHA) && G.cur->kind == LK_SURFACE && G.story >= 2 && comidas() >= 3) q = D_COZINHA;
+        const bool urge = q == D_POCAO || q == D_EMPUNHA || q == D_ATACA || q == D_ROLA || q == D_HAB; static float lida[16]; static u32 semL = 0; if (semL != G.seed + 1) { semL = G.seed + 1; for (auto& t : lida) t = 0; } if (q >= 0 && q != dica && lida[q] > 3.6f && (q == D_ROLA || q == D_HAB || q == D_MOCHILA || q == D_MAPA || q == D_GIRA || q == D_CASA || q == D_COZINHA)) { G.inicio[1] |= 1 << q; q = -1; } /* ja deu para ler: nao volta so para gastar o resto */ if (q >= 0 && !urge && !avisos::vez(avisos::DICA)) q = -1; /* na briga a dica e na hora; as outras esperam o resto calar */ if (q != dica) { dica = q; dicaT = 0; }
+        if (dica >= 0) { lida[dica] += dt; /* soma entre uma aparicao e outra: quem ja teve tempo de ler nao ve de novo */ if (lida[dica] > (dica == D_ROLA || dica == D_HAB ? 7.f : dica == D_MOCHILA || dica == D_MAPA || dica == D_GIRA || dica == D_CASA || dica == D_COZINHA ? 7.f : 1e9f)) { G.inicio[1] |= 1 << dica; dica = -1; } }
     } else { if (G.scr == SC_INV) aprende(D_MOCHILA); if (G.scr == SC_MAP) aprende(D_MAPA); dica = -1; }
     if (!comecoNovo()) return; if (G.scr == SC_NONE) comecoVeste();
     if (G.story == 0 && G.inicio[0] == 1) { const int i = ferreira(); if (i >= 0 && G.scr == SC_NONE && (chama -= dt) <= 0 && !G.npcs[i].inside && distXZ(G.npcs[i].p, P.p) < 12) { Npc& n = G.npcs[i]; static int k = 0; static const char* f[] = { "Ei, cara nova! Chega mais perto.", "Vem cá, a bigorna não morde.", "Você aí! Precisa de uma arma, não precisa?" }; n.say = f[k++ % 3]; n.sayT = 6; chama = 13; } }
@@ -92,7 +95,7 @@ static bool armaNaBarra() { for (int i = 0; i < HOT && i < (int)P.inv.size(); i+
 void comecoAbriu(int tela) { if (tela == SC_INV) aprende(D_MOCHILA); else if (tela == SC_MAP) aprende(D_MAPA); else if (tela == SC_CRAFT) aprende(D_COZINHA); }
 static void comecoVeste() { // enquanto aprende, o que sai da bigorna ja vai para o corpo
     if (G.story > 4) return; if (!G.inicio[6] && G.inicio[0] >= 3 && armaNaBarra()) { G.inicio[6] = 1; comecoArma(); }
-    for (auto& q : P.inv) if (q.ok() && q.type && isArmorT(q.type - 1)) { Item& e = P.eq[q.type - 31]; if (e.ok()) continue; toast("Você veste: " + itemName(q)); e = q; q = Item(); recalcStats(); snd::ui("equip"); }
+    for (auto& q : P.inv) if (q.ok() && q.type && isArmorT(q.type - 1)) { Item& e = P.eq[q.type - 31]; if (e.ok()) continue; avisos::noticia("Você veste: " + itemName(q)); e = q; q = Item(); recalcStats(); snd::ui("equip"); }
 }
 bool comecoSeta(V3& p, V3& rumo) { // rumo: um ponto do caminho andavel logo a frente, para a seta nunca mandar contra a parede
     if (!comecoGuia() || !temAlvo) return false; p = rumo = alvo; float s = 0; V3 a = P.p; for (auto& q : trilha) { s += distXZ(a, q); a = q; rumo = q; if (s > 5) return true; } rumo = alvo; return true; }

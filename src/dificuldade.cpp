@@ -1,5 +1,6 @@
 // Dificuldade: o comeco fica manso e o mundo aperta aos poucos, pelo nivel de cada criatura. Aqui moram a espera entre curas, a folga depois de apanhar,
 // quantos atacam de uma vez, os de elite, o respiro dos chefes e o fardo: a parte da mochila que fica onde o heroi caiu, e que da para voltar e buscar.
+#include "avisos.h"
 #include "game.h"
 #include "art.h"
 #include <algorithm>
@@ -30,7 +31,7 @@ string fardoDiz() { int n = 0; for (auto& q : G.fardo.it) n += q.n; return fmt("
 bool fardoOnde(int camada, V3& p) { if (!G.fardo.tem || G.fardo.camada != camada) return false; p = G.fardo.p; return true; }
 static void pegaFardo() {
     Fardo& f = G.fardo; int n = 0; for (size_t i = 0; i < f.it.size();) { const int a = f.it[i].n; if (addItem(P.inv, f.it[i], invN())) { n += a; f.it.erase(f.it.begin() + i); } else { n += a - std::max(0, f.it[i].n); i++; } } const i64 m = f.moedas; P.coins += m; f.moedas = 0;
-    if (n || m) { const V3 c = f.p + V3(0, .5f, 0); fx::ring(f.p, 1.6f, hex(0xffc060), .5f, .16f); fx::burst(c, 26, hex(0xfff0b0), hex(0xe08030), 3.4f, 4, .7f, PT_STAR, true); fx::flash(c, hex(0xffc870), 5, .25f); snd::ui("shrine", .8f); snd::play("coin", f.p); toast(n && m ? fmt("Fardo recuperado: %d coisas e %d moedas", n, (int)m) : n ? fmt("Fardo recuperado: %d coisas", n) : fmt("Fardo recuperado: %d moedas", (int)m)); }
+    if (n || m) { const V3 c = f.p + V3(0, .5f, 0); fx::ring(f.p, 1.6f, hex(0xffc060), .5f, .16f); fx::burst(c, 26, hex(0xfff0b0), hex(0xe08030), 3.4f, 4, .7f, PT_STAR, true); fx::flash(c, hex(0xffc870), 5, .25f); snd::ui("shrine", .8f); snd::play("coin", f.p); avisos::noticia(n && m ? fmt("Fardo recuperado: %d coisas e %d moedas", n, (int)m) : n ? fmt("Fardo recuperado: %d coisas", n) : fmt("Fardo recuperado: %d moedas", (int)m)); }
     if (f.it.empty()) f = Fardo(); else { static float av = -99; if (G.t - av > 6 || G.t < av) { av = G.t; toast("Mochila cheia: o resto do fardo espera aqui"); } }
 }
 void fardoTick(float dt) { V3 p; if (!G.cur || P.dead >= 0 || G.transF || !fardoOnde(G.cur->id, p)) return; const float d = distXZ(P.p, p); if (d < 1.1f && std::fabs(P.p.y - p.y) < 1.6f) pegaFardo(); if (d < 26 && grng.chance(dt * 9)) { auto& q = fx::add(p + V3(grng.f(-.3f, .3f), .3f, grng.f(-.3f, .3f)), V3(0, grng.f(.7f, 1.5f), 0), grng.f(1.2f, 2.2f), 3, hex(0xffe0a0), hex(0xe07020), PT_SQ, true); q.drag = .2f; } }

@@ -1,5 +1,6 @@
 // Fauna da frente vida: quem aparece onde, o que cada bicho manso faz da vida e os bichinhos leves (passarada, peixe pulando, arraia e baleia do ceu)
 // Custo: no maximo uns 12 bichos pensando por vez, todos perto; o resto do mundo nao existe. Nada aqui vai para o disco.
+#include "avisos.h"
 #include "fauna.h"
 #include "folhas.h"
 #include "saque.h"
@@ -72,7 +73,7 @@ static void ouroPensa(Mob& m, Bx& b, float dt) {
 // ---------- pensamento ----------
 bool pensa(Mob& m, float dt) {
     if (m.stock || m.pet || m.ally || m.st == 5) return false; if (posa) { m.an.t = m.an.t; return true; } auto it = BX.find(m.id); if (it == BX.end()) { const int e = espDe(m.def); if (e < 0 || E[e].jeito < 0) return false; Bx b; b.esp = e; b.jeito = E[e].jeito; b.centro = m.p; b.grupo = ++grupos; b.lider = m.id; b.t = grng.f(1, 5); it = BX.emplace(m.id, b).first; }
-    Bx& b = it->second; const Esp& S = E[b.esp]; const MonDef& d = m.D(); Layer& l = *G.cur; if (b.jeito == B_OURO) { ouroPensa(m, b, dt); return true; } if (b.amigo > 0) { amigoPensa(m, b, dt); return true; } const float D = distXZ(P.p, m.p); const bool corre = correndo(), chama = paradoT > .6f && comida(b.esp, naMao()); b.tedio = std::max(0.f, b.tedio - dt); b.susto -= dt; b.t -= dt; const bool noite = isNight();
+    Bx& b = it->second; const Esp& S = E[b.esp]; const MonDef& d = m.D(); Layer& l = *G.cur; if (b.jeito == B_OURO) { ouroPensa(m, b, dt); return true; } if (b.amigo > 0) { amigoPensa(m, b, dt); return true; } const float D = distXZ(P.p, m.p); const bool corre = correndo(), chama = paradoT > .6f && comida(b.esp, naMao()); if (!chama && D < 5.5f && !vida::conta(24) && G.play > 600 && !comecando()) for (auto& q : P.inv) if (q.ok() && !q.type && !q.prato && comida(b.esp, itemDef(q.id).key)) { vida::conta(24) = 1; avisos::dica("Bicho manso come na mão: segure a comida e fique parado"); break; } b.tedio = std::max(0.f, b.tedio - dt); b.susto -= dt; b.t -= dt; const bool noite = isNight();
     if (m.awake && b.susto <= 0 && b.est != 9) { b.susto = 3.2f; if (b.jeito != B_BOLA && b.jeito != B_URSO) b.est = 9; for (auto& q : G.mobs) if (q.id != m.id && critter(q)) { auto o = BX.find(q.id); if (o != BX.end() && o->second.grupo == b.grupo && b.jeito != B_BOLA) { o->second.est = 9; o->second.susto = 3.2f + grng.f(0, .6f); } } } m.awake = false;
     for (auto& q : G.mobs) if (q.id != m.id && q.dead < 0 && critter(q)) { V3 v = m.p - q.p; v.y = 0; const float L = len(v), R = (m.r + q.r) * 1.05f; if (L < R && L > .01f) { const V3 w = v * ((R - L) / L * std::min(1.f, dt * 5)); if (m.an.swim > .5f || passa(m.p + w)) m.p += w; } }
     // comida na mao de quem esta parado: chega, cheira e come
@@ -144,7 +145,7 @@ static void leves(float dt) {
 }
 void quadro(float dt) {
     if (!G.cur || P.dead >= 0) return; hv = hv * std::exp(-1.5f * dt) + (P.p - hp0) * ((1 - std::exp(-1.5f * dt)) / std::max(.001f, dt)); hv.y = 0; if (distXZ(P.p, hp0) > 4) hv = V3(); hp0 = P.p; paradoT = P.an.spd < .08f ? paradoT + dt : 0; if (G.cur->kind != LK_SURFACE) { AV.clear(); SA.clear(); VO.clear(); return; } if (BX.size() > 90) for (auto it = BX.begin(); it != BX.end();) it = mob(it->first) ? std::next(it) : BX.erase(it);
-    leves(dt); if (!livre::on.vazio && !(G.cur->flag[G.cur->idx(clampT(ifloor(P.p.x), 0, G.cur->w - 1), clampT(ifloor(P.p.z), 0, G.cur->h - 1))] & CF_SAFE)) ouroT -= dt; if (ouroT <= 0) { V3 c; const int r = G.cur->reg(ifloor(P.p.x), ifloor(P.p.z)); if (lugarDe(LIVRE, r, std::max(16.f, viewR() - 4), c) && ouro(c)) ouroT = grng.f(700, 1100); else ouroT = 12; }
+    leves(dt); if (!livre::on.vazio && !(G.cur->flag[G.cur->idx(clampT(ifloor(P.p.x), 0, G.cur->w - 1), clampT(ifloor(P.p.z), 0, G.cur->h - 1))] & CF_SAFE) && !comecando()) ouroT -= dt; if (ouroT <= 0) { V3 c; const int r = G.cur->reg(ifloor(P.p.x), ifloor(P.p.z)); if (lugarDe(LIVRE, r, std::max(16.f, viewR() - 4), c) && ouro(c)) ouroT = grng.f(700, 1100); else ouroT = 12; }
 }
 static int mCoroa = -1; static MB coroaMalha() { MB m; m.mat(MC_METAL).col(0xe0b048, .25f).cyl({ 0,0,0 }, { 0,.07f,0 }, .085f, .095f, 8); for (int i = 0; i < 5; i++) { const float a = i * TAU / 5; m.col(0xf0c860, .3f).cyl({ std::cos(a) * .085f,.06f,std::sin(a) * .085f }, { std::cos(a) * .105f,.15f,std::sin(a) * .105f }, .024f, .006f, 4); } m.col(0xc83040, .5f).ell({ 0,.045f,.095f }, { .022f,.022f,.016f }); return m; }
 void desenha() {

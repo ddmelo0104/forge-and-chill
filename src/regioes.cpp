@@ -1,5 +1,6 @@
 // O que so existe nas regioes novas. Ilhas Partidas: correntes que lancam o heroi de uma ilha a outra, nuvem que nao segura ninguem e devolve o que cai.
 // Jardim Carmesim: rosas que brotam onde as criaturas caem e a fonte que troca vida por forca. Nada daqui vai para a gravacao.
+#include "avisos.h"
 #include "game.h"
 #include "gen.h"
 #include "art.h"
@@ -19,7 +20,7 @@ bool ventoLeva(float dt) { // verdadeiro enquanto o heroi vai pelo ar
         for (int j = -1; j <= 1 && !e; j++) for (int i = -1; i <= 1 && !e; i++) if (const TileEnt* q = l.ent(cx + i, cz + j)) if (q->kind == TE_VENTO && std::hypot(cx + i + .5f - P.p.x, cz + j + .5f - P.p.z) < .70f) { e = q; bx = cx + i; bz = cz + j; }
         if (!e || boca.x > 0 || !l.in(e->a, e->b)) return false; const V3 m(bx + .5f, 0, bz + .5f), p(e->a + .5f, 0, e->b + .5f); V3 d = p - m; d.y = 0; const float D = len(d); if (D < .5f) return false; d = d * (1 / D); G.novas[0]++; voo = Voo(); voo.on = true; voo.a = P.p; voo.b = pouso(l, e->a, e->b, d); voo.d = norm(V3(voo.b.x - P.p.x, 0, voo.b.z - P.p.z)); voo.dur = clampf(.66f + D * .036f, .85f, 1.5f); voo.alt = 1.8f + D * .15f; boca = p; boca.x = p.x;
         cancelActions(); P.atkT = -1; P.an.atk = -1; P.rollT = -1; P.dashT = 0; P.push = V3(); snd::play("wind", P.p, 1, 1.25f); snd::play("hop", P.p, .7f, 1.1f); fx::ring(m + V3(0, P.p.y, 0), 1.3f, hex(0xa0fff0), .4f, .16f); for (int i = 0; i < 26; i++) { const float a = i * TAU / 13, R = .25f + (i % 4) * .12f; sopro(P.p + V3(std::cos(a) * R, grng.f(0.f, .5f), std::sin(a) * R), V3(-std::sin(a) * 2.6f, grng.f(3.f, 7.f), std::cos(a) * 2.6f) + voo.d * 1.5f, grng.f(.4f, .8f)); }
-        static bool disse = false; if (!disse) { disse = true; toast("As correntes levam de uma ilha à outra, nos dois sentidos"); }
+        static bool disse = false; if (!disse) { disse = true; avisos::dica("As correntes levam de uma ilha à outra, nos dois sentidos"); }
     }
     voo.t += dt / voo.dur; const float u = clampf(voo.t), s = u * .72f + u * u * (3 - 2 * u) * .28f; const V3 ant = P.p; P.p.x = lerpf(voo.a.x, voo.b.x, s); P.p.z = lerpf(voo.a.z, voo.b.z, s); P.pvel = (P.p - ant) * (1 / std::max(1e-4f, dt)); P.pvel.y = 0; P.yaw = angDamp(P.yaw, std::atan2(voo.d.x, voo.d.z), 12, dt); P.iframe = std::max(P.iframe, .18f); P.an.spd = damp(P.an.spd, 0, 9, dt); P.an.vf = 1; P.an.vl = 0; P.vy = 0;
     if (grng.chance(dt * 60)) sopro(P.p + grng.inSphere() * .35f + V3(0, .5f, 0), voo.d * -2.2f + V3(0, grng.f(-.3f, .6f), 0), .5f); if (grng.chance(dt * 9)) { auto& q = fx::add(P.p + grng.inSphere() * .4f + V3(0, .7f, 0), voo.d * 1.2f + V3(0, -.2f, 0), 1.4f, 7, hex(0xf4f8f4), hex(0x9ab8b4), PT_FEATHER); q.vr = grng.f(-3, 3); q.shrink = false; q.drag = .8f; }

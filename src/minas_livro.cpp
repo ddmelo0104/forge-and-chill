@@ -1,4 +1,5 @@
 // Livro das Pedras: a pagina do diario que lembra o que voce ja viu embaixo da terra, e os premios por completar
+#include "avisos.h"
 #include "minas.h"
 #include "uikit.h"
 namespace minas {
@@ -16,9 +17,9 @@ static const Premio PR[] = {
 constexpr int PRN = (int)(sizeof PR / sizeof *PR); static int meta(int i) { return i == 2 ? (int)lista().size() : i == 8 ? std::max(1, (int)E.minas.size()) : PR[i].meta; } static bool pego(int i) { return E.mais[11] >> i & 1; } static bool pronto(int i) { return !pego(i) && PR[i].tem() >= meta(i); } int livroProntos() { int n = 0; for (int i = 0; i < PRN; i++) n += pronto(i); return n; }
 static int completas() { return (nMin() >= (int)lista().size()) + (nBio() >= BI_TOTAL - 1) + (!E.minas.empty() && nMina() >= (int)E.minas.size()) + (nFossil() >= 8); } float livroLuz() { return .3f * completas(); }
 static string dito; static float ditoT = 0; static void recebe(int i) { if (!pronto(i)) return; E.mais[11] |= 1 << i; PR[i].da(); recalcStats(); dito = string("Recebido: ") + PR[i].traz; ditoT = 5; snd::ui("saq_tudo", .9f); }
-void livroCavou(int metal) { if (metal < 0 || metal >= METALS || viuMin(metal)) return; marca(metal); toast(string("Novo no Livro das Pedras: ") + metals[metal].name); } void livroQuebrou(const ObjDef& d) { if (d.key.compare(0, 6, "m_geod") == 0) E.mais[13]++; }
+void livroCavou(int metal) { if (metal < 0 || metal >= METALS || viuMin(metal)) return; marca(metal); avisos::noticia(string("Novo no Livro das Pedras: ") + metals[metal].name); } void livroQuebrou(const ObjDef& d) { if (d.key.compare(0, 6, "m_geod") == 0) E.mais[13]++; }
 void livroPronto() { for (auto& it : P.inv) if (it.ok() && !it.type) { const string& k = itemDef(it.id).key; if (!k.compare(0, 4, "min_")) { const int m = metalId(k.substr(4)); if (m >= 0 && m < METALS) marca(m); } } } // jornada antiga: o que esta na mochila ja conta
-void livroQuadro(float dt) { static float t = 0; t -= dt; if (t > 0 || G.scr != SC_NONE || P.dead >= 0) return; t = 1.5f; for (int i = 0; i < PRN; i++) if (pronto(i) && !(E.mais[12] >> i & 1)) { E.mais[12] |= 1 << i; toast(string(PR[i].nome) + ": prêmio pronto em Pedras, no diário"); snd::ui("saq3", .6f); return; } }
+void livroQuadro(float dt) { static float t = 0; t -= dt; if (t > 0 || G.scr != SC_NONE || P.dead >= 0) return; t = 1.5f; for (int i = 0; i < PRN; i++) if (pronto(i) && !(E.mais[12] >> i & 1)) { E.mais[12] |= 1 << i; avisos::noticia(string(PR[i].nome) + ": prêmio pronto em Pedras, no diário"); snd::ui("saq3", .6f); return; } }
 static float pagina(float x, float y, float w, float h) {
     const Col T1 = cI, T2 = cI2, A = hex(0x9a4a20), V = hex(0x3a7a2a), LN = hex(0xc4a26a); const float y0 = y, jy = std::floor((VH - 304) / 2) + 50; const bool dentro = MY >= jy && MY <= jy + h; auto sobre = [&](float X, float Y, float W, float H) { return dentro && over(X, Y, W, H); }; auto cap = [&](const string& s, const string& r = "") { text(x, y, s, A, F_BODY, 0, false); const float a = textW(s) + 8.f, b = r.empty() ? 0 : textW(r) + 8.f; rect(x + a, y + 7, w - a - b, 1, LN); if (!r.empty()) text(x + w, y, r, T2, F_BODY, 2, false); y += 18; };
     text(x, y, fmt("%d de %d minérios", nMin(), (int)lista().size()), T1, F_BODY, 0, false); text(x + w * .5f, y, fmt("%d de %d cavernas", nBio(), BI_TOTAL - 1), T1, F_BODY, 1, false); text(x + w, y, fmt("%d de %d minas", nMina(), (int)E.minas.size()), T1, F_BODY, 2, false); y += 15; text(x, y, fit("Cada coleção completa deixa a lanterna mais forte.", w), T2, F_BODY, 0, false); y += 20;
